@@ -24,6 +24,11 @@ dataset needs its proving package loaded, it can do so explicitly.}
 
 \item{prefix}{The prefix for the data sets (default is "MortalityTables").}
 }
+\value{
+The names of the loaded datasets (invisibly), e.g.
+        \code{"Austria_Annuities_AVOe2005R"} for the tables of the AVOe 2005-R.
+        The tables themselves are created in the global environment.
+}
 \description{
 Load a named set of mortality tables provided by the \link{MortalityTables} package
 }
@@ -36,8 +41,8 @@ scripts therefore come from the installed copy of the package, so changed
 table definitions need to be installed before they can be tested.)
 
 If a dataset cannot be loaded (e.g. because it needs a package that is not
-installed), it is skipped with a warning and the remaining datasets are
-still loaded.
+installed) or is not found, it is skipped with a warning and the remaining
+datasets are still loaded.
 }
 \examples{
 mortalityTables.list()

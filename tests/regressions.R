@@ -463,3 +463,20 @@ expectEqual(periodDeathProbabilities(wbl, Period = 2020, ages = c(40, 80)),
             sapply(c(40, 80), function(x) qFromMu(function(t) 1e-10 * t^4.8, x)))
 stopifnot(new("mortalityTable.Weibull")@k == 1, new("mortalityTable.Weibull")@n == 1,
           getOmega(wbl) == 120, getOmega(mg) == 120)
+
+# MT-039: the loader stops without a dataset, warns once per missing dataset
+# (naming only that dataset) and returns the loaded datasets invisibly
+expectError(mortalityTables.load())
+loaderWarnings = character()
+loadedSets = withCallingHandlers(
+    mortalityTables.load(c("NoSuchDatasetA", "USA_Annuities_1971IAM", "NoSuchDatasetB")),
+    warning = function(w) {
+        loaderWarnings <<- c(loaderWarnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+    })
+stopifnot(length(loaderWarnings) == 2,
+          grepl("NoSuchDatasetA", loaderWarnings[1]), !grepl("NoSuchDatasetB", loaderWarnings[1]),
+          grepl("NoSuchDatasetB", loaderWarnings[2]),
+          identical(loadedSets, "USA_Annuities_1971IAM"))
+stopifnot(identical(pensionTables.load("USA_PensionPlan_RP2014"), "USA_PensionPlan_RP2014"))
+

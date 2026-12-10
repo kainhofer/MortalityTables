@@ -16,6 +16,10 @@ directory. Defaults to all packages starting with names that
 start with "MortalityTables" or "PensionTables".
 Multiple packages can be given as a vector, even using regular expressions.}
 }
+\value{
+The names of the loaded datasets (invisibly), see
+        \code{\link{mortalityTables.load}}.
+}
 \description{
 Load a named set of pension tables provided by the \link{MortalityTables} package
 }

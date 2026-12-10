@@ -35,7 +35,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
-- [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 
 ### Deferred issues
@@ -84,6 +83,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
+- [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
 - [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
 - [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
@@ -1017,7 +1017,7 @@ boundaries. Stop with a clear message for non-positive anchors.
 **Resolution (2026-12-11):** `fitExpExtrapolation()` now evaluates `f0 * exp(-A (x - idx))` on `seq_len()` ranges, so it also works for negative values (e.g. negative trends) and for increasing data (documented exponential growth). A constant (also 0 with slope 0) is extrapolated as a constant, and the data are returned unchanged when there is nothing to extrapolate. An invalid `idx`, a missing neighbour, `NA` values and the value 0 with a non-zero slope give clear errors. `x0` is still returned with `verbose = TRUE` (`NA` where it does not exist). `mT.extrapolateProbsExp()` reports an age outside the table. The `browser()` comment is gone, and the documentation (numeric vector) has an example. Regression tests in `tests/regressions.R`. The bundled tables are unchanged.
 
 <a id="mt-039"></a>
-### MT-039 — Loader warnings are duplicated, garbled, or followed by an error [Open]
+### MT-039 — Loader warnings are duplicated, garbled, or followed by an error [Fixed]
 
 **Severity:** Low · **Area:** Loader · *Reproduced*
 
@@ -1033,6 +1033,8 @@ boundaries. Stop with a clear message for non-positive anchors.
 
 **Suggested fix:** `stop()` (or return invisibly) when `dataset` is missing. Emit one
 warning per missing `set`. Return the names of the created objects invisibly.
+
+**Resolution (2026-12-11):** `mortalityTables.load()` without a dataset stops with a clear message. A dataset that is not found gives exactly one warning naming only that dataset (the duplicate second warning is gone). The function returns the names of the loaded datasets invisibly (e.g. `"Austria_Annuities_AVOe2005R"`), not the names of the created objects: those would need the scripts to be evaluated in a private environment, which belongs to [MT-012](#mt-012). Note for that redesign: functions defined in a script (e.g. trend damping functions stored in the tables) would then keep the private environment as their enclosure, so `saveRDS()` of one table would serialize all other objects of the script with it. `pensionTables.load()` documents the return value; it already had an example. Regression test in `tests/regressions.R`.
 
 <a id="mt-040"></a>
 ### MT-040 — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method [Fixed]
