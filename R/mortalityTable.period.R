@@ -46,11 +46,31 @@ mortalityTable.period = setClass(
     ),
     prototype = list(
         ages = eval(0:120),
-        deathProbs = rep(1,120),
+        deathProbs = rep(1,121),
         exposures = NULL
     ),
     contains = "mortalityTable"
 )
+
+# Structural checks, also used by all derived classes. The values of deathProbs
+# are not restricted to [0, 1], because pension tables use period tables to store
+# the age differences of the widow(er)s (yx). NA values are allowed (e.g. the
+# mortalityTable.NA sentinel or missing observations).
+setValidity("mortalityTable.period", function(object) {
+    errors = character()
+    if (length(object@deathProbs) != length(object@ages)) {
+        errors = c(errors, sprintf("deathProbs has %d values, but the table has %d ages",
+                                   length(object@deathProbs), length(object@ages)))
+    }
+    if (anyDuplicated(object@ages)) {
+        errors = c(errors, "ages must be unique")
+    }
+    if (!is.null(object@exposures) && length(object@exposures) != length(object@ages)) {
+        errors = c(errors, sprintf("exposures has %d values, but the table has %d ages",
+                                   length(object@exposures), length(object@ages)))
+    }
+    if (length(errors) == 0) TRUE else errors
+})
 
 #' Generate a mortality table with all probabilities set to zero.
 #'

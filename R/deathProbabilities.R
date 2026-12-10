@@ -31,14 +31,8 @@ setMethod("deathProbabilities", "mortalityTable.period",
 #'                                life table given the birth year (if needed)
 setMethod("deathProbabilities","mortalityTable.ageShift",
           function(object,  ..., ages = NULL, YOB = 1975) {
-              qx = object@deathProbs * (1 + object@loading);
-              shift = ageShift(object, YOB);
-              if (shift > 0) {
-                  qx = c(qx[(shift + 1):length(qx)], rep(qx[length(qx)], shift));
-              } else if (shift < 0) {
-                  qx = c(rep(0, -shift), qx[1:(length(qx) - (-shift))])
-              }
-              fillAges(object@modification(qx), givenAges = ages(object), neededAges = ages)
+              qx = shiftedProbabilities(object, ageShift(object, YOB))
+              fillAges(qx, givenAges = ages(object), neededAges = ages)
           })
 
 #' @describeIn deathProbabilities Return the (cohort) death probabilities of the

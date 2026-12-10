@@ -11,6 +11,18 @@
 #'                dataset needs its proving package loaded, it can do so explicitly.
 #' @param prefix The prefix for the data sets (default is "MortalityTables").
 #'
+#' @details
+#' The datasets are R scripts \code{extdata/[prefix]_[dataset].R} of all
+#' installed packages matching \code{package}. If a package is installed in
+#' several libraries, only the first copy in \code{\link{.libPaths}()} is used,
+#' like \code{\link{library}} does. (With \code{devtools::load_all()}, the
+#' scripts therefore come from the installed copy of the package, so changed
+#' table definitions need to be installed before they can be tested.)
+#'
+#' If a dataset cannot be loaded (e.g. because it needs a package that is not
+#' installed), it is skipped with a warning and the remaining datasets are
+#' still loaded.
+#'
 #' @examples
 #' mortalityTables.list()
 #' mortalityTables.load("Austria_Annuities_*")
@@ -33,7 +45,14 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
     for (set in dataset) {
         lib.loc <- .libPaths()
         # Get a list of all directories under lib.loc for MortalityTables / PensionTable extensions packages
-        packs = unlist(lapply(package, FUN = function(p) { list.files(lib.loc, p, full.names = TRUE)}))
+        # (list each library separately: list.files() would sort the results of
+        # several directories alphabetically instead of keeping their order)
+        packs = unlist(lapply(lib.loc, function(lib) {
+            unlist(lapply(package, FUN = function(p) { list.files(lib, p, full.names = TRUE)}))
+        }))
+        # Use only the first copy of each package (in the order of .libPaths()),
+        # like library() does, so an older copy in another library is ignored
+        packs = packs[!duplicated(basename(packs))]
         # From those directories, list all extdata/[prefix]_[set].R files
         files = Sys.glob(file.path(packs, "extdata", paste(prefix, "_", set, ".R", sep = "")))
 
@@ -45,11 +64,19 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
         for(filename in files) {
             # Taken from the definition of sys.source and adjusted to include the
             # encoding (required for Windows, otherwise UTF8-strings will be broken!)
-            lines = readLines(filename, encoding = "UTF-8", warn = FALSE)
-            srcfile = srcfilecopy(filename, lines, file.mtime(filename), isFile = TRUE)
-            exprs = parse(text = lines, srcfile = srcfile, keep.source = TRUE)
-            for (i in seq_along(exprs))
-                eval(exprs[i], envir = globalenv())
+            # A dataset that fails to load (e.g. because it needs a package that
+            # is not installed) is skipped with a warning, so that the remaining
+            # datasets are still loaded
+            tryCatch({
+                lines = readLines(filename, encoding = "UTF-8", warn = FALSE)
+                srcfile = srcfilecopy(filename, lines, file.mtime(filename), isFile = TRUE)
+                exprs = parse(text = lines, srcfile = srcfile, keep.source = TRUE)
+                for (i in seq_along(exprs))
+                    eval(exprs[i], envir = globalenv())
+            }, error = function(e) {
+                warning(sprintf("Skipping the tables in '%s', which could not be loaded:\n%s",
+                                filename, conditionMessage(e)), call. = FALSE)
+            })
 
             # sys.source(filename, envir = globalenv())
             loaded = TRUE

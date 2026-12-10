@@ -799,7 +799,7 @@ PopulationTable.AT2017.trend = PopulationTable.AT2017.ex %>%
   mT.setDimInfo(type = "smoothed, extrapolated, trend")
 
 PopulationTable.AT2017.trend.ex = PopulationTable.AT2017.trend %>%
-  mT.extrapolateTrendExp(95) %>%
+  mT.extrapolateTrendExp(age = 94) %>%
   mT.setDimInfo(type = "smoothed, extrapolated, trend extrapolated")
 
 plotMortalityTrend(PopulationTable.AT2017.trend, PopulationTable.AT2017.trend.ex,

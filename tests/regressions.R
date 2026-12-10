@@ -110,6 +110,30 @@ pt = pensionTable(qx = p60, ix = zeroes, qix = p60, rx = zeroes, apx = zeroes, q
                   hx = zeroes, qwy = p60, yx = zeroes, qgx = zeroes, baseYear = 2020)
 expectEqual(pT.recalculateTotalMortality(pt)@qgx@deathProbs, pT.calculateTotalMortality(pt))
 
+# MT-008: period transition probabilities use period retirement probabilities
+zero60 = mortalityTable.zeroes(ages = 60:62)
+retire60 = mortalityTable.trendProjection(ages = 60:62, deathProbs = rep(0.2, 3),
+    trend = rep(log(2), 3), baseYear = 2020)
+pension60 = pensionTable(qx = zero60, ix = zero60, qix = zero60, rx = zero60, apx = retire60,
+    qpx = zero60, hx = zero60, qwy = zero60, yx = zero60, qgx = zero60)
+transitions = periodTransitionProbabilities(pension60, Period = 2021, invalids.retire = TRUE)
+expectEqual(transitions$ap, rep(0.1, 3))
+expectEqual(transitions$api, transitions$ap)
+pension60@apx = zero60
+transitions = transitionProbabilities(pension60, Period = 2021, retirement = retire60, ages = 61)
+expectEqual(transitions$ap, 0.1)
+expectEqual(transitions$api, 0)
+
+# MT-013: period probabilities of age-shift tables use the shift of each age's
+# birth year; they agree with the cohort probabilities on the diagonal.
+# In 2020, ages 60..64 (born 1960..1956) use the base table at 58, 60, 62, 64, 66.
+shifted = mortalityTable.ageShift(ages = 60:64, deathProbs = (1:5) / 10,
+    ageShifts = data.frame(shifts = c(2, 1, 0, -1, -2), row.names = 1956:1960))
+expectEqual(periodDeathProbabilities(shifted, Period = 2020), c(0, 0.1, 0.3, 0.5, 0.5))
+expectEqual(sapply(60:64, function(x) deathProbabilities(shifted, YOB = 2020 - x, ages = x)),
+            c(0, 0.1, 0.3, 0.5, 0.5))
+expectEqual(periodDeathProbabilities(shifted, Period = 2020, ages = c(63, 65)), c(0.5, NA))
+
 # MT-014: Makeham-Gompertz with c = 1 has the constant force of mortality A + B
 mg = mortalityTable.MakehamGompertz(A = 0.001, B = 0.01, c = 1, omega = 10)
 expectEqual(deathProbabilities(mg), rep(1 - exp(-0.011), 11))
@@ -117,6 +141,15 @@ expectEqual(deathProbabilities(mg), rep(1 - exp(-0.011), 11))
 # MT-020: generateAgeShift with equally spaced birth years
 shifts = generateAgeShift(1, c(1950, 1960, 1970))
 expectEqual(shifts[c("1950", "1959", "1960", "1969"), "shifts"], c(1, 1, 0, 0))
+
+# MT-024: mT.extrapolateTrendExp takes an age (the deprecated idx is a vector position)
+trend50 = mortalityTable.trendProjection(ages = 50:59, baseYear = 2020, deathProbs = rep(0.1, 10),
+    trend = seq(0.03, 0.012, length.out = 10))
+byAge = mT.extrapolateTrendExp(trend50, age = 55)
+expectEqual(byAge@trend[1:6], trend50@trend[1:6])
+stopifnot(all(byAge@trend[7:10] != trend50@trend[7:10]))
+expectEqual(suppressWarnings(mT.extrapolateTrendExp(trend50, idx = 6))@trend, byAge@trend)
+expectError(mT.extrapolateTrendExp(trend50, age = 70))
 
 # MT-025: mT.setTrend needs a base year and uses trend 0 for uncovered ages
 expectError(mT.setTrend(mortalityTable.period(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3)), trend = 0.01))
@@ -159,3 +192,48 @@ expectError(whittaker.mortalityTable(mixed))
 cmp = mortalityComparisonTable(p60, p0, years = 1960, ages = 59:62, binsize = 2)
 # bands 58-59 (age 59 missing in p60), 60-61 and 62-63
 expectEqual(cmp[["1960"]], c(NA, 0.3, 0.6))
+
+# MT-015, MT-018: the loader uses only the first copy of a package in .libPaths(),
+# and a dataset that fails to load is skipped with a warning while the other
+# datasets are still loaded. Two fake extension packages in temporary libraries:
+# (the first library sorts last alphabetically, so the order of .libPaths() matters)
+fakeLibs = file.path(tempdir(), c("fakeLibB", "fakeLibA"))
+for (i in 1:2) {
+    dir.create(file.path(fakeLibs[i], "MortalityTablesFakeExt", "extdata"), recursive = TRUE, showWarnings = FALSE)
+    writeLines(sprintf("fakeTableCopy = %d", i),
+               file.path(fakeLibs[i], "MortalityTablesFakeExt", "extdata", "MortalityTables_FakeCopy.R"))
+}
+fakeExtdata = file.path(fakeLibs[1], "MortalityTablesFakeExt", "extdata")
+writeLines('stop("This dataset needs the package(s) notInstalled, which are not installed.")',
+           file.path(fakeExtdata, "MortalityTables_FakeBroken.R"))
+writeLines("fakeTableOK = TRUE", file.path(fakeExtdata, "MortalityTables_FakeOK.R"))
+oldLibPaths = .libPaths()
+.libPaths(c(fakeLibs, oldLibPaths))
+stopifnot(identical(sort(mortalityTables.list("Fake*", package = "^MortalityTablesFake")),
+                    c("FakeBroken", "FakeCopy", "FakeOK")))
+loaderWarnings = character()
+withCallingHandlers(
+    mortalityTables.load("Fake*", package = "^MortalityTablesFake"),
+    warning = function(w) {
+        loaderWarnings <<- c(loaderWarnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+    })
+.libPaths(oldLibPaths)
+stopifnot(fakeTableCopy == 1, isTRUE(fakeTableOK),
+          length(loaderWarnings) == 1, grepl("notInstalled", loaderWarnings))
+rm(fakeTableCopy, fakeTableOK)
+unlink(fakeLibs, recursive = TRUE)
+
+# MT-028: structural validity checks; the class prototypes are consistent
+expectError(mortalityTable.period(ages = 0:5, deathProbs = c(0.1, 0.2)))
+expectError(mortalityTable.period(ages = c(0, 0), deathProbs = c(0.1, 0.2)))
+expectError(mortalityTable.trendProjection(ages = 0:2, deathProbs = rep(0.1, 3), trend = c(0.01, 0.02)))
+expectError(mortalityTable.improvementFactors(ages = 0:1, deathProbs = c(0.1, 0.2), improvement = matrix(0, 2, 2)))
+expectError(mortalityTable.observed(ages = 0:2, years = 2000, deathProbs = data.frame(`2000` = c(0.1, 0.2))))
+expectError(mortalityTable.mixed(table1 = p60, table2 = p60, weight1 = 1, weight2 = -1))
+for (prototype in list(mortalityTable.period(), mortalityTable.trendProjection(),
+                       mortalityTable.improvementFactors(), mortalityTable.NA)) {
+    validObject(prototype)
+}
+# A pension yx table holds age differences, which may lie outside [0, 1]
+validObject(mortalityTable.period(ages = 60:61, deathProbs = c(-3, 2)))

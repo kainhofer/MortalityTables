@@ -22,6 +22,22 @@
     requested `ages` (previously `NA`)
   * `fillAges()` also returns ages that are requested more than once
     (previously `NA` for the repetitions)
+  * Period transition probabilities of pension tables use the period (not the
+    1975 cohort) retirement probabilities
+  * Period probabilities of age-shift tables apply the age shift of each age's
+    birth year (previously the unshifted base table was returned)
+  * Table loader: if a package is installed in several libraries, only the
+    first copy in `.libPaths()` is used (previously all copies were evaluated
+    and the last one won); `mortalityTables.list()` returns no duplicates. A
+    dataset that cannot be loaded (e.g. because an optional package is missing)
+    is skipped with a warning, the other datasets are still loaded.
+  * `mT.extrapolateTrendExp()` takes the `age` of the fit. The second positional
+    argument is now interpreted as an age, as documented (previously it was a
+    vector position, i.e. age + 1 for tables starting at age 0); `idx` still
+    works by name, but is deprecated.
+  * Validity checks for the table classes (lengths of ages, probabilities,
+    trends, improvement factors and observations, unique ages, mixing weights);
+    consistent class prototypes
   * Mixed tables now combine their component tables by age (tables with different
     age ranges were combined element by element)
   * Fix `pT.recalculateTotalMortality()`, `mT.round()` for observed tables,

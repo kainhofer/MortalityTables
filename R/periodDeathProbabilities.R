@@ -31,15 +31,9 @@ setMethod("periodDeathProbabilities", "mortalityTable.period",
 #'             of the life table for a given observation year
 setMethod("periodDeathProbabilities", "mortalityTable.ageShift",
           function (object,  ..., ages = NULL, Period = 1975) {
-              # TODO
-              qx = object@deathProbs * (1 + object@loading);
-              # TODO!!!
-              # shift.index = match(YOB, object@shifts, 0);
-              # if (shift.index) {}
-              fillAges(
-                  object@modification(qx),
-                  givenAges = ages(object),
-                  neededAges = ages)
+              x = ages(object)
+              shifts = vapply(Period - x, function(yob) ageShift(object, YOB = yob), numeric(1))
+              fillAges(shiftedProbabilities(object, shifts), givenAges = x, neededAges = ages)
           })
 
 #' @describeIn periodDeathProbabilities Return the (period) death probabilities

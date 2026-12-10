@@ -4,24 +4,29 @@
 \alias{mT.extrapolateTrendExp}
 \title{Extrapolate a mortality trend exponentially}
 \usage{
-mT.extrapolateTrendExp(table, idx, up = TRUE)
+mT.extrapolateTrendExp(table, age = NULL, up = TRUE, idx = NULL)
 }
 \arguments{
 \item{table}{A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects}
 
-\item{idx}{Index (typically age) of the position of the fit}
+\item{age}{The age of the table, where the exponential function is fitted to the existing trend}
 
 \item{up}{Whether the fit is forward- or backward-facing (i.e. to old or young ages)}
+
+\item{idx}{Deprecated: position of the fit in the trend vector (instead of
+the age). For tables starting at age 0, \code{idx = n} is the
+same as \code{age = n - 1}.}
 }
 \description{
 Extrapolate a mortality trend in a \code{mortalityTable} object using an exponential function (i.e. the trend decreases towards 0 exponentially).
 This is mainly used to extrapolate an observed age-specific trend to very old ages.
-Existing trend function values above (or below, respectively) the \code{idx} are overwritten.
+Existing trend function values above (or below, respectively) the given \code{age} are overwritten.
+The ages of the table are assumed to be consecutive.
 }
 \examples{
 mortalityTables.load("Austria_Annuities_AVOe2005R")
 # extrapolate the trend exponentially from age 95 instead (overwriting the existing trend)
-avoe2005exp = mT.extrapolateTrendExp(AVOe2005R.male, 95)
-plotMortalityTrend(mT.setName(avoe2005exp, "AVÖ 2005R with trend extrapolated from age 85 up"),
+avoe2005exp = mT.extrapolateTrendExp(AVOe2005R.male, age = 95)
+plotMortalityTrend(mT.setName(avoe2005exp, "AVÖ 2005R with trend extrapolated from age 95 up"),
                    AVOe2005R.male, Period = 2020, ages = 60:120)
 }

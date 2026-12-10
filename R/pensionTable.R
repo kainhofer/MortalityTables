@@ -248,11 +248,11 @@ setMethod("periodTransitionProbabilities", "pensionTable",
                       apTab = mortalityTable.zeroes(ages = x)
                   }
               }
-              ap = deathProbabilities(apTab, ..., ages = ages, Period = Period)
+              ap = periodDeathProbabilities(apTab, ..., ages = ages, Period = Period)
               if (invalids.retire) {
                   api = ap
               } else {
-                  api = deathProbabilities(mortalityTable.zeroes(ages = x), ..., ages = ages, Period = Period)
+                  api = periodDeathProbabilities(mortalityTable.zeroes(ages = x), ..., ages = ages, Period = Period)
               }
               qp  = periodDeathProbabilities(object@qpx, ..., ages = ages, Period = Period);
               h   = periodDeathProbabilities(object@hx, ..., ages = ages, Period = Period);

@@ -58,9 +58,25 @@ mortalityTable.trendProjection = setClass(
     ),
     prototype = list(
         baseYear = 1980,
-        trend = rep(0,120),
+        trend = rep(0,121),
         dampingFunction = identity,
         trend2 = 0
     ),
     contains = "mortalityTable.period"
 )
+
+# The trends are either one value per age or a single value for all ages.
+# A trend2 with at most one value means that there is no second trend.
+setValidity("mortalityTable.trendProjection", function(object) {
+    errors = character()
+    n = length(object@ages)
+    if (!(length(object@trend) %in% c(1, n))) {
+        errors = c(errors, sprintf("trend has %d values, but the table has %d ages",
+                                   length(object@trend), n))
+    }
+    if (length(object@trend2) > 1 && length(object@trend2) != n) {
+        errors = c(errors, sprintf("trend2 has %d values, but the table has %d ages",
+                                   length(object@trend2), n))
+    }
+    if (length(errors) == 0) TRUE else errors
+})

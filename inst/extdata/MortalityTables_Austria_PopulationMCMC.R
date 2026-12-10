@@ -1,3 +1,14 @@
+# This dataset needs some optional packages. If one of them is not installed,
+# stop with a clear message, so that mortalityTables.load() skips the dataset
+# with a warning (and still loads all other datasets).
+local({
+    neededPackages = c("tidyverse", "reshape2", "pracma", "MortalityLaws")
+    missingPackages = neededPackages[!vapply(neededPackages, requireNamespace, logical(1), quietly = TRUE)]
+    if (length(missingPackages) > 0) {
+        stop("This dataset needs the package(s) ", paste(missingPackages, collapse = ", "),
+             ", which are not installed.", call. = FALSE)
+    }
+})
 stopifnot(require(methods), require(utils), require(MortalityTables), require(tidyverse), require(reshape2), require(pracma), require(MortalityLaws)) # MortalityTable classes; new; Excel reader
 
 
@@ -40,7 +51,7 @@ mort.AT.MCMC.load = function() {
         )
     ) %>%
         mT.fitExtrapolationLaw(law = "HP2", method = "LF2", fit = 80:98, extrapolate = 90:120, fadeIn = 90:99) %>%
-        mT.extrapolateTrendExp(idx = 92, up = TRUE)
+        mT.extrapolateTrendExp(age = 91, up = TRUE)
 
     mort.AT.MCMC[["w"]] =  mortalityTable.trendProjection(
         name = "Österreich MCMC Frauen",
@@ -54,7 +65,7 @@ mort.AT.MCMC.load = function() {
         )
     ) %>%
         mT.fitExtrapolationLaw(law = "HP2", method = "LF2", fit = 80:98, extrapolate = 90:120, fadeIn = 90:99) %>%
-        mT.extrapolateTrendExp(idx = 94, up = TRUE)
+        mT.extrapolateTrendExp(age = 93, up = TRUE)
 
     mort.AT.MCMC[["u"]] =  mortalityTable.trendProjection(
         name = "Österreich MCMC Unisex",
@@ -68,7 +79,7 @@ mort.AT.MCMC.load = function() {
         )
     ) %>%
         mT.fitExtrapolationLaw(law = "HP2", method = "LF2",fit = 80:98, extrapolate = 90:120, fadeIn = 90:99) %>%
-        mT.extrapolateTrendExp(idx = 98, up = TRUE)
+        mT.extrapolateTrendExp(age = 97, up = TRUE)
 
     mort.AT.MCMC
 }

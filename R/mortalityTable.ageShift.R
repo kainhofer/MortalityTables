@@ -30,6 +30,20 @@ mortalityTable.ageShift = setClass(
     contains = "mortalityTable.period"
 )
 
+# Death probabilities of an age-shift table for all ages of the table, where
+# age x uses the base table at age x + shift. The shift may be a single value
+# (one birth year, i.e. a cohort) or one value per age (a period, where each
+# age belongs to a different birth year). The base table is looked up by age.
+shiftedProbabilities = function(object, shift) {
+    x = ages(object)
+    sourceAge = x + shift
+    qx = object@deathProbs * (1 + object@loading)
+    # Outside the table, use zero below the first age and the last rate above it.
+    result = qx[match(pmin(sourceAge, max(x)), x)]
+    result[which(sourceAge < min(x))] = 0
+    object@modification(result)
+}
+
 #' Generate data.frame containing age shifts for each birth year
 #'
 #' Generate a dataframe suitable to be passed to the mortalityTable.ageShift

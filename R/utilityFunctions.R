@@ -265,46 +265,63 @@ mT.addTrend = mT.setTrend
 #'
 #' Extrapolate a mortality trend in a \code{mortalityTable} object using an exponential function (i.e. the trend decreases towards 0 exponentially).
 #' This is mainly used to extrapolate an observed age-specific trend to very old ages.
-#' Existing trend function values above (or below, respectively) the \code{idx} are overwritten.
+#' Existing trend function values above (or below, respectively) the given \code{age} are overwritten.
+#' The ages of the table are assumed to be consecutive.
 #'
 #' @param table A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects
-#' @param idx Index (typically age) of the position of the fit
+#' @param age The age of the table, where the exponential function is fitted to the existing trend
 #' @param up Whether the fit is forward- or backward-facing (i.e. to old or young ages)
+#' @param idx Deprecated: position of the fit in the trend vector (instead of
+#'            the age). For tables starting at age 0, \code{idx = n} is the
+#'            same as \code{age = n - 1}.
 #'
 #' @examples
 #' mortalityTables.load("Austria_Annuities_AVOe2005R")
 #' # extrapolate the trend exponentially from age 95 instead (overwriting the existing trend)
-#' avoe2005exp = mT.extrapolateTrendExp(AVOe2005R.male, 95)
-#' plotMortalityTrend(mT.setName(avoe2005exp, "AVÖ 2005R with trend extrapolated from age 85 up"),
+#' avoe2005exp = mT.extrapolateTrendExp(AVOe2005R.male, age = 95)
+#' plotMortalityTrend(mT.setName(avoe2005exp, "AVÖ 2005R with trend extrapolated from age 95 up"),
 #'                    AVOe2005R.male, Period = 2020, ages = 60:120)
 #' @export
-mT.extrapolateTrendExp = function(table, idx, up = TRUE) {
+mT.extrapolateTrendExp = function(table, age = NULL, up = TRUE, idx = NULL) {
     if (is.array(table)) {
         return(array(
-            lapply(table, mT.extrapolateTrendExp, idx = idx, up = up),
+            lapply(table, mT.extrapolateTrendExp, age = age, up = up, idx = idx),
             dim = dim(table), dimnames = dimnames(table))
         )
     } else if (is.list(table)) {
-        return(lapply(table, mT.extrapolateTrendExp, idx = idx, up = up))
+        return(lapply(table, mT.extrapolateTrendExp, age = age, up = up, idx = idx))
     } else if (is.na(c(table))) {
         return(table)
     }
     if (!is(table, "mortalityTable"))
         stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
 
+    # The fit works on positions in the trend vector, so convert the age.
+    # The deprecated idx argument is such a position (kept for old code).
+    if (!is.null(idx)) {
+        warning("mT.extrapolateTrendExp: The argument idx (position in the trend vector) is deprecated, please use age instead.")
+    } else if (is.null(age)) {
+        stop("mT.extrapolateTrendExp: Please provide the age where the trend should be extrapolated.")
+    } else {
+        idx = match(age, ages(table))
+        if (is.na(idx)) {
+            stop("mT.extrapolateTrendExp: Age ", age, " is not an age of the table ", table@name, ".")
+        }
+    }
+
     if (.hasSlot(table, "trend") && !is.null(table@trend) && length(table@trend) > 1) {
         fit = fitExpExtrapolation(table@trend, idx = idx, up = up, verbose = TRUE)
         table@trend = fit$data
         table@data$trendExtrapolationData = c(
             table@data$trendExtrapolationData,
-            list(list(law = "Exp", idx = idx, up = up, fit = fit)))
+            list(list(law = "Exp", age = ages(table)[idx], up = up, fit = fit)))
     }
     if (.hasSlot(table, "trend2") && !is.null(table@trend2) && length(table@trend2) > 1) {
         fit = fitExpExtrapolation(table@trend2, idx = idx, up = up, verbose = TRUE)
         table@trend2 = fit$data
         table@data$trend2ExtrapolationData = c(
             table@data$trend2ExtrapolationData,
-            list(list(law = "Exp", idx = idx, up = up, fit = fit)))
+            list(list(law = "Exp", age = ages(table)[idx], up = up, fit = fit)))
     }
     table
 }

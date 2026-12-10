@@ -41,3 +41,14 @@ mortalityTable.mixed = setClass(
     ),
     contains = "mortalityTable"
 )
+
+# The probabilities are the weighted average (weight1 * q1 + weight2 * q2) / (weight1 + weight2)
+setValidity("mortalityTable.mixed", function(object) {
+    if (any(!is.finite(c(object@weight1, object@weight2)))) {
+        return("the weights must be finite numbers")
+    }
+    if (any(object@weight1 + object@weight2 == 0)) {
+        return("the sum of the weights must not be zero")
+    }
+    TRUE
+})

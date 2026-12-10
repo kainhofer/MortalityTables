@@ -24,13 +24,20 @@ mortalityTables.list = function(pattern = "*", package = c("^MortalityTables", "
 
         lib.loc <- .libPaths()
         # Get a list of all directories for MortalityTables / PensionTable extensions packages
-        packs = unlist(lapply(package, FUN = function(p) { list.files(lib.loc, p, full.names = TRUE)}))
+        # (list each library separately: list.files() would sort the results of
+        # several directories alphabetically instead of keeping their order)
+        packs = unlist(lapply(lib.loc, function(lib) {
+            unlist(lapply(package, FUN = function(p) { list.files(lib, p, full.names = TRUE)}))
+        }))
+        # Use only the first copy of each package (in the order of .libPaths()),
+        # like mortalityTables.load() does
+        packs = packs[!duplicated(basename(packs))]
         # From those directories, list all extdata/[prefix]_[pattern].R files
         files = Sys.glob(file.path(packs, "extdata", paste(prefix, "_", pattern, ".R", sep = "")))
         # Extract the name, i.e. everything after the prefix and without the .R:
         res = c(res, gsub(paste('^', prefix, '_(.*).R$', sep = ""), '\\1', basename(files)))
     }
-    res
+    unique(res)
 }
 
 #' List all available sets of pension tables provided by the \link[MortalityTables]{MortalityTables-package} package

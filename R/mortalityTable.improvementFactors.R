@@ -39,10 +39,30 @@ mortalityTable.improvementFactors = setClass(
     ),
     prototype = list(
         baseYear = 2012,
-        improvement = rep(0,120)
+        improvement = rep(0,121)
     ),
     contains = "mortalityTable.period"
 )
+
+# The improvement factors are either one value per age (or a single value for
+# all ages), or a matrix with one row per age and the calendar years as column
+# names (the years are looked up by name).
+setValidity("mortalityTable.improvementFactors", function(object) {
+    n = length(object@ages)
+    if (is.matrix(object@improvement)) {
+        if (nrow(object@improvement) != n) {
+            return(sprintf("the improvement matrix has %d rows, but the table has %d ages",
+                           nrow(object@improvement), n))
+        }
+        if (is.null(colnames(object@improvement))) {
+            return("the columns of the improvement matrix must be named by the calendar years")
+        }
+    } else if (!(length(object@improvement) %in% c(1, n))) {
+        return(sprintf("improvement has %d values, but the table has %d ages",
+                       length(object@improvement), n))
+    }
+    TRUE
+})
 
 
 

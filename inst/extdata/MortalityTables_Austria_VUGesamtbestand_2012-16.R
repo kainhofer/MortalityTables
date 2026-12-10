@@ -1,6 +1,17 @@
 #' @import MortalityTables
 NULL
 
+# This dataset needs some optional packages. If one of them is not installed,
+# stop with a clear message, so that mortalityTables.load() skips the dataset
+# with a warning (and still loads all other datasets).
+local({
+    neededPackages = c("tidyverse", "reshape2")
+    missingPackages = neededPackages[!vapply(neededPackages, requireNamespace, logical(1), quietly = TRUE)]
+    if (length(missingPackages) > 0) {
+        stop("This dataset needs the package(s) ", paste(missingPackages, collapse = ", "),
+             ", which are not installed.", call. = FALSE)
+    }
+})
 stopifnot(require(methods), require(utils), require(MortalityTables), require(tidyverse), require(reshape2))
 
 ############################################################################### #

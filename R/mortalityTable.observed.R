@@ -27,6 +27,20 @@ mortalityTable.observed = setClass(
  contains = "mortalityTable"
 )
 
+# The observations are a data frame with one row per age and one column per year
+setValidity("mortalityTable.observed", function(object) {
+    errors = character()
+    if (nrow(object@deathProbs) != length(object@ages)) {
+        errors = c(errors, sprintf("deathProbs has %d rows, but the table has %d ages",
+                                   nrow(object@deathProbs), length(object@ages)))
+    }
+    if (ncol(object@deathProbs) != length(object@years)) {
+        errors = c(errors, sprintf("deathProbs has %d columns, but the table has %d years",
+                                   ncol(object@deathProbs), length(object@years)))
+    }
+    if (length(errors) == 0) TRUE else errors
+})
+
 #' @describeIn ages Return the defined ages of the observed life table
 setMethod("ages", "mortalityTable.observed",
           function(object, ...) {
