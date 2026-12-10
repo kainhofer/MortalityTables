@@ -716,4 +716,8 @@ Source: Society of Actuaries. RP-2014 Mortality Tables Report. Techn. Ber. Okt. 
 
 Source: Society of Actuaries. Mortality Improvement Scale MP-2014 Report. Techn. Ber. Okt. 2014. URL: https://www.soa.org/experience-studies/2014/research-2014-mp/.
 
+Note: The improvement factors bundled with the `USA_PensionPlan_RP2014` dataset are
+taken from the successor scale, Scale MP-2016 (Society of Actuaries, Mortality
+Improvement Scale MP-2016), not from Scale MP-2014.
+
 

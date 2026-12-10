@@ -54,9 +54,9 @@ mort.AT.observedGraduated = array(
 
 for (sx in dimnames(mort.AT.observedGraduated)$Geschlecht) {
     for (y in dimnames(mort.AT.observedGraduated)$Jahr) {
-        qx = AT.pop.obsGrad %>%
-            filter(Geschlecht == sx, Jahr == y, !is.na(qx)) %>%
-            arrange(Alter)
+        # Base R only, so the table can be loaded without the tidyverse
+        qx = AT.pop.obsGrad[AT.pop.obsGrad$Geschlecht == sx & AT.pop.obsGrad$Jahr == y & !is.na(AT.pop.obsGrad$qx), ]
+        qx = qx[order(qx$Alter), ]
         mort.AT.observedGraduated[[sx,y]] = mortalityTable.period(
             name = paste0("Österreich ", sx, " ", y),
             deathProbs = qx$qx,

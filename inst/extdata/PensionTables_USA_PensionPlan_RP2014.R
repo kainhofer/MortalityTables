@@ -12,7 +12,10 @@ my.natrim <- function(v, ...) {
 }
 
 ###############################################################################
-# USA: RP2014 pension plan table with MP2014 mortality improvement factors
+# USA: RP2014 pension plan table with mortality improvement factors
+# NOTE: The improvement factors bundled here are Scale MP-2016 (as in the source
+#       workbook data-raw/USA_RP2014_MP2014_PensionPlan.xlsx), not Scale MP-2014,
+#       although the file names say MP2014.
 ###############################################################################
 
 RP2014.data = utils::read.csv(
@@ -36,7 +39,7 @@ RP2014.data = utils::read.csv(
 
 RP2014.readImprovements = function(file) {
     data = as.matrix(utils::read.csv(
-        system.file("extdata", "USA_PensionPlans_MP2014_Male.csv", package = "MortalityTables"),
+        system.file("extdata", file, package = "MortalityTables"),
         skip = 1,
         check.names = FALSE,
         header = TRUE,
@@ -80,7 +83,7 @@ RP2014.zeroes = mortalityTable.zeroes(name = "No transition", ages = RP2014.data
 
 
 ################################################################################
-# Total Dataset (RP-2014 with MP-2014 improvements)
+# Total Dataset (RP-2014 with MP-2016 improvements)
 ################################################################################
 name = "";
 
@@ -119,7 +122,7 @@ RP2014.female = pensionTable(
 
 
 ################################################################################
-# White collar dataset (RP-2014 with MP-2014 improvements)
+# White collar dataset (RP-2014 with MP-2016 improvements)
 ################################################################################
 name = "White Collar";
 
@@ -158,7 +161,7 @@ RP2014.female.whitecollar = pensionTable(
 
 
 ################################################################################
-# Blue collar dataset (RP-2014 with MP-2014 improvements)
+# Blue collar dataset (RP-2014 with MP-2016 improvements)
 ################################################################################
 name = "Blue Collar";
 
@@ -185,7 +188,7 @@ RP2014.female.bluecollar = pensionTable(
     # The RP2014 table does not contain any invalidity probabilities
     ix = RP2014.zeroes,
     qgx = RP2014.zeroes,
-    qix = tableRP14(nameRP14(name, "qiy, disabled females"), RP2014.data, "age", "qix", improvement = RP2014.improvement.female),
+    qix = tableRP14(nameRP14(name, "qiy, disabled females"), RP2014.data, "age", "qiy", improvement = RP2014.improvement.female),
     rx =  RP2014.zeroes,
     apx = RP2014.zeroes,
     qpx = tableRP14(nameRP14(name, "qpy, retired females"), RP2014.data, "age", "qpy_blue", improvement = RP2014.improvement.female),
