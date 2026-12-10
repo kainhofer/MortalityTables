@@ -8,6 +8,8 @@
 \alias{mT.cleanup,mortalityTable.trendProjection-method}
 \alias{mT.cleanup,array-method}
 \alias{mT.cleanup,list-method}
+\alias{mT.cleanup,mortalityTable.mixed-method}
+\alias{mT.cleanup,mortalityTable.jointLives-method}
 \alias{mT.cleanup,pensionTable-method}
 \alias{mT.cleanup,mortalityTable.observed-method}
 \title{Remove all non-essential data (raw data, etc.) from a mortalityTable object}
@@ -23,6 +25,10 @@ mT.cleanup(object)
 \S4method{mT.cleanup}{array}(object)
 
 \S4method{mT.cleanup}{list}(object)
+
+\S4method{mT.cleanup}{mortalityTable.mixed}(object)
+
+\S4method{mT.cleanup}{mortalityTable.jointLives}(object)
 
 \S4method{mT.cleanup}{pensionTable}(object)
 
@@ -47,8 +53,9 @@ Removed information includes:
   * exposures
   * names of named age, deathProbs and trend vectors
 
-For mortality tables with other mortalityTable components (like pension tables
-or mixed tables), all components are cleaned.
+For mortality tables with other mortalityTable components (pension, mixed and
+joint-life tables), all components are cleaned. Observed tables keep the
+column names (the observation years) of their data frame.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -61,6 +68,10 @@ or mixed tables), all components are cleaned.
 \item \code{mT.cleanup(array)}: Clean up and remove all non-essential data from the mortalityTable objects stored in the array
 
 \item \code{mT.cleanup(list)}: Clean up and remove all non-essential data from the mortalityTable objects stored in the list
+
+\item \code{mT.cleanup(mortalityTable.mixed)}: Clean up and remove all non-essential data from the mixed table and its two components
+
+\item \code{mT.cleanup(mortalityTable.jointLives)}: Clean up and remove all non-essential data from the joint-life table and the tables of all lives
 
 \item \code{mT.cleanup(pensionTable)}: Clean up and remove all non-essential data from the pension table and all its sub-tables
 

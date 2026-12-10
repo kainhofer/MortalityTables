@@ -35,9 +35,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
-- [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
 - [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
-- [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
 - [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 - [MT-046](#mt-046) — No automated tests *(High, Process)*
@@ -88,6 +86,8 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-035](#mt-035) — `setModification` generic default is a number, not a function *(Low, Core API)*
 - [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
+- [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
+- [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
 - [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
@@ -996,7 +996,7 @@ document it. Validate that shifts are integers.
 **Resolution (2026-12-11):** `ageShift()` uses an internal `ageShiftTable()` that accepts both representations (birth years as row names, as created by `generateAgeShift`, or a column `YOB`; shifts in the column `shifts` or the first other column) and works as a step function (before the first birth year: first shift, after the last: last shift, in between: the previous given birth year). Without shifts (e.g. the prototype) the shift is 0. A validity check requires numeric, unique birth years and whole-number shifts; `NA` shifts stay allowed, because the DAV 2004-R 1st-order shifts are undefined for early birth years. `shiftedProbabilities()` pads below the first age with the first probability (previously 0), as above the last age. This changes 96 of 2270 bundled evaluations, all at the youngest ages (at most the first 13) of the age-shift tables (AVÖ 1996-R, AVÖ 2005-R, DAV 1994-R, DAV 2004-R, EROM/EROF G1950), where the value was 0 before. The slot documentation describes both representations; the broken roxygen line in the class description is fixed. Regression tests; the MT-013 test now expects the first probability below the table.
 
 <a id="mt-038"></a>
-### MT-038 — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) [Open]
+### MT-038 — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) [Fixed]
 
 **Severity:** Low · **Area:** Utilities · *Reproduced*
 
@@ -1011,6 +1011,8 @@ document it. Validate that shifts are integers.
 
 **Suggested fix:** Use `seq_len`/`seq.int` ranges. Return the data unchanged at the
 boundaries. Stop with a clear message for non-positive anchors.
+
+**Resolution (2026-12-11):** `fitExpExtrapolation()` now evaluates `f0 * exp(-A (x - idx))` on `seq_len()` ranges, so it also works for negative values (e.g. negative trends) and for increasing data (documented exponential growth). A constant (also 0 with slope 0) is extrapolated as a constant, and the data are returned unchanged when there is nothing to extrapolate. An invalid `idx`, a missing neighbour, `NA` values and the value 0 with a non-zero slope give clear errors. `x0` is still returned with `verbose = TRUE` (`NA` where it does not exist). `mT.extrapolateProbsExp()` reports an age outside the table. The `browser()` comment is gone, and the documentation (numeric vector) has an example. Regression tests in `tests/regressions.R`. The bundled tables are unchanged.
 
 <a id="mt-039"></a>
 ### MT-039 — Loader warnings are duplicated, garbled, or followed by an error [Open]
@@ -1031,7 +1033,7 @@ boundaries. Stop with a clear message for non-positive anchors.
 warning per missing `set`. Return the names of the created objects invisibly.
 
 <a id="mt-040"></a>
-### MT-040 — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method [Open]
+### MT-040 — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method [Fixed]
 
 **Severity:** Low · **Area:** Utilities · *Reproduced*
 
@@ -1045,6 +1047,8 @@ it print with empty headers and loses the year labels. The help page says that f
 **Suggested fix:** Keep data frame dimnames (they carry `years`), or convert to a
 matrix with dimnames. Add methods for `mixed`/`jointLives` that recurse into
 components, or correct the documentation.
+
+**Resolution (2026-12-11):** The observed method of `mT.cleanup()` keeps the column names (observation years) of the data frame and only resets the row names. New methods for `mortalityTable.mixed` (both components) and `mortalityTable.jointLives` (the tables of all lives). Regression tests in `tests/regressions.R`.
 
 <a id="mt-041"></a>
 ### MT-041 — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict [Open]

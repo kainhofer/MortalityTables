@@ -2,19 +2,45 @@
 % Please edit documentation in R/utilityFunctions.R
 \name{fitExpExtrapolation}
 \alias{fitExpExtrapolation}
-\title{Fit an exponential function exp(-A*(x-x0)) to the last value (f(100) and f'(100) need to coincide):}
+\title{Fit an exponential function to the data at a given position and extrapolate}
 \usage{
 fitExpExtrapolation(data, idx, up = TRUE, verbose = FALSE)
 }
 \arguments{
-\item{data}{data.frame to which an exponential function should be fit}
+\item{data}{A numeric vector to which an exponential function should be fit}
 
-\item{idx}{Index of the position of the fit}
+\item{idx}{Index (position in \code{data}) of the anchor of the fit}
 
-\item{up}{Whether the fit is forward- or backward-facing}
+\item{up}{Whether to extrapolate after (\code{TRUE}) or before (\code{FALSE}) the anchor}
 
-\item{verbose}{Whether to include data about the fit in the output}
+\item{verbose}{Whether to also return the parameters of the fit}
+}
+\value{
+The extrapolated vector. With \code{verbose = TRUE}, a list with the
+        extrapolated vector (\code{data}), the decay rate \code{A}, the
+        position \code{x0} where the function equals 1 (\eqn{f(x) = \exp(-A (x - x_0))},
+        \code{NA} if it does not exist) and \code{idx}.
 }
 \description{
-Fit an exponential function exp(-A*(x-x0)) to the last value (f(100) and f'(100) need to coincide):
+Fit an exponential function \eqn{f(x) = f_0 \exp(-A (x - idx))} with the value
+\eqn{f_0} at position \code{idx} and the slope towards its neighbour (the
+previous value for \code{up = TRUE}, the next value otherwise), and replace all
+values after (\code{up = TRUE}) or before (\code{up = FALSE}) position
+\code{idx} by this function.
+}
+\details{
+If the values decrease in absolute value in the direction of the
+extrapolation, the extrapolated values decay exponentially towards 0 (also
+for negative values, e.g. negative trends); if they increase, the
+extrapolation grows exponentially. Constant values (including 0) are
+extrapolated as a constant. If there is nothing to extrapolate (\code{idx} is the last position
+for \code{up = TRUE} or the first for \code{up = FALSE}), the data are returned
+unchanged.
+}
+\examples{
+# Extrapolate a decreasing trend beyond position 3:
+fitExpExtrapolation(c(0.05, 0.04, 0.03, 0, 0), idx = 3)
+# Extrapolate towards the start of the vector:
+fitExpExtrapolation(c(0, 0, 0.01, 0.02, 0.04), idx = 3, up = FALSE, verbose = TRUE)
+
 }

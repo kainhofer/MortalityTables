@@ -119,6 +119,12 @@
     names or as a column `YOB`; birth years between the given ones use the
     shift of the previous one. Shifts must be whole numbers (`NA` = not
     defined).
+  * `fitExpExtrapolation()` works for negative, constant and increasing values
+    and returns the data unchanged when there is nothing to extrapolate (it
+    used to append values or fail at the first or last position). Invalid fits
+    give clear errors.
+  * `mT.cleanup()` keeps the observation years of observed tables and also
+    cleans the components of mixed and joint-life tables.
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

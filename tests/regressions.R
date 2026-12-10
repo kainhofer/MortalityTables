@@ -419,3 +419,35 @@ expectError(mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
 undefinedCohort = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
     ageShifts = data.frame(YOB = c(1950, 1960), shifts = c(NA, 0)))
 stopifnot(all(is.na(deathProbabilities(undefinedCohort, YOB = 1950))))
+
+# MT-038: fitExpExtrapolation handles both directions, negative and constant
+# values, and nothing to extrapolate; invalid fits give clear errors.
+# The fit matches value and slope at idx: f(x) = f0 * exp(-A (x - idx)), A = -slope / f0
+expectEqual(fitExpExtrapolation(c(0.4, 0.2, 0, 0), idx = 2), c(0.4, 0.2, 0.2 * exp(-1), 0.2 * exp(-2)))
+expectEqual(fitExpExtrapolation(c(0, 0, 0.1, 0.2), idx = 3, up = FALSE), c(0.1 * exp(-2), 0.1 * exp(-1), 0.1, 0.2))
+expectEqual(fitExpExtrapolation(c(-0.4, -0.2, 0), idx = 2), c(-0.4, -0.2, -0.2 * exp(-1)))
+expectEqual(fitExpExtrapolation(c(0.3, 0.3, 1), idx = 2), c(0.3, 0.3, 0.3))
+expectEqual(fitExpExtrapolation(c(0, 0, 1), idx = 2), c(0, 0, 0))
+expectEqual(fitExpExtrapolation(c(0.1, 0.2), idx = 2), c(0.1, 0.2))
+expectEqual(fitExpExtrapolation(c(0.1, 0.2), idx = 1, up = FALSE), c(0.1, 0.2))
+fit = fitExpExtrapolation(c(0.4, 0.2, 0), idx = 2, verbose = TRUE)
+expectEqual(c(fit$A, fit$x0), c(1, 2 + log(0.2)))
+expectError(fitExpExtrapolation(c(0.1, 0.2, 0.3), idx = 1))
+expectError(fitExpExtrapolation(c(0.1, 0.2, 0.3), idx = 4))
+expectError(fitExpExtrapolation(c(0.1, 0, 0.3), idx = 2))
+expectError(mT.extrapolateProbsExp(p60, age = 20))
+
+# MT-040: mT.cleanup keeps the observation years of observed tables and also
+# cleans the components of mixed and joint-life tables
+observedNamed = mortalityTable.observed(ages = 60:61, years = 2000:2001,
+    deathProbs = data.frame(`2000` = c(0.1, 0.2), `2001` = c(0.15, 0.25), row.names = c("60", "61"), check.names = FALSE),
+    data = list(source = "test"))
+cleanObserved = mT.cleanup(observedNamed)
+stopifnot(identical(rownames(cleanObserved@deathProbs), c("1", "2")),
+          identical(colnames(cleanObserved@deathProbs), c("2000", "2001")),
+          is.null(cleanObserved@data$source))
+withData = mortalityTable.period(ages = 60:61, deathProbs = c(a = 0.1, b = 0.2), data = list(source = "test"))
+cleanMixed = mT.cleanup(mortalityTable.mixed(table1 = withData, table2 = withData))
+stopifnot(is.null(cleanMixed@table1@data$source), is.null(names(cleanMixed@table2@deathProbs)))
+cleanJoint = mT.cleanup(mortalityTable.jointLives(table = list(withData, withData)))
+stopifnot(is.null(cleanJoint@table[[1]]@data$source), is.null(cleanJoint@table[[2]]@data$source))

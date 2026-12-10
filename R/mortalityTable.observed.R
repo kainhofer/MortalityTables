@@ -139,7 +139,8 @@ setMethod("mT.cleanup", "mortalityTable.observed",
           function(object) {
               o = callNextMethod()
               o@ages = unname(o@ages)
-              o@deathProbs = unname(o@deathProbs)
+              # The column names are the observation years, so keep them
+              rownames(o@deathProbs) = NULL
               o@years = unname(o@years)
               o
           })

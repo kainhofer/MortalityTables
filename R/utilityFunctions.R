@@ -48,31 +48,73 @@ fitExtrapolationLaw = function(data, ages, data.ages = ages, Dx = NULL, Ex = NUL
 
 
 
-#' Fit an exponential function exp(-A*(x-x0)) to the last value (f(100) and f'(100) need to coincide):
+#' Fit an exponential function to the data at a given position and extrapolate
 #'
-#' @param data data.frame to which an exponential function should be fit
-#' @param idx Index of the position of the fit
-#' @param up Whether the fit is forward- or backward-facing
-#' @param verbose Whether to include data about the fit in the output
+#' Fit an exponential function \eqn{f(x) = f_0 \exp(-A (x - idx))} with the value
+#' \eqn{f_0} at position \code{idx} and the slope towards its neighbour (the
+#' previous value for \code{up = TRUE}, the next value otherwise), and replace all
+#' values after (\code{up = TRUE}) or before (\code{up = FALSE}) position
+#' \code{idx} by this function.
+#'
+#' If the values decrease in absolute value in the direction of the
+#' extrapolation, the extrapolated values decay exponentially towards 0 (also
+#' for negative values, e.g. negative trends); if they increase, the
+#' extrapolation grows exponentially. Constant values (including 0) are
+#' extrapolated as a constant. If there is nothing to extrapolate (\code{idx} is the last position
+#' for \code{up = TRUE} or the first for \code{up = FALSE}), the data are returned
+#' unchanged.
+#'
+#' @param data A numeric vector to which an exponential function should be fit
+#' @param idx Index (position in \code{data}) of the anchor of the fit
+#' @param up Whether to extrapolate after (\code{TRUE}) or before (\code{FALSE}) the anchor
+#' @param verbose Whether to also return the parameters of the fit
+#'
+#' @return The extrapolated vector. With \code{verbose = TRUE}, a list with the
+#'         extrapolated vector (\code{data}), the decay rate \code{A}, the
+#'         position \code{x0} where the function equals 1 (\eqn{f(x) = \exp(-A (x - x_0))},
+#'         \code{NA} if it does not exist) and \code{idx}.
+#'
+#' @examples
+#' # Extrapolate a decreasing trend beyond position 3:
+#' fitExpExtrapolation(c(0.05, 0.04, 0.03, 0, 0), idx = 3)
+#' # Extrapolate towards the start of the vector:
+#' fitExpExtrapolation(c(0, 0, 0.01, 0.02, 0.04), idx = 3, up = FALSE, verbose = TRUE)
 #'
 #' @export
 fitExpExtrapolation = function(data, idx, up = TRUE, verbose = FALSE) {
-    # browser()
-    # Anchor point of the extrapolation
-    f0 = data[[idx]]
-    if (up) {
-        A = -(data[[idx]] - data[[idx - 1]]) / f0
-    } else {
-        A = -(data[[idx + 1]] - data[[idx]]) / f0
+    n = length(data)
+    if (length(idx) != 1 || is.na(idx) || idx < 1 || idx > n) {
+        stop(sprintf("fitExpExtrapolation: idx must be a position between 1 and %d.", n))
     }
-    x0 = idx + (log(f0) / A)
-    fun.extra = function(x) exp(-A*(x - x0))
+    # Positions replaced by the extrapolation, and the neighbour giving the slope
     if (up) {
-        newdata = c(data[1:idx], sapply((idx + 1):length(data), fun.extra))
+        targets = idx + seq_len(n - idx)
+        neighbour = idx - 1
     } else {
-        newdata = c(sapply(1:(idx - 1), fun.extra), data[idx:length(data)])
+        targets = seq_len(idx - 1)
+        neighbour = idx + 1
+    }
+    f0 = data[[idx]]
+    A = NA_real_
+    newdata = data
+    if (length(targets) > 0) {
+        if (neighbour < 1 || neighbour > n) {
+            stop("fitExpExtrapolation: the fit needs the value next to idx on the other side of the extrapolation.")
+        }
+        # Slope at the anchor (per position, in the direction of increasing x)
+        slope = if (up) f0 - data[[neighbour]] else data[[neighbour]] - f0
+        if (is.na(f0) || is.na(slope)) {
+            stop("fitExpExtrapolation: the values at idx and its neighbour must not be NA.")
+        }
+        if (f0 == 0 && slope != 0) {
+            stop("fitExpExtrapolation: an exponential function cannot be fitted to the value 0 with a non-zero slope.")
+        }
+        # Relative slope (decay rate); a value of 0 with slope 0 stays constant at 0
+        A = if (f0 == 0) 0 else -slope / f0
+        newdata[targets] = f0 * exp(-A * (targets - idx))
     }
     if (verbose) {
+        x0 = if (isTRUE(A != 0) && f0 > 0) idx + log(f0) / A else NA_real_
         list(data = newdata, A = A, x0 = x0, idx = idx)
     } else {
         newdata
@@ -597,6 +639,9 @@ mT.extrapolateProbsExp = function(table, age, up = TRUE) {
 
     if (.hasSlot(table, "deathProbs")) {
         idx = match(age, ages(table))
+        if (is.na(idx)) {
+            stop("mT.extrapolateProbsExp: Age ", age, " is not an age of the table ", table@name, ".")
+        }
         fit = fitExpExtrapolation(table@deathProbs, idx = idx, up = up, verbose = TRUE)
         table@deathProbs = capToRange(fit$data, valueRange(table))
         table@data$extrapolationData = c(
@@ -1029,8 +1074,9 @@ setMethod("mT.round", "pensionTable",
 #'   * exposures
 #'   * names of named age, deathProbs and trend vectors
 #'
-#' For mortality tables with other mortalityTable components (like pension tables
-#' or mixed tables), all components are cleaned.
+#' For mortality tables with other mortalityTable components (pension, mixed and
+#' joint-life tables), all components are cleaned. Observed tables keep the
+#' column names (the observation years) of their data frame.
 #'
 #' @param object The mortalityTable object to be cleaned.
 #'
@@ -1084,6 +1130,23 @@ setMethod("mT.cleanup", "array",
 setMethod("mT.cleanup", "list",
           function(object) {
               lapply(object, mT.cleanup)
+          })
+
+#' @describeIn mT.cleanup Clean up and remove all non-essential data from the mixed table and its two components
+setMethod("mT.cleanup", "mortalityTable.mixed",
+          function(object) {
+              object = callNextMethod()
+              object@table1 = mT.cleanup(object@table1)
+              object@table2 = mT.cleanup(object@table2)
+              object
+          })
+
+#' @describeIn mT.cleanup Clean up and remove all non-essential data from the joint-life table and the tables of all lives
+setMethod("mT.cleanup", "mortalityTable.jointLives",
+          function(object) {
+              object = callNextMethod()
+              object@table = mT.cleanup(object@table)
+              object
           })
 
 #' @describeIn mT.cleanup Clean up and remove all non-essential data from the pension table and all its sub-tables
