@@ -129,6 +129,12 @@
     `omega`, consistent defaults), observed tables, improvement factor
     matrices, Whittaker-Henderson graduation of `q_x`, and examples for
     several functions.
+  * `getPeriodTable()` and `getCohortTable()` keep the value range of the
+    table, so they also work for `mortalityTable.ageValues` (e.g. the age of
+    the widow(er) in a pension table).
+  * New invariant tests (`tests/invariants.R`): period/cohort consistency,
+    explicit ages, value ranges, materialized tables, mixed and joint-life
+    tables, pension transition matrices and the table loader.
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

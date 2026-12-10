@@ -37,7 +37,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
-- [MT-046](#mt-046) — No automated tests *(High, Process)*
 
 ### Deferred issues
 
@@ -90,6 +89,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
 - [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
+- [MT-046](#mt-046) — No automated tests *(High, Process)*
 - [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
 - [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
 - [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
@@ -1155,7 +1155,7 @@ consider `ggplot2` → `Imports`; narrow `tidyverse` to the actual packages.
 **Resolution (2026-12-10):** Fixed: `qxw`/`qwx` → `qwy` (roxygen and vignette, including stray braces), `apx` added to `pT.getSubTable`, `pensionTables.load` gets an `@examples` section (without `"*"`, which also loads third-party packages), `lifpensione`, `#'#' @import scales`, the trend example title, `ylab`/`legend.position`/`legend.justification` defaults, the `mT.scaleProbs` name in the vignette, the `mT.fitExtrapolationLaw` example comment and duplicate `fit` key (the fit result is now stored as `result`), and the listed spelling errors. The `mT.extrapolateTrendExp` example text is left for [MT-024](#mt-024).
 
 <a id="mt-046"></a>
-### MT-046 — No automated tests [Open]
+### MT-046 — No automated tests [Fixed]
 
 **Severity:** High · **Area:** Process
 
@@ -1178,6 +1178,8 @@ starting with regression tests for each fixed issue, and the following invariant
 **Progress (2026-12-10):** `tests/regressions.R` contains regression tests for the
 issues fixed so far and runs under `R CMD check`. The invariant tests above are still
 to be written.
+
+**Resolution (2026-12-11):** New `tests/invariants.R` (base R, runs under `R CMD check` next to `tests/regressions.R`). Fixtures start at age 60 and cover period (with loading), trend, damped trend, two trends, improvement vector and matrix, age shift, observed, Makeham-Gompertz, Weibull, de Moivre, `ageValues`, mixed (also with unequal age ranges) and joint lives. The invariants: (1) period `P` at age `x` equals cohort `P - x` at age `x`, for periods before, at and after the base year and at the damping and improvement-matrix boundaries; (2) explicit, reordered ages give the same values as the full vector, and ages outside the table give `NA`; (3) values lie in `[0, 1]` (or the range of an `ageValues` table); (4) `getPeriodTable()`/`getCohortTable()` reproduce the source slice (loading applied once); (5) mixed tables are the weighted average at the same ages; (6) joint lives give `1 - prod(1 - q_i)`, and all three input forms agree; (7) pension transition matrices of a fixture and of RP2014 (male and female) have entries in `[0, 1]` and row sums 1, for cohorts and periods, with and without `retirement` (RP2014 rows of unpublished ages are skipped); (8) the loader lists and loads `Austria_Annuities` and reproduces a value of the AVÖ 2005-R CSV. The invariants found one more defect, now fixed: `getPeriodTable()`/`getCohortTable()` of a `mortalityTable.ageValues` table failed the `[0, 1]` validity check, so they now keep the value range of the source table. For joint lives the diagonal holds only where all lives are inside their tables: above the last age, the last value is used, and for a table not closed with `q = 1` it comes from different calendar years in the period and cohort views (documented behaviour). Against master 25df1f9, the suite stops at the age-shift `YOB` column ([MT-037](#mt-037)).
 
 <a id="mt-047"></a>
 ### MT-047 — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter [Fixed]

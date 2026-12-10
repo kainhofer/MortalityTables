@@ -31,11 +31,13 @@ setMethod("getCohortTable","mortalityTable",
               if (is.null(ages)) {
                   ages = ages(object)
               }
-              # Use the same ages for both slots, so the table is consistent
+              # Use the same ages for both slots, so the table is consistent.
+              # Keep the value range (e.g. ages of mortalityTable.ageValues).
               mortalityTable.period(
                   name = paste0(object@name, ", YOB ", YOB),
                   baseYear = YOB,
                   ages = ages,
+                  range = valueRange(object),
                   deathProbs = deathProbabilities(object, ..., ages = ages, YOB = YOB)
               );
           })
