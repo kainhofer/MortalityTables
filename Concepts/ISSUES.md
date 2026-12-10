@@ -45,9 +45,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 - [MT-046](#mt-046) — No automated tests *(High, Process)*
-- [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
-- [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
 
 ### Deferred issues
 
@@ -95,6 +93,8 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
 - [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
 - [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
+- [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
+- [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
@@ -1204,7 +1204,7 @@ and put the full text into `LICENSE.md` (listed in `.Rbuildignore`), as
 **Resolution (2026-12-10):** `LICENSE` is the two-line stub, the full text is in `LICENSE.md` (excluded in `.Rbuildignore`); R CMD check no longer reports the NOTE.
 
 <a id="mt-049"></a>
-### MT-049 — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine [Open]
+### MT-049 — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine [Fixed]
 
 **Severity:** Low · **Area:** Packaging · *Reproduced (R CMD check)*
 
@@ -1217,6 +1217,8 @@ build input).
 **Suggested fix:** Either add vignette metadata or move the file out of `vignettes/`
 (e.g. to `Concepts/` or `inst/doc-src/`). Add it to `.Rbuildignore` until it is
 finished.
+
+**Resolution (2026-12-11):** `vignettes/International_Tables_List.Rmd` is an internal analysis document (overview of tables that could be included), not a vignette, so it and its rendered HTML are excluded from the build in `.Rbuildignore`. The file itself stays untracked.
 
 <a id="mt-050"></a>
 ### MT-050 — Missing documentation and examples for several exported functions [Open]
@@ -1239,7 +1241,7 @@ finished.
 **Suggested fix:** Add short runnable examples and `@details` sections.
 
 <a id="mt-051"></a>
-### MT-051 — NEWS/DESCRIPTION not updated for changes after 2.0.6 [Open]
+### MT-051 — NEWS/DESCRIPTION not updated for changes after 2.0.6 [Fixed]
 
 **Severity:** Low · **Area:** Packaging · *Code reading*
 
@@ -1249,6 +1251,8 @@ and `DESCRIPTION` still says `Version: 2.0.6`, `Date: 2025-12-27`.
 
 **Suggested fix:** Open a `2.0.6.9000` (development) section in `NEWS.md` and bump the
 version.
+
+**Resolution (2026-12-11):** No release since 2.0.6 was prepared: the installed copy is a development snapshot and 2.0.6 is still the next public release, so the version stays `2.0.6`. `NEWS.md` merges the development section into a single "2.0.6 (not yet released)" section and adds the missing entries (ADSt 1924/26, joint-life rework, extrapolation logging, internal `rbind_expand` rename). The `Date` field is set at release.
 
 <a id="mt-052"></a>
 ### MT-052 — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling [Fixed]

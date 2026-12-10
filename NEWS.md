@@ -1,4 +1,13 @@
-# MortalityTables (development version)
+# MortalityTables 2.0.6 (not yet released)
+  * Switch to MIT license (more permissive)
+  * Fix mortality values for EROM G1950
+  * New German table ADSt 1924/26 (male)
+  * Joint lives: more flexible description of the joint lives, return only the
+    requested ages
+  * `mT.extrapolateTrendExp()` stores the details of the extrapolation in the
+    `data` slot of the table
+  * Internal: `rbind.expand()` renamed to `rbind_expand()`, so it is no longer
+    mistaken for an S3 method of `rbind()`
   * Fix female RP2014 pension tables, which used the male improvement scale; fix the
     blue-collar female disabled mortality. Document that the bundled improvement
     scale is Scale MP-2016, not MP-2014.
@@ -90,10 +99,6 @@
   * pracma, MortalityLaws and lifecontingencies are now suggested packages;
     pracma is no longer imported
   * Add regression tests, documentation fixes
-
-# MortalityTables 2.0.6 (27.12.2025):
-  * Switch to MIT license (more permissive)
-  * Fix mortality values for EROM G1950
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality
