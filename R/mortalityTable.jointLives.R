@@ -90,7 +90,8 @@ deathProbabilitiesIndividual = function(tables, YOB = NULL, ageDifferences = NUL
     qxlen = getOmega(tables[[1]]) + 1;
     qxMatrix = mapply(
         function(table, yob, difference) {
-            qx = deathProbabilities(table, yob);
+            # YOB must be passed by name, otherwise it ends up in the generic's ... argument
+            qx = deathProbabilities(table, YOB = yob);
             if (difference <= 0) {
                 # Person is younger, so we need to pad with qx=0 for x<=difference, i.e. pad with difference zeroes
                 # This code also works with difference==0!
@@ -247,7 +248,8 @@ normalizeJointAges = function(YOB = NULL, ages = NULL, ageDifferences = NULL, ag
 #'             age of the first person in the joint-life status. The ages of the
 #'             other persons will follow the given ageDifferences or YOB or age
 #'             vectors
-#' @param age The vector of ages of the persons under consideration
+#' @param agesJoint The vector of attained ages of all joint lives (only the age
+#'                  differences between the lives are used)
 #' @param ageDifferences A vector of age differences (relative to the first person) of all joint lives.
 #' @param YOB The vector of birth-years, or the birth-year of the first person.
 #'
@@ -296,6 +298,8 @@ setMethod("getOmega", "mortalityTable.jointLives",
 #'
 
 #' @param ageDifferences A vector of age differences of all joint lives.
+#' @param agesJoint The vector of attained ages of all joint lives (only the age
+#'                  differences between the lives are used)
 #'
 #' @examples
 #' mortalityTables.load("Germany_Census")

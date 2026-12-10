@@ -29,16 +29,16 @@ This function also does not modify the resulting death probabilities of the life
 object, it just reparameterizes the internal representation of a life table
 with trend projection factors.
 
-This functionality is often needed when publisheing life thables. Typically,
+This functionality is often needed when publishing life tables. Typically,
 the table is derived from a certain observation period, so the resulting base
-table describes the middle of the observation period. Projetion into the future
+table describes the middle of the observation period. Projection into the future
 is then done using trend projection factors starting from that base table.
 On the other hand, for the published table it is often desired to tabulate
 not the middle of the observation period, but rather the current year as base
 year for the extrapolation.
 For the resulting period or cohort death probabilities, it is irrelevant, which
 base year is used, as long as the shift to another base year (which includes
-translating the base mortalities of the base year) is done consistenly with the
+translating the base mortalities of the base year) is done consistently with the
 trend functions. The function \code{mT.translate} ensures this.
 }
 \examples{

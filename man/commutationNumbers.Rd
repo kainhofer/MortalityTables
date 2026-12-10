@@ -11,7 +11,7 @@ commutationNumbers(object, ..., ages = NULL, i = 0.03)
 
 \S4method{commutationNumbers}{mortalityTable}(object, ..., ages = NULL, i = 0.03)
 
-\S4method{commutationNumbers}{numeric}(object, ages, i = 0.03)
+\S4method{commutationNumbers}{numeric}(object, ..., ages = NULL, i = 0.03)
 
 \S4method{commutationNumbers}{pensionTable}(object, ..., ages = NULL, i = 0.03)
 }
@@ -25,7 +25,9 @@ commutationNumbers(object, ..., ages = NULL, i = 0.03)
 \item{i}{Interest rate used for the calculation of the commutation numbers}
 }
 \description{
-Calculate the commutation numbers for the given parameters, using the mortality table and an interest rate
+The number of persons alive \eqn{l_x} starts with 100,000 at the first age.
+The table is assumed to be closed at the last age (i.e. \eqn{q_\omega = 1});
+otherwise the sums \eqn{N_x, S_x, M_x, R_x} only cover the ages given.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -34,8 +36,9 @@ parameters, using the mortality table and an interest rate
 
 \item \code{commutationNumbers(numeric)}: Calculate the commutation numbers for the given
 death probabilities (passed as a numeric vector with argument
-name "object"), ages and an interest rate
-Return value is a list of data frames
+name "object"), ages and an interest rate. If no ages are given,
+the probabilities are assumed to start at age 0.
+Return value is a data frame
 
 \item \code{commutationNumbers(pensionTable)}: Calculate the commutation numbers for the given
 parameters, using the pension table and an interest rate

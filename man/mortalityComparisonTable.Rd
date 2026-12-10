@@ -4,7 +4,15 @@
 \alias{mortalityComparisonTable}
 \title{Calculate relative mortalities for age bands and birth years}
 \usage{
-mortalityComparisonTable(table1, table2, years, ages, binsize = 5, ...)
+mortalityComparisonTable(
+  table1,
+  table2,
+  years,
+  ages,
+  binsize = 5,
+  ...,
+  na.rm = FALSE
+)
 }
 \arguments{
 \item{table1, table2}{The \code{\link{mortalityTable}} objects to compare (mortalities of \code{table1} relative to \code{table2})}
@@ -16,6 +24,9 @@ mortalityComparisonTable(table1, table2, years, ages, binsize = 5, ...)
 \item{binsize}{How many ages to combine into one age band}
 
 \item{...}{Other parameters (currently unused)}
+
+\item{na.rm}{Whether missing values should be ignored when averaging the
+ratios within an age band (default: \code{FALSE})}
 }
 \description{
 Calculate relative mortalities for age bands and birth years

@@ -50,8 +50,8 @@ range can also be provided.
 }
 \examples{
 mortalityTables.load("Austria_Census")
-# use Austrian population mortalities for ages 18-95 and exponentially
-# extrapolate them to lower ages
+# Fit the Opperman law to ages 5-15 of the Austrian population mortality
+# and use it for ages 0-15 (fading out the fitted values over ages 5-15)
 AT11.lowAges = mT.fitExtrapolationLaw(mort.AT.census.2011.male, law = "opperman",
                                       fit = 5:15, extrapolate = 0:15,
                                       fadeIn = NULL, fadeOut = 5:15)

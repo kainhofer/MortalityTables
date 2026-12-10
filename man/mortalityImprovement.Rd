@@ -7,7 +7,7 @@
 \usage{
 mortalityImprovement(object, ..., Period = NULL, YOB = 1975)
 
-\S4method{mortalityImprovement}{mortalityTable}(object, ..., Period = NULL, YOB = 1975)
+\S4method{mortalityImprovement}{mortalityTable}(object, ..., ages = NULL, Period = NULL, YOB = 1975)
 }
 \arguments{
 \item{object}{The life table object (class inherited from mortalityTable)}
@@ -18,6 +18,9 @@ mortalityImprovement(object, ..., Period = NULL, YOB = 1975)
 be calculated. If both YOB and Period are given, YOB is ignored.}
 
 \item{YOB}{The birth year for which the mortality improvement should be calculated}
+
+\item{ages}{The ages for which the mortality improvement should be calculated
+(default: all ages of the table)}
 }
 \description{
 Return the mortality trend (yearly log-death-probability improvement) of the given period or the given generation.

@@ -12,8 +12,9 @@
 #' All ages with a death probability of \code{NA} will be
 #' interpolated in the Whittaker-Henderson method (see e.g. Lowrie)
 #'
-#' @param table Mortality table to be graduated. Must be an instance of a
-#'              \code{mortalityTable}-derived class.
+#' @param table Mortality table to be graduated. Must be an instance of
+#'              \code{mortalityTable.period} or a class derived from it
+#'              (or a list/array of such tables).
 #' @param lambda Smoothing parameter (default 10)
 #' @param d order of differences (default 2)
 #' @param name.postfix Postfix appended to the name of the graduated table
@@ -56,7 +57,7 @@
 #' # Missing values are interpolated from the Whittaker Henderson
 #' obsTable.missing = obsTable
 #' obsTable.missing@deathProbs[c(6,10,11,12)] = NA_real_
-#' obsTable.interpolated = whittaker.mortalityTable(obsTable,
+#' obsTable.interpolated = whittaker.mortalityTable(obsTable.missing,
 #'     lambda = 1/10, d = 2, name.postfix = " missing values interpolated")
 #' plot(obsTable.missing, obsTable.interpolated,
 #'     title = "Missing values are automatically interpolated") + geom_point(size = 3)
@@ -65,7 +66,6 @@
 #' @seealso \code{\link[pracma]{whittaker}}
 #'
 #' @import scales
-#' @import pracma
 #' @export
 whittaker.mortalityTable = function(table, lambda = 10, d = 2, name.postfix = ", smoothed", ..., weights = NULL, log = TRUE) {
     if (is.array(table)) {
@@ -78,8 +78,8 @@ whittaker.mortalityTable = function(table, lambda = 10, d = 2, name.postfix = ",
     } else if (is.na(c(table))) {
         return(table)
     }
-    if (!is(table, "mortalityTable")) {
-        stop("Table object must be an instance (or list of instances) of mortalityTable in whittaker.mortalityTable.")
+    if (!is(table, "mortalityTable.period")) {
+        stop("Table object must be an instance (or list of instances) of mortalityTable.period (or a derived class) in whittaker.mortalityTable.")
     }
     # append the postfix to the table name to distinguish it from the original (raw) table
     if (!is.null(name.postfix)) {

@@ -45,6 +45,9 @@ periodDeathProbabilities(object, ..., ages = NULL, Period = 1975)
 
 \item{Period}{The observation year for which the period death probabilities should be determined}
 
+\item{agesJoint}{The vector of attained ages of all joint lives (only the age
+differences between the lives are used)}
+
 \item{ageDifferences}{A vector of age differences of all joint lives.}
 }
 \description{

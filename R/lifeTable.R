@@ -6,6 +6,12 @@ NULL
 #' @param object The life table object (class inherited from mortalityTable)
 #' @param ... Parameters to be passed to the \code{deathProbabilities} method
 #'            of the life table
+#' @param ages The ages to include (default: all ages of the table). The ages
+#'             should be consecutive. A \code{lifetable} object always starts at
+#'             age 0, so if the first age is above 0, the younger ages are
+#'             filled with death probability 0. If the last death probability
+#'             is not 1, one more age with death probability 1 is added to
+#'             close the table.
 #'
 #' @examples
 #' if (requireNamespace("lifecontingencies", quietly = TRUE)) {
@@ -21,16 +27,23 @@ setGeneric("lifeTable", function(object, ...) standardGeneric("lifeTable"));
 #' @describeIn lifeTable Return the lifetable object (package lifecontingencies)
 #'             for the cohort life table
 setMethod("lifeTable","mortalityTable",
-          function(object,  ...) {
-              qx = deathProbabilities(object, ...);
-              if (qx[[length(qx)]] != 1) {
-                  qx = c(qx, 1, 1);
+          function(object,  ..., ages = NULL) {
+              if (!requireNamespace("lifecontingencies", quietly = TRUE)) {
+                  stop("The MortalityTables::lifeTable function requires the lifecontingencies package to be installed. Please install it, if you intend to use the lifeTable function.")
               }
-              if (requireNamespace("lifecontingencies", quietly = TRUE)) {
-                  lifecontingencies::probs2lifetable(qx, type = "qx")
-              } else {
-                  warning("The MortalityTables::lifeTable function requires the lifecontingencies package to be installed. Please install it, if you intend to use the lifeTable function.")
+              if (is.null(ages)) {
+                  ages = ages(object)
               }
+              qx = deathProbabilities(object, ..., ages = ages);
+              # lifecontingencies life tables always start at age 0
+              if (min(ages) > 0) {
+                  qx = c(rep(0, min(ages)), qx);
+              }
+              # Close the table with q = 1 at the end
+              if (!isTRUE(qx[[length(qx)]] == 1)) {
+                  qx = c(qx, 1);
+              }
+              lifecontingencies::probs2lifetable(qx, type = "qx")
           })
 
 #' @describeIn lifeTable Return the lifetable object (package lifecontingencies) from the mortalityTable objects stored in the array

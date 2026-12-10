@@ -80,6 +80,11 @@ setMethod("periodDeathProbabilities", "mortalityTable.improvementFactors",
 #'             of the life table for a given observation year
 setMethod("periodDeathProbabilities", "mortalityTable.mixed",
           function(object,  ..., ages = NULL, Period = 1975) {
+              # Evaluate both tables on the same ages, otherwise tables with
+              # different age ranges would be combined element by element
+              if (is.null(ages)) {
+                  ages = ages(object)
+              }
               qx1 = periodDeathProbabilities(object@table1, ..., ages = ages, Period = Period);
               qx2 = periodDeathProbabilities(object@table2, ..., ages = ages, Period = Period);
               mixedqx = (object@weight1 * qx1 + object@weight2 * qx2) / (object@weight1 + object@weight2) * (1 + object@loading);

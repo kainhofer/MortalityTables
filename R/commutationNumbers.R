@@ -3,6 +3,10 @@ NULL
 
 #' Calculate the commutation numbers for the given parameters, using the mortality table and an interest rate
 #'
+#' The number of persons alive \eqn{l_x} starts with 100,000 at the first age.
+#' The table is assumed to be closed at the last age (i.e. \eqn{q_\omega = 1});
+#' otherwise the sums \eqn{N_x, S_x, M_x, R_x} only cover the ages given.
+#'
 #' @param object The life table object (class inherited from mortalityTable)
 #' @param ... Other parameters to be passed to the deathProbabilities call (e.g. YOB)
 #' @param ages Vector of ages for which the probabilities should be extracted and commutation numbers calculates
@@ -27,14 +31,18 @@ setMethod("commutationNumbers", "mortalityTable",
 
 #' @describeIn commutationNumbers Calculate the commutation numbers for the given
 #'             death probabilities (passed as a numeric vector with argument
-#'             name "object"), ages and an interest rate
-#'             Return value is a list of data frames
+#'             name "object"), ages and an interest rate. If no ages are given,
+#'             the probabilities are assumed to start at age 0.
+#'             Return value is a data frame
 setMethod("commutationNumbers", "numeric",
-          function(object, ages, i = 0.03) {
+          function(object, ..., ages = NULL, i = 0.03) {
+              if (is.null(ages)) {
+                  ages = seq_along(object) - 1
+              }
               v = 1 / (1 + i)
               qx = object
               lx = cumprod(c(100000, 1 - object[-length(object)]))
-              dx = -diff(c(lx, 0))
+              dx = lx * qx
               Dx = v^ages * lx
               Nx = rev(cumsum(rev(Dx))) # Nx is sum of Dx from x to omega
               Sx = rev(cumsum(rev(Nx))) # Sx is sum of Nx from x to omega

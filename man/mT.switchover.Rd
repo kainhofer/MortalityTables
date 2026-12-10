@@ -16,7 +16,7 @@ mT.switchover(table, to, at, weights = NULL)
 \item{weights}{(optional) transition weights for transitioning the probabilities from the primary to the secondary table (as a linear combination).}
 }
 \description{
-This function modifies a \code{mortalityTable} by switching moralities at a given
+This function modifies a \code{mortalityTable} by switching mortalities at a given
 age to the mortalities of a second table.
 }
 \details{

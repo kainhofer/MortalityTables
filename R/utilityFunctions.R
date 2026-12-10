@@ -197,16 +197,32 @@ mT.scaleProbs = function(table, factor = 1.0, name.postfix = "scaled", name = NU
 }
 
 
-#' Set/Add a trend vector for the probabilities of the given \code{mortalityTable} object(s). Returns a \code{mortalityTable.trendProjection} object
+#' Set a trend vector for the probabilities of the given \code{mortalityTable} object(s). Returns a \code{mortalityTable.trendProjection} object
+#'
+#' The base table of \code{table} is used as the base table of the trend
+#' projection. An existing trend of the table is replaced (not added to).
+#' Ages of the table that are not covered by \code{trendages} get a trend of 0.
 #'
 #' @param table A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects
-#' @param trend Trend vector to be applied to the mortality table
+#' @param trend Trend vector to be applied to the mortality table (a single
+#'              value is used for all \code{trendages})
 #' @param trendages Ages corresponding to the values of the \code{trend} vector
-#' @param baseYear Base year for the trend projection (passed on to \code{mortalityTable.trendProjection})
+#'                  (default: the ages of the table)
+#' @param baseYear Base year for the trend projection (passed on to \code{mortalityTable.trendProjection}).
+#'                 If not given, the base year of the table is used. An error
+#'                 is raised if neither is set.
 #' @param dampingFunction Trend damping (passed on to \code{mortalityTable.trendProjection})
 #'
+#' @examples
+#' mortalityTables.load("Austria_Census")
+#' # Project the 2011 census mortality with a yearly trend of 2% for all ages
+#' AT11.trend = mT.setTrend(mort.AT.census.2011.male, trend = 0.02,
+#'                          trendages = ages(mort.AT.census.2011.male), baseYear = 2011)
+#' plotMortalityTables(mort.AT.census.2011.male, getPeriodTable(AT11.trend, Period = 2031),
+#'                     title = "Census 2011 and projection to 2031")
+#'
 #' @export
-    mT.setTrend = function(table, trend, trendages = NULL, baseYear = NULL, dampingFunction = identity) {
+mT.setTrend = function(table, trend, trendages = NULL, baseYear = NULL, dampingFunction = identity) {
     if (is.array(table)) {
         return(array(
             lapply(table, mT.setTrend, trend = trend, trendages = trendages, baseYear = baseYear, dampingFunction = dampingFunction),
@@ -220,15 +236,26 @@ mT.scaleProbs = function(table, factor = 1.0, name.postfix = "scaled", name = NU
     if (!is(table, "mortalityTable"))
         stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
 
+    if (is.null(baseYear)) {
+        baseYear = table@baseYear
+    }
+    # The class prototype uses baseYear 0, i.e. no base year was set
+    if (length(baseYear) != 1 || is.na(baseYear) || baseYear == 0) {
+        stop("mT.setTrend: Please provide the base year of the trend projection ",
+             "(argument baseYear), the table '", table@name, "' does not define one.")
+    }
+    if (is.null(trendages)) {
+        trendages = ages(table)
+    }
     t = mortalityTable.trendProjection(
         table,
-        baseYear = if (is.null(baseYear)) table@baseYear else baseYear,
-        trend = trend[match(table@ages, if (is.null(trendages)) ages(table) else trendages)],
+        baseYear = baseYear,
+        trend = fillAges(rep_len(trend, length(trendages)), givenAges = trendages, neededAges = ages(table), fill = 0),
         dampingFunction = dampingFunction
     )
     t
 }
-#' @describeIn mT.setTrend Add a trend to the mortality table (returns a mortalityTable.trendProjection obect)
+#' @describeIn mT.setTrend Alias for \code{mT.setTrend} (returns a mortalityTable.trendProjection object)
 #' @export
 mT.addTrend = mT.setTrend
 
@@ -294,16 +321,16 @@ mT.extrapolateTrendExp = function(table, idx, up = TRUE) {
 #' object, it just reparameterizes the internal representation of a life table
 #' with trend projection factors.
 #'
-#' This functionality is often needed when publisheing life thables. Typically,
+#' This functionality is often needed when publishing life tables. Typically,
 #' the table is derived from a certain observation period, so the resulting base
-#' table describes the middle of the observation period. Projetion into the future
+#' table describes the middle of the observation period. Projection into the future
 #' is then done using trend projection factors starting from that base table.
 #' On the other hand, for the published table it is often desired to tabulate
 #' not the middle of the observation period, but rather the current year as base
 #' year for the extrapolation.
 #' For the resulting period or cohort death probabilities, it is irrelevant, which
 #' base year is used, as long as the shift to another base year (which includes
-#' translating the base mortalities of the base year) is done consistenly with the
+#' translating the base mortalities of the base year) is done consistently with the
 #' trend functions. The function \code{mT.translate} ensures this.
 #'
 #' @param table A life table object (instance of a \code{mortalityTable} class)
@@ -373,7 +400,7 @@ mT.translate = function(table, baseYear, name = NULL) {
 #'
 #' @examples
 #' mortalityTables.load("Austria_Census")
-#' # use the Austrian population mortalities for ages 18-95 and exponentially
+#' # use the Austrian population mortalities from age 18 and exponentially
 #' # extrapolate them to lower ages
 #' AT11.lowAgesExp = mT.extrapolateProbsExp(mort.AT.census.2011.male, 18, up = FALSE)
 #' plotMortalityTables(mT.setName(AT11.lowAgesExp, "Ages below 16 are extrapolated exponentially"),
@@ -431,8 +458,8 @@ mT.extrapolateProbsExp = function(table, age, up = TRUE) {
 #'
 #' @examples
 #' mortalityTables.load("Austria_Census")
-#' # use Austrian population mortalities for ages 18-95 and exponentially
-#' # extrapolate them to lower ages
+#' # Fit the Opperman law to ages 5-15 of the Austrian population mortality
+#' # and use it for ages 0-15 (fading out the fitted values over ages 5-15)
 #' AT11.lowAges = mT.fitExtrapolationLaw(mort.AT.census.2011.male, law = "opperman",
 #'                                       fit = 5:15, extrapolate = 0:15,
 #'                                       fadeIn = NULL, fadeOut = 5:15)
@@ -486,7 +513,7 @@ mT.fitExtrapolationLaw = function(table, method = "LF2", law = "HP",
         table@data$extrapolationData,
         list(list(law = law, method = method, fit = fit,
                   extrapolate = extrapolate, fadeIn = fadeIn, fadeOut = fadeOut,
-                  fit = fitted)))
+                  result = fitted)))
     table@deathProbs = fitted$probs
 
     table
@@ -597,7 +624,7 @@ mT.setDimInfo = function(tbl, ..., append = TRUE) {
 #'
 #'  This function \code{pT.getSubTable} allows access to the individual components
 #'  of a pension table. In contrast to a "normal" mortalityTable, which describes
-#'  probablilities for only mortality or a single population, a pension table
+#'  probabilities for only mortality or a single population, a pension table
 #'  describes transition probabilities for other states, too:
 #'  \itemize{
 #'      \item active population (i.e. not disabled, not retired)
@@ -612,11 +639,12 @@ mT.setDimInfo = function(tbl, ..., append = TRUE) {
 #'      \item{ix}{morbidity $i_x$ of actives (probability occupational disability)}
 #'      \item{qix}{mortality $q^i_x$ of disabled (probability of death)}
 #'      \item{rx}{reactivation $r_x$ of invalids (probability of becoming active again)}
+#'      \item{apx}{retirement probability $a^p_x$ of actives (transition to old-age pension)}
 #'      \item{qpx}{mortality $q^p_x$ of old-age pensioners}
 #'      \item{qgx}{mortality $q^g_x$ of the whole population (including actives and disabled)}
 #'      \item{hx}{probability $h_x$ of leaving a widow/widower when dying at age $x$}
 #'      \item{yx}{average age $y(x)$ of surviving widow/widower when dying at age $x$}
-#'      \item{qwx}{mortality $q^w_x$ of widows}
+#'      \item{qwy}{mortality $q^w_y$ of widows/widowers}
 #'  }
 #'
 #'  The function \code{pT.getSubTable} extracts a single transition probability
@@ -653,7 +681,7 @@ pT.getSubTable = function(table, subtable = "qx") {
 
 #' Switch over mortalities from one table to another at a given age
 #'
-#' This function modifies a \code{mortalityTable} by switching moralities at a given
+#' This function modifies a \code{mortalityTable} by switching mortalities at a given
 #' age to the mortalities of a second table.
 #'
 #' This function \code{mT.switchover} modifies the given \code{mortalityTable}
@@ -711,12 +739,12 @@ mT.switchover = function(table, to, at, weights = NULL) {
 
 #' Round all components of a mortality table to the given number of digits
 #'
-#' The function mt.round rounds all components (base table, potentially also
+#' The function mT.round rounds all components (base table, potentially also
 #' trend functions or yearly improvement factors) to the given number of
-#' numerical digits. For pensionTable objects, the function is applied to all components
+#' decimal places. For pensionTable objects, the function is applied to all components
 #'
 #' @param object The mortalityTable object to be rounded (or a list / array of mortalityTable object)
-#' @param digits the desired number of significant digits to round to
+#' @param digits the desired number of decimal places to round to
 #'
 #' @examples
 #' mortalityTables.load("Austria_Census")
@@ -797,7 +825,7 @@ setMethod("mT.round", "pensionTable",
 
 #' Remove all non-essential data (raw data, etc.) from a mortalityTable object
 #'
-#' The function mt.cleanup removes all non-essential data from a given mortalityTable
+#' The function mT.cleanup removes all non-essential data from a given mortalityTable
 #' object.
 #'
 #' Mortality tables are often generated from raw data, that is smoothed, extrapolated,
@@ -890,7 +918,7 @@ setMethod("mT.cleanup", "pensionTable",
 #' The function \code{pT.calculateTotalMortality} calculates the overall mortality from the mortality of actives and disabled
 #'
 #' Since a pension tables describes mortalities of actives and of disabled separately,
-#' the overall mortality is a function of these two. The function \code{pT.calculateTortalMortality}
+#' the overall mortality is a function of these two. The function \code{pT.calculateTotalMortality}
 #' calculates this overall mortality in a way that is consistent with the
 #' individual transition probabilities of the pension table.
 #'
@@ -901,7 +929,7 @@ setMethod("mT.cleanup", "pensionTable",
 #' is calculated by starting from 10,000 actives and applying the transition dynamics
 #' of the pension table to the sub-populations.
 #'
-#' For a detailled description, see e.g. the documentation of the Austrian pension
+#' For a detailed description, see e.g. the documentation of the Austrian pension
 #' table AVÖ 2018-P or the German Heubeck Table DAV 2005-G.
 #'
 #' @references
@@ -931,21 +959,24 @@ pT.calculateTotalMortality = function(object, ...) {
 #'
 #' @export
 pT.recalculateTotalMortality = function(object, ...) {
-    if (is.array(table)) {
+    if (is.array(object)) {
         return(array(
-            lapply(table, pT.recalculateTotalMortality, ...),
-            dim = dim(table), dimnames = dimnames(table))
+            lapply(object, pT.recalculateTotalMortality, ...),
+            dim = dim(object), dimnames = dimnames(object))
         )
-    } else if (is.list(table)) {
-        return(lapply(table, pT.recalculateTotalMortality, ...))
-    } else if (is.na(c(table))) {
-        return(table)
+    } else if (is.list(object)) {
+        return(lapply(object, pT.recalculateTotalMortality, ...))
+    } else if (is.na(c(object))) {
+        return(object)
     }
-    if (!is(table, "pensionTable"))
+    if (!is(object, "pensionTable"))
         stop("First argument must be a pensionTable or a list of pensionTable objects.")
+    if (!.hasSlot(object@qgx, "deathProbs"))
+        stop("pT.recalculateTotalMortality: The qgx table of the pension table must store its death probabilities in a deathProbs slot (e.g. a mortalityTable.period).")
 
     qg = pT.calculateTotalMortality(object)
-    object@qgx@deathProbs = qg
+    # qg is given for the ages of the active mortality qx, align it with the ages of qgx
+    object@qgx@deathProbs = fillAges(qg, givenAges = ages(object@qx), neededAges = ages(object@qgx))
     object
 }
 

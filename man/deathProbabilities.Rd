@@ -47,9 +47,10 @@ vectors}
 
 \item{YOB}{The vector of birth-years, or the birth-year of the first person.}
 
-\item{ageDifferences}{A vector of age differences (relative to the first person) of all joint lives.}
+\item{agesJoint}{The vector of attained ages of all joint lives (only the age
+differences between the lives are used)}
 
-\item{age}{The vector of ages of the persons under consideration}
+\item{ageDifferences}{A vector of age differences (relative to the first person) of all joint lives.}
 }
 \description{
 Return the (cohort) death probabilities of the life table given the birth year (if needed)

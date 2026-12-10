@@ -3,7 +3,7 @@
 \name{mT.setTrend}
 \alias{mT.setTrend}
 \alias{mT.addTrend}
-\title{Set/Add a trend vector for the probabilities of the given \code{mortalityTable} object(s). Returns a \code{mortalityTable.trendProjection} object}
+\title{Set a trend vector for the probabilities of the given \code{mortalityTable} object(s). Returns a \code{mortalityTable.trendProjection} object}
 \usage{
 mT.setTrend(
   table,
@@ -24,19 +24,34 @@ mT.addTrend(
 \arguments{
 \item{table}{A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects}
 
-\item{trend}{Trend vector to be applied to the mortality table}
+\item{trend}{Trend vector to be applied to the mortality table (a single
+value is used for all \code{trendages})}
 
-\item{trendages}{Ages corresponding to the values of the \code{trend} vector}
+\item{trendages}{Ages corresponding to the values of the \code{trend} vector
+(default: the ages of the table)}
 
-\item{baseYear}{Base year for the trend projection (passed on to \code{mortalityTable.trendProjection})}
+\item{baseYear}{Base year for the trend projection (passed on to \code{mortalityTable.trendProjection}).
+If not given, the base year of the table is used. An error
+is raised if neither is set.}
 
 \item{dampingFunction}{Trend damping (passed on to \code{mortalityTable.trendProjection})}
 }
 \description{
-Set/Add a trend vector for the probabilities of the given \code{mortalityTable} object(s). Returns a \code{mortalityTable.trendProjection} object
+The base table of \code{table} is used as the base table of the trend
+projection. An existing trend of the table is replaced (not added to).
+Ages of the table that are not covered by \code{trendages} get a trend of 0.
 }
 \section{Functions}{
 \itemize{
-\item \code{mT.addTrend()}: Add a trend to the mortality table (returns a mortalityTable.trendProjection obect)
+\item \code{mT.addTrend()}: Alias for \code{mT.setTrend} (returns a mortalityTable.trendProjection object)
 
 }}
+\examples{
+mortalityTables.load("Austria_Census")
+# Project the 2011 census mortality with a yearly trend of 2\% for all ages
+AT11.trend = mT.setTrend(mort.AT.census.2011.male, trend = 0.02,
+                         trendages = ages(mort.AT.census.2011.male), baseYear = 2011)
+plotMortalityTables(mort.AT.census.2011.male, getPeriodTable(AT11.trend, Period = 2031),
+                    title = "Census 2011 and projection to 2031")
+
+}

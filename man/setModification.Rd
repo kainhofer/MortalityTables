@@ -5,14 +5,15 @@
 \alias{setModification,mortalityTable-method}
 \title{Return a copy of the table with the given modification function added}
 \usage{
-setModification(object, modification = 0)
+setModification(object, modification = identity)
 
-\S4method{setModification}{mortalityTable}(object, modification = 0)
+\S4method{setModification}{mortalityTable}(object, modification = identity)
 }
 \arguments{
 \item{object}{A life table object (instance of a \code{mortalityTable} class)}
 
-\item{modification}{The postprocessing modification function (for example, so enforce a lower bound).}
+\item{modification}{The postprocessing modification function (for example, to enforce a lower bound).
+The default \code{identity} removes any existing modification.}
 }
 \description{
 Return a copy of the table with the given modification function added

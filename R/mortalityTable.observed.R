@@ -44,7 +44,8 @@ setMethod("getOmega", "mortalityTable.observed",
 setMethod("mT.round", "mortalityTable.observed",
           function(object, digits = 8) {
               o = callNextMethod()
-              o@data = round(o@data, digits = digits)
+              o@deathProbs = round(o@deathProbs, digits = digits)
+              o@loading = round(o@loading, digits = digits)
               o
           })
 

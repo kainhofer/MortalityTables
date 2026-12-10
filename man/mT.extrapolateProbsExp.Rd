@@ -29,7 +29,7 @@ function is applied. the strength of the exponential function is derived from th
 }
 \examples{
 mortalityTables.load("Austria_Census")
-# use the Austrian population mortalities for ages 18-95 and exponentially
+# use the Austrian population mortalities from age 18 and exponentially
 # extrapolate them to lower ages
 AT11.lowAgesExp = mT.extrapolateProbsExp(mort.AT.census.2011.male, 18, up = FALSE)
 plotMortalityTables(mT.setName(AT11.lowAgesExp, "Ages below 16 are extrapolated exponentially"),

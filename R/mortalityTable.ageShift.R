@@ -45,7 +45,8 @@ mortalityTable.ageShift = setClass(
 #' @export
 generateAgeShift = function(initial = 0, YOBs = c(1900, 2100), step = -1) {
     lns = diff(YOBs)
-    shifts = unlist(mapply(rep, initial + step * 0:(length(lns) - 1), lns, SIMPLIFY = TRUE))
+    # Each shift value is repeated for all birth years of its interval
+    shifts = rep(initial + step * 0:(length(lns) - 1), times = lns)
     data.frame(shifts = shifts, row.names = YOBs[1]:(utils::tail(YOBs, 1) - 1))
 }
 

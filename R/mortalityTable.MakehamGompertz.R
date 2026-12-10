@@ -55,8 +55,12 @@ setMethod("initialize", "mortalityTable.MakehamGompertz", function(.Object, A = 
         }
     }
     ages = 0:omega
-    if (c == 1 || B == 0) {
-        deathProbs = 1 - exp(-A)
+    if (c == 1) {
+        # Constant force of mortality mu = A + B for all ages
+        deathProbs = rep(1 - exp(-(A + B)), length(ages))
+    } else if (B == 0) {
+        # Constant force of mortality mu = A for all ages
+        deathProbs = rep(1 - exp(-A), length(ages))
     } else {
         deathProbs = 1 - exp(-A) * exp(B/log(c) * (c^ages - c^(ages + 1)))
     }

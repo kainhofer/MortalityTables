@@ -13,6 +13,8 @@ ageRanges = function(ages, binsize = 5) {
 #' @param ages Vector of ages to include in the comparisons
 #' @param binsize How many ages to combine into one age band
 #' @param ... Other parameters (currently unused)
+#' @param na.rm Whether missing values should be ignored when averaging the
+#'              ratios within an age band (default: \code{FALSE})
 #'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
@@ -31,28 +33,23 @@ ageRanges = function(ages, binsize = 5) {
 #'
 #'
 #' @export
-mortalityComparisonTable = function(table1, table2, years, ages, binsize = 5, ...) {
-    q1 = as.data.frame(
-        sapply(years, FUN = function(y) { deathProbabilities(table1, YOB = y) }),
-        row.names = ages(table1)
-    );
-    colnames(q1) <- years
-    # Select only the given ages!
-    q1 = q1[as.character(ages),]
+mortalityComparisonTable = function(table1, table2, years, ages, binsize = 5, ..., na.rm = FALSE) {
+    # Cohort death probabilities of a table for the given ages (rows) and birth
+    # years (columns). Ages not covered by the table are NA.
+    cohortProbs = function(table) {
+        probs = lapply(years, function(y) {
+            fillAges(deathProbabilities(table, YOB = y), givenAges = ages(table), neededAges = ages)
+        })
+        do.call(cbind, probs)
+    }
+    q1 = cohortProbs(table1)
+    q2 = cohortProbs(table2)
 
-    q2 = as.data.frame(
-        sapply(years, FUN = function(y) { deathProbabilities(table2, YOB = y) }),
-        row.names = ages(table2)
-    );
-    colnames(q2) <- years
-    # Select only the given ages!
-    q2 = q2[as.character(ages),]
-
-
-    # Calculate the ratios of female:male mortality and average in bin sizes of 5:
-    ratios = (q1/q2)
-    ageRanges = ageRanges(as.numeric(rownames(ratios)), binsize=binsize)
-    averages = aggregate(ratios, by = list(Ages = factor(ageRanges, levels = unique(ageRanges))), FUN = mean)
+    # Calculate the ratios of the two tables and average them within the age bands:
+    ratios = as.data.frame(q1 / q2)
+    colnames(ratios) = years
+    ageRanges = ageRanges(ages, binsize = binsize)
+    averages = aggregate(ratios, by = list(Ages = factor(ageRanges, levels = unique(ageRanges))), FUN = mean, na.rm = na.rm)
     rownames(averages) = averages$Ages
     averages$Ages = NULL
 

@@ -10,7 +10,7 @@
 \usage{
 lifeTable(object, ...)
 
-\S4method{lifeTable}{mortalityTable}(object, ...)
+\S4method{lifeTable}{mortalityTable}(object, ..., ages = NULL)
 
 \S4method{lifeTable}{array}(object, ...)
 
@@ -23,6 +23,13 @@ lifeTable(object, ...)
 
 \item{...}{Parameters to be passed to the \code{deathProbabilities} method
 of the life table}
+
+\item{ages}{The ages to include (default: all ages of the table). The ages
+should be consecutive. A \code{lifetable} object always starts at
+age 0, so if the first age is above 0, the younger ages are
+filled with death probability 0. If the last death probability
+is not 1, one more age with death probability 1 is added to
+close the table.}
 }
 \description{
 Return the lifetable object (package lifecontingencies) for the cohort life table

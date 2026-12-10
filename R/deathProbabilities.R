@@ -46,8 +46,10 @@ setMethod("deathProbabilities","mortalityTable.ageShift",
 setMethod("deathProbabilities","mortalityTable.trendProjection",
           function(object,  ..., ages = NULL, YOB = 1975) {
               qx = object@deathProbs * (1 + object@loading);
+              givenAges = object@ages;
+              # Calendar year in which the cohort attains each age of the table
+              years = YOB + givenAges;
               if (is.null(object@trend2) || length(object@trend2) <= 1) {
-                  givenAges = object@ages;
                   damping = sapply(
                       givenAges,
                       function(age) { object@dampingFunction(YOB + age - object@baseYear) }
@@ -57,10 +59,10 @@ setMethod("deathProbabilities","mortalityTable.trendProjection",
                   # dampingFunction interpolates between the two trends:
                   # The damping functions does NOT give yearly weights,
                   # but rather cumulative weights from the base year until the observation year!
-                  weights = sapply(YOB + 0:(length(qx) - 1), object@dampingFunction);
+                  weights = sapply(years, object@dampingFunction);
                   finalqx = qx * exp(
                       -(object@trend * (1 - weights) + object@trend2 * weights) *
-                          (YOB + 0:(length(qx) - 1) - object@baseYear))
+                          (years - object@baseYear))
               }
               fillAges(object@modification(finalqx), givenAges = givenAges, neededAges = ages)
           })
@@ -81,6 +83,11 @@ setMethod("deathProbabilities","mortalityTable.improvementFactors",
 #'                                life table given the birth year (if needed)
 setMethod("deathProbabilities","mortalityTable.mixed",
           function(object,  ..., ages = NULL, YOB = 1975) {
+              # Evaluate both tables on the same ages, otherwise tables with
+              # different age ranges would be combined element by element
+              if (is.null(ages)) {
+                  ages = ages(object)
+              }
               qx1 = deathProbabilities(object@table1, ..., ages = ages, YOB = YOB);
               qx2 = deathProbabilities(object@table2, ..., ages = ages, YOB = YOB);
               mixedqx = (object@weight1 * qx1 + object@weight2 * qx2)/(object@weight1 + object@weight2) * (1 + object@loading);
