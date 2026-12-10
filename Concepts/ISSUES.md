@@ -31,9 +31,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 
 ### Open issues
 
-- [MT-004](#mt-004) — Joint-life age difference sign is inconsistent between input forms *(High, Joint lives)*
-- [MT-005](#mt-005) — Joint-life probabilities assume tables start at age 0; documented argument forms fail *(High, Joint lives)*
-- [MT-007](#mt-007) — Observed table: `deathProbabilities(ages = …)` returns `NA` *(High, Observed tables)*
 - [MT-008](#mt-008) — `periodTransitionProbabilities` uses cohort probabilities for retirement *(High, Pension tables)*
 - [MT-010](#mt-010) — `mT.translate` applies loading/modification twice and is not invariant for damped trends *(High, Utilities)*
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
@@ -48,7 +45,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-027](#mt-027) — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects *(Medium, Core API)*
 - [MT-028](#mt-028) — No validity checks on table classes; probabilities can leave [0, 1] *(Medium, Core classes)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
-- [MT-031](#mt-031) — Vignette joint-life examples claim equivalences that do not hold *(Medium, Documentation)*
 - [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
@@ -60,6 +56,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
+- [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 
 ### Deferred issues
 
@@ -69,12 +66,16 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
 - [MT-057](#mt-057) — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks *(Low, Maintenance)*
 
-### Fixed issues
+<details>
+<summary><strong>Fixed issues</strong> (click to expand)</summary>
 
 - [MT-001](#mt-001) — Female RP2014 tables use the male MP improvement scale *(Critical, Data)*
 - [MT-002](#mt-002) — Joint-life cohort probabilities ignore `YOB` (always 1975) *(Critical, Joint lives)*
 - [MT-003](#mt-003) — Two-trend cohort projection: undefined `givenAges`, ages assumed to start at 0 *(High, Trend projection)*
+- [MT-004](#mt-004) — Joint-life age difference sign is inconsistent between input forms *(High, Joint lives)*
+- [MT-005](#mt-005) — Joint-life probabilities assume tables start at age 0; documented argument forms fail *(High, Joint lives)*
 - [MT-006](#mt-006) — `mortalityTable.mixed` combines components with different age ranges positionally *(High, Mixed tables)*
+- [MT-007](#mt-007) — Observed table: `deathProbabilities(ages = …)` returns `NA` *(High, Observed tables)*
 - [MT-009](#mt-009) — `pT.recalculateTotalMortality` always fails *(High, Pension tables)*
 - [MT-011](#mt-011) — RP2014 blue-collar female table uses male disabled mortality *(High, Data)*
 - [MT-014](#mt-014) — Makeham-Gompertz with `c == 1` or `B == 0` returns a scalar and ignores `B` *(Medium, Parametric tables)*
@@ -84,6 +85,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-025](#mt-025) — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages *(Medium, Utilities)*
 - [MT-026](#mt-026) — `mT.round` fails for observed tables *(Medium, Utilities)*
 - [MT-029](#mt-029) — `lifeTable` ignores the age offset and appends two extra ages *(Medium, lifecontingencies bridge)*
+- [MT-031](#mt-031) — Vignette joint-life examples claim equivalences that do not hold *(Medium, Documentation)*
 - [MT-032](#mt-032) — `commutationNumbers`: `dx` at the last age inconsistent with `qx`; numeric method needs `ages` *(Low, Commutation)*
 - [MT-033](#mt-033) — `mortalityImprovement` fails when `ages` is passed *(Low, Trend helpers)*
 - [MT-034](#mt-034) — `fillAges` never sets names *(Low, Core helper)*
@@ -94,6 +96,9 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
 - [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
+- [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
+
+</details>
 
 ---
 
@@ -173,7 +178,7 @@ table.
 **Resolution (2026-12-10):** `givenAges` is set before the branch and both branches use `years = YOB + object@ages`. Regression test: two-trend table with ages 60–62, cohort values equal the period diagonal (0.10, 0.06, 0.0375).
 
 <a id="mt-004"></a>
-### MT-004 — Joint-life age difference sign is inconsistent between input forms [Open]
+### MT-004 — Joint-life age difference sign is inconsistent between input forms [Fixed]
 
 **Severity:** High · **Area:** Joint lives · *Reproduced*
 
@@ -199,8 +204,14 @@ matches the shift code and the YOB-vector path. Then derive
 `YOB_i = YOB_1 - ageDifferences_i` everywhere. Document the convention in the help
 pages and the vignette ([MT-031](#mt-031)).
 
+See also [MT-059](#mt-059): with only a `YOB` vector, `deathProbabilitiesIndividual` derives the differences with `diff(YOB)`, i.e. relative to the previous life.
+
+**Patch:** `Concepts/patches-1-8/06-joint-life-birth-years.patch` implements this convention (`YOB_i = YOB_1 - ageDifferences_i` in both functions) and adds a test for all three input forms. Applied with the fix below; the patch file was removed.
+
+**Resolution (2026-12-10):** The convention "relative to the first life, positive = older" is used everywhere: `normalizeJointAges()` and `deathProbabilitiesIndividual()` derive `YOB_i = YOB_1 - ageDifferences_i` (from `Concepts/patches-1-8/06-joint-life-birth-years.patch`). The convention is documented in the help pages (`@param ageDifferences`, `@details` of `deathProbabilitiesIndividual`) and in the vignette. Regression test: on a trended table, the `YOB` vector, `YOB` + `ageDifferences` and `YOB` + `agesJoint` forms give the same, hand-calculated value.
+
 <a id="mt-005"></a>
-### MT-005 — Joint-life probabilities assume tables start at age 0; documented argument forms fail [Open]
+### MT-005 — Joint-life probabilities assume tables start at age 0; documented argument forms fail [Fixed]
 
 **Severity:** High · **Area:** Joint lives · *Reproduced*
 
@@ -226,6 +237,8 @@ or the requested `ages`. Look up each life's probabilities with
 domain). Route the period method through `normalizeJointAges`. Either support or
 reject (with a clear error) each documented input form.
 
+**Resolution (2026-12-10):** Each life's probabilities are looked up by age on the grid of the first life's ages (`ages = grid + difference`): ages above a table's last age use its last value, negative ages (life not yet born) give 0, other uncovered ages `NA`. Results for tables starting at age 0 are unchanged (compared on the German census and AVÖ 2005-R tables). `normalizeJointAges()` was simplified to the forms `YOB` vector, `ageDifferences`, `agesJoint` and "single life"; `YOB` is optional (default 1975 for the first life, like for single-life tables) and only matters for tables that depend on the birth year. The period method uses the same normalization (supports `agesJoint`). Both `*DeathProbabilitiesIndividual()` functions got an `ages` argument and always return a matrix. More tables than lives is an error instead of silent recycling. Regression tests for a table starting at age 60, the input forms without `YOB`, reordered ages, younger lives, a single life and the error.
+
 <a id="mt-006"></a>
 ### MT-006 — `mortalityTable.mixed` combines components with different age ranges positionally [Fixed]
 
@@ -248,7 +261,7 @@ union or intersection of the component ranges, and document the choice.
 **Resolution (2026-12-10):** Both mixed-table methods default `ages` to `ages(object)` before evaluating the components. `ages(mixed)` still returns the ages of `table1`. Regression test with ages 60–62 mixed with ages 0–120.
 
 <a id="mt-007"></a>
-### MT-007 — Observed table: `deathProbabilities(ages = …)` returns `NA` [Open]
+### MT-007 — Observed table: `deathProbabilities(ages = …)` returns `NA` [Fixed]
 
 **Severity:** High · **Area:** Observed tables · *Reproduced*
 
@@ -266,6 +279,9 @@ loading and modification to the full vector, then
 `fillAges(full, givenAges = object@ages, neededAges = ages)`. Keep the documented
 nearest-year warning.
 
+**Resolution (2026-12-10):** The method computes the cohort probabilities for all ages of the table, applies loading and modification to the full vector, and then selects the requested ages with `fillAges()` (order preserved, `NA` outside the table). The nearest-year warning considers only the requested ages. Regression tests for reordered ages, the period/cohort diagonal and a modification that depends on the full age vector.
+`fillAges()` now also returns duplicated requested ages (e.g. `ages = c(2, 1, 2)`), which previously gave `NA` for the second occurrence (found with the test of an earlier external patch for this issue).
+
 <a id="mt-008"></a>
 ### MT-008 — `periodTransitionProbabilities` uses cohort probabilities for retirement [Open]
 
@@ -282,6 +298,8 @@ at ages 60–62).
 **Suggested fix:** Use `periodDeathProbabilities(apTab, ..., ages = ages, Period = Period)`
 (also for the zero table). Add a test that checks the period transition matrix row
 sums and one retirement cell.
+
+**Patch:** `Concepts/patches-1-8/07-pension-period-retirement.patch` (with test). It applies to the current tree.
 
 <a id="mt-009"></a>
 ### MT-009 — `pT.recalculateTotalMortality` always fails [Fixed]
@@ -514,6 +532,8 @@ for AVÖ 2005-R/EROM-G age-shift variants. The cohort method is correct.
 and take `q_{x+s}` from the base table by **age lookup** (not by index). Clamp at the
 table ends as the cohort method does. Add a diagonal test: period `P`, age `x` equals
 cohort `P - x`, age `x`.
+
+**Patch:** `Concepts/patches-1-8/05-age-shift-period-slice.patch` adds a helper `shiftedProbabilities()` used by both the cohort and the period method (age lookup, 0 below the first age, last value above the last age; this also changes the negative-shift padding, see [MT-037](#mt-037)) and a diagonal test. It applies to the current tree.
 
 <a id="mt-014"></a>
 ### MT-014 — Makeham-Gompertz with `c == 1` or `B == 0` returns a scalar and ignores `B` [Fixed]
@@ -828,7 +848,7 @@ when `reference` is `NULL`. Format the warning with `paste(range…)` or
 `findIntRuns()`.
 
 <a id="mt-031"></a>
-### MT-031 — Vignette joint-life examples claim equivalences that do not hold [Open]
+### MT-031 — Vignette joint-life examples claim equivalences that do not hold [Fixed]
 
 **Severity:** Medium · **Area:** Documentation · *Reproduced*
 
@@ -848,6 +868,8 @@ when `reference` is `NULL`. Format the warning with `paste(range…)` or
 **Suggested fix:** Update the vignette after fixing [MT-002](#mt-002),
 [MT-004](#mt-004) and [MT-005](#mt-005), and add `stopifnot(all.equal(...))` checks
 for the claimed equivalences so the vignette build catches regressions.
+
+**Resolution (2026-12-10):** The 48-year example now uses `YOB = c(1977, 1929)` (second life older). With [MT-004](#mt-004) fixed, the five-life forms agree. The "valid for period tables" line is now a `periodDeathProbabilities()` call. A hidden vignette chunk checks all claimed equivalences with `stopifnot(all.equal(...))`. The list of input forms was updated with [MT-005](#mt-005).
 
 <a id="mt-032"></a>
 ### MT-032 — `commutationNumbers`: `dx` at the last age inconsistent with `qx`; numeric method needs `ages` [Fixed]
@@ -1257,6 +1279,8 @@ depends on the age differences, which are only known at evaluation time. Plots a
 let `deathProbabilities()` return the age vector as names/attributes and make the
 generic helpers use it. Revisit after [MT-005](#mt-005).
 
+*Note (2026-12-10):* With [MT-005](#mt-005) fixed, joint-life results have exactly one value per age of the first table (the former FIXME comments were replaced by the help text of `deathProbabilitiesIndividual()`). Ages of the first life beyond its table remain unavailable; this issue stays deferred.
+
 <a id="mt-055"></a>
 ### MT-055 — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) [Deferred]
 
@@ -1285,7 +1309,7 @@ documentation and the API are English. They can be overridden (after
 
 **Way forward:** Switch to English defaults or a package option
 (`options(MortalityTables.lang = "de")`). This changes the default plots, so it
-needs a NEWS entry.
+needs a NEWS entry. A full design is in [Translation.md](Translation.md).
 
 <a id="mt-057"></a>
 ### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Deferred]
@@ -1302,3 +1326,65 @@ remains in `fillAges.R`, `commutationNumbers.R`, and the plot files.
 **Way forward:** Either implement the joined class (the period-joining idea is useful
 for observed + projected tables; see `Concepts/`) or remove the file and its
 `@include` references. Move scratch code into tests or `Concepts/`.
+
+<a id="mt-058"></a>
+### MT-058 — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted [Open]
+
+**Severity:** Medium · **Area:** Documentation, Trend projection · *Reproduced*
+
+**Location:** `R/mortalityTable.trendProjection.R:11-19` (class docs),
+`vignettes/using-the-mortalityTables-package.Rmd:332-356`
+
+With `trend2`, both `deathProbabilities()` and `periodDeathProbabilities()` use
+`trend * (1 - w) + trend2 * w` with `w = dampingFunction(calendarYear)`, i.e. the
+function returns the cumulative weight of **`trend2`**. The bundled AVÖ 1996-R tables
+rely on this (`trend` = long-term, `trend2` = short-term, weight 1 until 2000).
+
+The class documentation and the vignette say the opposite ("gives the weight of the
+first trend"). The slot description also still describes only the one-trend case
+(elapsed years). The vignette example "2% yearly, 1% long-term" therefore projects 1%
+until 2021 and 2% afterwards, the reverse of its comment.
+
+**Suggested fix:** Document both meanings of `dampingFunction` (one trend: elapsed
+years → effective years; two trends: calendar year → cumulative weight of `trend2`).
+Correct the vignette text and invert the example's weights
+(`0` until 2021, `(year - 2021)(year - 2020)/20/(year - 2011)` until 2031, then
+`1 - 14.5/(year - 2011)`). `Concepts/patches-1-8/04-dual-trend-calendar-years.patch`
+contains exactly these documentation and vignette changes (code part already applied
+with [MT-003](#mt-003)) plus a test; it applies to the current tree.
+
+<a id="mt-059"></a>
+### MT-059 — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign [Fixed]
+
+**Severity:** High · **Area:** Joint lives · *Reproduced* · *Reported by the maintainer*
+
+**Location:** `R/mortalityTable.jointLives.R:66-71`
+
+`deathProbabilitiesIndividual()` derives the missing argument in two inconsistent ways:
+
+- scalar `YOB` and `ageDifferences`: `YOB = c(YOB, YOB + ageDifferences)`, i.e. every
+  difference is relative to the **first** life;
+- `YOB` vector only: `ageDifferences = diff(YOB)`, i.e. relative to the **previous**
+  life, and with the opposite sign (`YOB[i+1] - YOB[i]` is negative when the next life
+  is older, while the shift code treats a positive difference as "older").
+
+Example with `qx = (age + 1)/10` for ages 0–6 and three lives aged 0, 1 and 3:
+`YOB = c(2000, 1999, 1997)` gives `ageDifferences = c(-1, -2)`, so the second and third
+lives are evaluated as one year younger than their predecessor (their probabilities
+start with 0, 0). `YOB = 2000, ageDifferences = c(1, 3)` gives the correct columns
+(starting with 0.2 and 0.4).
+
+The `deathProbabilities()` method of `mortalityTable.jointLives` is not affected: it
+calls `normalizeJointAges()`, which derives `YOB[1] - YOB[-1]`, and passes both vectors,
+so the `diff()` branch is never reached. Direct calls of the exported function are
+affected.
+
+**Suggested fix:** Use the convention of [MT-004](#mt-004) everywhere: differences are
+relative to the first life, positive means older, `ageDifferences = YOB[1] - YOB[-1]`
+and `YOB_i = YOB_1 - ageDifferences_i`. Document it in `@param ageDifferences` of both
+`deathProbabilitiesIndividual` and `periodDeathProbabilitiesIndividual`. Add a test
+that the `YOB`-vector form and the scalar-`YOB` form give the same matrix.
+`Concepts/patches-1-8/06-joint-life-birth-years.patch` already contains this change
+(together with MT-004).
+
+**Resolution (2026-12-10):** `ageDifferences = YOB[1] - YOB[-1]` (from patch 06, together with [MT-004](#mt-004)); documented in `@param YOB` / `@param ageDifferences` with an example giving the lives by their birth years. Regression test: the `YOB`-vector and scalar-`YOB` forms give the same matrix for lives aged 0, 1 and 3.
