@@ -1,0 +1,1304 @@
+# MortalityTables — Issue Register
+
+Code review of the whole package (R sources, table definitions in `inst/extdata/`,
+documentation, vignettes, package metadata), state of `master` at commit `1dbe7d0`
+plus the untracked files in the working tree, reviewed 2026-12-10.
+
+**How the findings were checked**
+
+* Every R source file and the table definition scripts were read in full.
+* Suspected calculation bugs were reproduced with small fixtures under
+  `devtools::load_all(".")` (R 4.5.3, Windows). Each issue marked *Reproduced* below
+  was observed. Issues marked *Code reading* were not executed (e.g. because
+  `lifecontingencies` is not installed locally).
+* `R CMD build .` and `R CMD check --no-manual` (with `_R_CHECK_FORCE_SUGGESTS_=false`)
+  were run on the resulting tarball: **1 WARNING, 2 NOTEs**. Examples and vignettes
+  built without errors (see [MT-047](#mt-047), [MT-048](#mt-048), [MT-049](#mt-049)).
+* The package has no test suite, so none could be run ([MT-046](#mt-046)).
+
+**Severity scale**: *Critical*: silently wrong numbers in a common path or published
+data. *High*: wrong results or failure of a documented feature. *Medium*: wrong
+result in a less common path, or a robustness/maintenance problem. *Low*: cosmetic,
+documentation, or hygiene issues.
+
+**States**: *Open*: should be fixed. *Deferred*: known limitation or design change
+that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
+(move the row to the fixed list below when it is closed).
+
+---
+
+## Overview
+
+### Open issues
+
+- [MT-004](#mt-004) — Joint-life age difference sign is inconsistent between input forms *(High, Joint lives)*
+- [MT-005](#mt-005) — Joint-life probabilities assume tables start at age 0; documented argument forms fail *(High, Joint lives)*
+- [MT-007](#mt-007) — Observed table: `deathProbabilities(ages = …)` returns `NA` *(High, Observed tables)*
+- [MT-008](#mt-008) — `periodTransitionProbabilities` uses cohort probabilities for retirement *(High, Pension tables)*
+- [MT-010](#mt-010) — `mT.translate` applies loading/modification twice and is not invariant for damped trends *(High, Utilities)*
+- [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
+- [MT-013](#mt-013) — Age-shift tables ignore the shift in period probabilities *(High, Age-shift tables)*
+- [MT-015](#mt-015) — Lower-priority library overrides higher-priority one when a package is installed twice *(Medium, Loader)*
+- [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
+- [MT-018](#mt-018) — Loading `"*"` aborts when optional packages are missing *(Medium, Loader / data)*
+- [MT-021](#mt-021) — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers *(Medium, Pension tables)*
+- [MT-022](#mt-022) — `mT.switchover` combines tables positionally and ignores the target's projection *(Medium, Utilities)*
+- [MT-023](#mt-023) — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes *(Medium, Utilities)*
+- [MT-024](#mt-024) — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age *(Medium, Utilities)*
+- [MT-027](#mt-027) — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects *(Medium, Core API)*
+- [MT-028](#mt-028) — No validity checks on table classes; probabilities can leave [0, 1] *(Medium, Core classes)*
+- [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
+- [MT-031](#mt-031) — Vignette joint-life examples claim equivalences that do not hold *(Medium, Documentation)*
+- [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
+- [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
+- [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
+- [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
+- [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
+- [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
+- [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
+- [MT-046](#mt-046) — No automated tests *(High, Process)*
+- [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
+- [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
+- [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
+
+### Deferred issues
+
+- [MT-053](#mt-053) — Inconsistent silent defaults for `YOB` / `Period` across generics *(Medium, API design)*
+- [MT-054](#mt-054) — Joint-life `ages()` / `getOmega()` describe only the first table *(Medium, Joint lives)*
+- [MT-055](#mt-055) — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) *(Medium, Pension tables)*
+- [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
+- [MT-057](#mt-057) — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks *(Low, Maintenance)*
+
+### Fixed issues
+
+- [MT-001](#mt-001) — Female RP2014 tables use the male MP improvement scale *(Critical, Data)*
+- [MT-002](#mt-002) — Joint-life cohort probabilities ignore `YOB` (always 1975) *(Critical, Joint lives)*
+- [MT-003](#mt-003) — Two-trend cohort projection: undefined `givenAges`, ages assumed to start at 0 *(High, Trend projection)*
+- [MT-006](#mt-006) — `mortalityTable.mixed` combines components with different age ranges positionally *(High, Mixed tables)*
+- [MT-009](#mt-009) — `pT.recalculateTotalMortality` always fails *(High, Pension tables)*
+- [MT-011](#mt-011) — RP2014 blue-collar female table uses male disabled mortality *(High, Data)*
+- [MT-014](#mt-014) — Makeham-Gompertz with `c == 1` or `B == 0` returns a scalar and ignores `B` *(Medium, Parametric tables)*
+- [MT-017](#mt-017) — Austrian observed population script needs dplyr but does not load it *(Medium, Data)*
+- [MT-019](#mt-019) — MP2014 CSV files actually contain Scale MP-2016 *(Medium, Data provenance)*
+- [MT-020](#mt-020) — `generateAgeShift` fails for equally spaced birth years *(Medium, Age-shift tables)*
+- [MT-025](#mt-025) — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages *(Medium, Utilities)*
+- [MT-026](#mt-026) — `mT.round` fails for observed tables *(Medium, Utilities)*
+- [MT-029](#mt-029) — `lifeTable` ignores the age offset and appends two extra ages *(Medium, lifecontingencies bridge)*
+- [MT-032](#mt-032) — `commutationNumbers`: `dx` at the last age inconsistent with `qx`; numeric method needs `ages` *(Low, Commutation)*
+- [MT-033](#mt-033) — `mortalityImprovement` fails when `ages` is passed *(Low, Trend helpers)*
+- [MT-034](#mt-034) — `fillAges` never sets names *(Low, Core helper)*
+- [MT-035](#mt-035) — `setModification` generic default is a number, not a function *(Low, Core API)*
+- [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
+- [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
+- [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
+- [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
+- [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
+- [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
+
+---
+
+## Issue details
+
+<a id="mt-001"></a>
+### MT-001 — Female RP2014 tables use the male MP improvement scale [Fixed]
+
+**Severity:** Critical · **Area:** Data · *Reproduced*
+
+**Location:** `inst/extdata/PensionTables_USA_PensionPlan_RP2014.R:37-52`
+
+`RP2014.readImprovements(file)` ignores its `file` argument and always reads
+`USA_PensionPlans_MP2014_Male.csv`. As a result, all female RP2014 tables
+(`RP2014.female`, `.whitecollar`, `.bluecollar`) are projected with the male
+improvement scale. After `pensionTables.load("USA_PensionPlan_RP2014")`,
+`identical(RP2014.female@qx@improvement, RP2014.male@qx@improvement)` is `TRUE`,
+although the two CSV files differ.
+
+**Suggested fix:** Use `system.file("extdata", file, package = "MortalityTables")`.
+Then check one female cell against the published scale (sex, age, year, value) after
+loading.
+
+**Resolution (2026-12-10):** `RP2014.readImprovements()` reads the file given as argument. Checked after loading: female improvement for age 60 in 2020 is 0.0059 (female CSV), male 0.0092. Regression test in `tests/regressions.R`.
+
+<a id="mt-002"></a>
+### MT-002 — Joint-life cohort probabilities ignore `YOB` (always 1975) [Fixed]
+
+**Severity:** Critical · **Area:** Joint lives · *Reproduced*
+
+**Location:** `R/mortalityTable.jointLives.R:93`
+
+`deathProbabilitiesIndividual()` calls `deathProbabilities(table, yob)`. Because the
+generic is `function(object, ..., ages = NULL, YOB = 1975)`, the positional `yob` is
+swallowed by `...` and the default `YOB = 1975` is used. For any table with a trend or
+improvements, joint-life cohort probabilities are therefore those of the 1975 cohort,
+whatever `YOB` is requested.
+
+**Evidence:** With a single-trend table and `ageDifferences = 0`,
+`deathProbabilities(jl, YOB = 1990, ageDifferences = 0)` equals
+`1 - (1 - q_1975)^2`, not `1 - (1 - q_1990)^2`.
+
+**Suggested fix:** Call `deathProbabilities(table, YOB = yob)`. Add a regression test
+with a trended table and two different birth years. Fix [MT-004](#mt-004) at the same
+time, because passing `YOB` correctly makes the sign inconsistency visible in the
+numbers.
+
+**Resolution (2026-12-10):** `deathProbabilitiesIndividual()` passes `YOB = yob` by name. Regression test compares a two-life state with `1 - (1 - q)^2` of the requested cohort. **Note:** with `YOB` now honoured, the sign inconsistency of [MT-004](#mt-004) changes results for trended tables; fix MT-004 next.
+
+<a id="mt-003"></a>
+### MT-003 — Two-trend cohort projection: undefined `givenAges`, ages assumed to start at 0 [Fixed]
+
+**Severity:** High · **Area:** Trend projection · *Reproduced*
+
+**Location:** `R/deathProbabilities.R:47-66`
+
+The `trend2` branch of `deathProbabilities(<mortalityTable.trendProjection>)` has two
+defects:
+
+1. `givenAges` is assigned only in the single-trend branch. With an explicit `ages`
+   argument, the call fails with "object 'givenAges' not found". Without `ages`, the
+   lazy argument is never evaluated, so the bug only shows up for explicit age
+   requests.
+2. Calendar years are computed as `YOB + 0:(length(qx) - 1)`, i.e. the code assumes
+   the table starts at age 0. For a table with ages 60–62, base year 2020 and
+   YOB 1960, the result is about `1.15e17` instead of `0.05, 0.06, 0.0375`.
+
+The period branch (`periodDeathProbabilities`) is correct: it passes the calendar year
+to the weighting function and multiplies by the elapsed years.
+
+**Suggested fix:** Set `givenAges = object@ages` before the branch. Use
+`years = YOB + object@ages` for both the weights (`object@dampingFunction(years)`)
+and the elapsed time (`years - object@baseYear`). Add a test where period and cohort
+probabilities agree on the diagonal, as in the `AGENTS.md` fixture, for a two-trend
+table.
+
+**Resolution (2026-12-10):** `givenAges` is set before the branch and both branches use `years = YOB + object@ages`. Regression test: two-trend table with ages 60–62, cohort values equal the period diagonal (0.10, 0.06, 0.0375).
+
+<a id="mt-004"></a>
+### MT-004 — Joint-life age difference sign is inconsistent between input forms [Open]
+
+**Severity:** High · **Area:** Joint lives · *Reproduced*
+
+**Location:** `R/mortalityTable.jointLives.R:181-229` (`normalizeJointAges`) and
+`:64-108` (`deathProbabilitiesIndividual`)
+
+`deathProbabilitiesIndividual` shifts each life's probabilities as if a positive age
+difference means the other life is **older** (`tail(qx, -difference)`). The input
+paths derive the birth years inconsistently:
+
+| Input | `ageDifferences` | Derived YOB of the 2nd life | Consistent? |
+|---|---|---|---|
+| `YOB = c(1990, 1985)` | `+5` (older) | 1985 | yes |
+| `YOB = 1990, ageDifferences = 5` | `+5` (older) | 1995 (younger) | **no** |
+| `YOB = 1990, agesJoint = c(30, 35)` | `+5` (older) | 1995 (younger) | **no** |
+
+The same mismatch exists in `deathProbabilitiesIndividual` (`YOB + ageDifferences`).
+Since [MT-002](#mt-002) is fixed, the inconsistency changes the results of
+trended tables: the other lives are evaluated with the wrong birth years.
+
+**Suggested fix:** Pick one convention: positive difference = other life older, which
+matches the shift code and the YOB-vector path. Then derive
+`YOB_i = YOB_1 - ageDifferences_i` everywhere. Document the convention in the help
+pages and the vignette ([MT-031](#mt-031)).
+
+<a id="mt-005"></a>
+### MT-005 — Joint-life probabilities assume tables start at age 0; documented argument forms fail [Open]
+
+**Severity:** High · **Area:** Joint lives · *Reproduced*
+
+**Location:** `R/mortalityTable.jointLives.R:90, 143, 264-319`
+
+* `qxlen = getOmega(tables[[1]]) + 1` assumes the first table starts at age 0. For a
+  table with ages 60–62, a 63-element vector is returned and then passed to
+  `fillAges(givenAges = ages(object))` with only three ages, so the result is
+  misaligned.
+* The `ages` argument is not passed to the individual tables; the TODO at line 269
+  remains.
+* The documented forms "`ages` + `ageDifferences`" and "`agesJoint` only" (cases 4
+  and 5 of `normalizeJointAges`) return `YOB = NULL`. `deathProbabilitiesIndividual`
+  then fails ("non-numeric argument to binary operator").
+* A joint-life object over a single life without `ageDifferences`
+  (`deathProbabilities(jl, YOB = 1990)`) stops with "Could not normalize joint ages".
+* `periodDeathProbabilities(<jointLives>)` documents `agesJoint` but ignores it: the
+  result differs from the equivalent `ageDifferences` call.
+
+**Suggested fix:** Build the qx matrix on an explicit age grid: the first life's ages,
+or the requested `ages`. Look up each life's probabilities with
+`ages = grid + difference` (`fillAges` gives `NA` or a chosen fill outside the
+domain). Route the period method through `normalizeJointAges`. Either support or
+reject (with a clear error) each documented input form.
+
+<a id="mt-006"></a>
+### MT-006 — `mortalityTable.mixed` combines components with different age ranges positionally [Fixed]
+
+**Severity:** High · **Area:** Mixed tables · *Reproduced*
+
+**Location:** `R/deathProbabilities.R:82-89`, `R/periodDeathProbabilities.R:81-88`,
+`R/ages.R:28-31`
+
+Without an explicit `ages` argument, each component returns its own full age range
+and the two vectors are added with R recycling. Mixing ages 60–62 with ages 0–120
+gives a 121-element vector cycling `0.30, 0.35, 0.40` with a recycling warning.
+`ages(mixed)` reports only the 60–62 of table 1. `getCohortTable`, `getPeriodTable`,
+`makeQxDataFrame` and plots all use the no-`ages` path. With explicit `ages` the
+result is correct.
+
+**Suggested fix:** In both methods, default `ages` to `ages(object)` before calling the
+components, so both are evaluated on the same grid. Consider making `ages(mixed)` the
+union or intersection of the component ranges, and document the choice.
+
+**Resolution (2026-12-10):** Both mixed-table methods default `ages` to `ages(object)` before evaluating the components. `ages(mixed)` still returns the ages of `table1`. Regression test with ages 60–62 mixed with ages 0–120.
+
+<a id="mt-007"></a>
+### MT-007 — Observed table: `deathProbabilities(ages = …)` returns `NA` [Open]
+
+**Severity:** High · **Area:** Observed tables · *Reproduced*
+
+**Location:** `R/mortalityTable.observed.R:92-109`
+
+The method already extracts the cells for the requested `ages`, then calls
+`fillAges(qx, givenAges = ages(object), neededAges = ages)`, which interprets the
+sliced vector as covering the full age range. For a table with ages 0–3,
+`deathProbabilities(obs, YOB = 1999, ages = 2:3)` returns `NA NA`. Because the
+modification function receives only the slice, modifications that depend on the full
+age vector are also applied incorrectly.
+
+**Suggested fix:** Compute the full cohort diagonal over `object@ages` first, apply
+loading and modification to the full vector, then
+`fillAges(full, givenAges = object@ages, neededAges = ages)`. Keep the documented
+nearest-year warning.
+
+<a id="mt-008"></a>
+### MT-008 — `periodTransitionProbabilities` uses cohort probabilities for retirement [Open]
+
+**Severity:** High · **Area:** Pension tables · *Reproduced*
+
+**Location:** `R/pensionTable.R:251, 255`
+
+`ap` and `api` are obtained with `deathProbabilities(apTab, ..., Period = Period)`:
+`Period` is silently absorbed by `...`, and the cohort probabilities for the default
+`YOB = 1975` are used. With a trended retirement table (base 2020, trend `log 2`,
+`q = 0.5`), `Period = 2021` should give `0.25` but gives `1.5e-05` (the 1975 cohort
+at ages 60–62).
+
+**Suggested fix:** Use `periodDeathProbabilities(apTab, ..., ages = ages, Period = Period)`
+(also for the zero table). Add a test that checks the period transition matrix row
+sums and one retirement cell.
+
+<a id="mt-009"></a>
+### MT-009 — `pT.recalculateTotalMortality` always fails [Fixed]
+
+**Severity:** High · **Area:** Pension tables · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:933-950`
+
+The function's argument is `object`, but the body tests `table`, which resolves to
+`base::table`. The function therefore always stops with "First argument must be a
+pensionTable or a list of pensionTable objects."
+
+**Suggested fix:** Rename the references to `object`. Also check that
+`object@qgx` is a period-type table before assigning `@deathProbs` (see
+[MT-055](#mt-055)).
+
+**Resolution (2026-12-10):** The function uses `object` throughout, checks that `qgx` has a `deathProbs` slot, and aligns the total mortality with the ages of `qgx` by age. Regression test.
+
+<a id="mt-010"></a>
+### MT-010 — `mT.translate` applies loading/modification twice and is not invariant for damped trends [Open]
+
+**Severity:** High · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:334-354`; claim repeated in
+`vignettes/using-the-mortalityTables-package.Rmd:806`
+
+* The new base table is `periodDeathProbabilities(table, Period = baseYear)`, which
+  already includes `loading` and `modification`. The translated table keeps both, so
+  they are applied a second time. With a 10% loading, period probabilities in 2030
+  change by about +4% relative.
+* For a damped trend the damping is a function of the years elapsed since the base
+  year, so moving the base year changes all projected probabilities (e.g. −0.024 at
+  2030 with `pmin(t, 5)`). For two-trend tables the weighting of the elapsed years
+  changes too. The documentation promises unchanged probabilities.
+* For period tables it does change `baseYear`, although the docs say "no effect"; for
+  `mortalityTable.mixed` it fails (no `deathProbs` slot).
+
+**Suggested fix:** Translate the raw base table (`deathProbs * exp(-trend * damping(Δ))`
+without loading/modification). Refuse (or warn on) translation for non-identity
+damping and two-trend tables unless the damping function is re-expressed relative to
+the new base year. Return period/other tables unchanged, as documented. Add a test
+that cohort and period probabilities are unchanged within a tolerance.
+
+<a id="mt-011"></a>
+### MT-011 — RP2014 blue-collar female table uses male disabled mortality [Fixed]
+
+**Severity:** High · **Area:** Data · *Code reading*
+
+**Location:** `inst/extdata/PensionTables_USA_PensionPlan_RP2014.R:188`
+
+`RP2014.female.bluecollar@qix` is built from column `"qix"` (disabled males). The
+total and white-collar female tables correctly use `"qiy"`.
+
+**Suggested fix:** Use `"qiy"` and verify one cell against the RP-2014 publication.
+
+**Resolution (2026-12-10):** Blue-collar female disabled mortality uses column `qiy`. Checked after loading: age 60 gives 0.016999 (female) instead of 0.026604 (male). Regression test.
+
+<a id="mt-012"></a>
+### MT-012 — Table scripts run in, and write to, the global environment; extension discovery is broad [Open]
+
+**Severity:** Medium · **Area:** Security / loader · *Code reading*
+
+**Location:** `R/mortalityTables.load.R:22-62`, `R/mortalityTables.list.R:17-34`
+
+**Design intent (keep):** Other packages can ship their own table definitions as
+`extdata/MortalityTables_<name>.R` / `PensionTables_<name>.R`, and
+`mortalityTables.load()` / `pensionTables.load()` load them. Running code from
+third-party packages that follow this naming convention is therefore a feature, not
+a bug. Anyone who can install a package can run code anyway, so this is not a remote
+attack vector. The remaining problems are about **where the code runs, what it may
+change, and which directories count as extension packages**:
+
+* Every script is `eval()`ed directly in `globalenv()`. It can create, overwrite or
+  delete any object in the user's workspace; today all helper objects remain there
+  as well ([MT-016](#mt-016)). This is the main practical risk: user data silently
+  replaced by a table script.
+* Discovery uses `list.files(.libPaths(), "^MortalityTables")`, i.e. **any
+  directory** with a matching name in **any** library is used, including incomplete
+  or stale installs, and copies in lower-priority libraries ([MT-015](#mt-015)). On
+  this machine `MortalityTablesPKBestandAustria` and `PensionTablesAVOe2018P` are
+  picked up by `mortalityTables.load("*")` without being named.
+* Nothing tells the user which package a loaded table came from, and a failing script
+  aborts the whole call ([MT-018](#mt-018)).
+
+**Where loaded tables can live** (the writable registry and the attached-environment
+behaviour were checked with a small script in R 4.5.3):
+
+* The package namespace and the package's search-path entry `package:MortalityTables`
+  are locked after loading; no objects can be added to them.
+* An environment created at package top level and stored in the namespace stays
+  writable (only the binding is locked), but its contents are **not** visible by
+  bare name: R resolves `AVOe2005R.male` via the global environment and the search
+  path only.
+* The only way to add an entry to the search path is `attach()`; `library()` uses it
+  internally as well. An environment attached with `attach(NULL, name = …)` makes its
+  objects usable by bare name, keeps them out of `ls()`, is masked by (and never
+  overwrites) user objects of the same name, and disappears with `detach()`.
+* Packaged data with `LazyData: true` becomes visible by bare name through
+  `library()` without any `attach()` call.
+
+**Suggested fix: combine lazy-loaded data and an attached tables environment**
+(sketch; not yet implemented or tested). Neither part writes to the global
+environment.
+
+*Part A: tables bundled with MortalityTables become lazy-loaded package data.*
+
+1. A build script (e.g. `data-raw/build_tables.R`) evaluates each
+   `inst/extdata/MortalityTables_*.R` / `PensionTables_*.R` script in a private
+   environment (see `loadTableScript()` below), keeps only the table objects and
+   saves them as one file per dataset, e.g. `data/Austria_Annuities_AVOe2005R.rda`
+   containing `AVOe2005R.male`, `AVOe2005R.female`, …
+2. `DESCRIPTION`: `LazyData: true`, `LazyDataCompression: xz`.
+3. After `library(MortalityTables)` every bundled table is available by bare name and
+   is read from disk only when first used:
+
+   ```r
+   library("MortalityTables")
+   deathProbabilities(AVOe2005R.male, YOB = 1977, ages = 35:50)
+   ```
+
+4. `mortalityTables.load()` of a bundled dataset becomes a no-op (the tables are
+   already visible), so existing scripts keep working. `mortalityTables.list()`
+   includes bundled datasets via `utils::data(package = "MortalityTables")`.
+
+Points to watch:
+
+* Rebuild the `.rda` files whenever a table class changes (stored S4 objects
+  carry their slot layout) and before each release. The build script and the CSV
+  sources keep the derivation reproducible.
+* Functions stored in tables (e.g. `AVOe2005R.trend.damping` as damping function)
+  are saved together with their enclosing environment. The private script
+  environment must therefore not hold large intermediate data, or the functions
+  should be defined with a small enclosure (e.g. in `local()`).
+* `R CMD check` requires every lazy-data object to be documented: one Rd page per
+  dataset with an `\alias` for each table name.
+* CRAN size limits for `data/` apply; check the compressed size.
+
+*Part B: extension packages keep their scripts, loaded into an attached tables
+environment.*
+
+1. `mortalityTables.load()` / `pensionTables.load()` evaluate each extension script
+   in its own environment and copy only the table objects into one search-path
+   entry, `MortalityTables:tables`. The entry is created on the first load
+   (i.e. only after the user explicitly asks to load tables).
+2. Each script runs in `tryCatch()`, so one failing dataset does not stop the others
+   ([MT-018](#mt-018)). The function returns the names of the loaded tables
+   invisibly.
+3. Aggregator scripts that call `mortalityTables.load()` themselves need no special
+   handling: nested loads write into the same attached environment.
+4. `.onDetach()` / `.onUnload()` detach `MortalityTables:tables`.
+5. Optional: `mortalityTables.loaded()` lists the loaded tables with their source
+   package, and `mortalityTables.unload()` removes them.
+
+```r
+tablesEnvName = "MortalityTables:tables"
+
+# Return the search-path environment holding loaded tables, creating it on first use
+getTablesEnv = function() {
+    if (!(tablesEnvName %in% search())) {
+        attach(NULL, name = tablesEnvName, warn.conflicts = FALSE)
+    }
+    as.environment(tablesEnvName)
+}
+
+# TRUE for a table object, or a list/array of table objects (NA entries allowed)
+isTableObject = function(x) {
+    isTable = function(e) is(e, "mortalityTable") || is(e, "pensionTable")
+    if (isTable(x)) return(TRUE)
+    if ((is.list(x) || is.array(x)) && length(x) > 0) {
+        return(all(vapply(x, function(e) isTable(e) || (length(e) == 1 && is.na(e)), logical(1))))
+    }
+    FALSE
+}
+
+# Evaluate one table definition script privately and copy its tables to `envir`
+loadTableScript = function(filename, envir = getTablesEnv()) {
+    scriptEnv = new.env(parent = globalenv())   # the script still sees attached packages
+    lines = readLines(filename, encoding = "UTF-8", warn = FALSE)
+    exprs = parse(text = lines, srcfile = srcfilecopy(filename, lines), keep.source = TRUE)
+    ok = tryCatch({
+        for (e in exprs) eval(e, envir = scriptEnv)
+        TRUE
+    }, error = function(err) {
+        warning("Loading '", basename(filename), "' failed: ", conditionMessage(err), call. = FALSE)
+        FALSE
+    })
+    if (!ok) return(character())
+    objs = mget(ls(scriptEnv), envir = scriptEnv)
+    tables = objs[vapply(objs, isTableObject, logical(1))]
+    list2env(tables, envir = envir)
+    names(tables)
+}
+
+.onDetach = function(libpath) {
+    if (tablesEnvName %in% search()) detach(tablesEnvName, character.only = TRUE)
+}
+```
+
+Points to watch:
+
+* `R CMD check` reports a NOTE for the `attach()` call. Justify it in
+  `cran-comments.md`: a separate, removable environment that holds only tables the
+  user explicitly loaded, so the user's workspace is never modified.
+* A global variable with the same name silently masks a loaded table (R prints no
+  conflict message for this case). Document it in `?mortalityTables.load`.
+* Narrow discovery while keeping the naming convention: resolve candidates with
+  `installed.packages()` / `find.package()` so that only installed packages match,
+  and use the first library per package name ([MT-015](#mt-015)). Record the
+  providing package and version (e.g. in `tbl@data$source`), and document the trust
+  model ("loading evaluates R code shipped by the matching packages").
+
+*User-visible changes (NEWS entry needed):* loaded tables no longer appear in the
+global environment or in `ls()`, `rm(AVOe2005R.male)` no longer removes a loaded
+table, and helper objects created by the scripts are no longer available.
+
+<a id="mt-013"></a>
+### MT-013 — Age-shift tables ignore the shift in period probabilities [Open]
+
+**Severity:** High · **Area:** Age-shift tables · *Reproduced*
+
+**Location:** `R/periodDeathProbabilities.R:32-43` (marked `TODO`)
+
+`periodDeathProbabilities(<mortalityTable.ageShift>)` returns the unshifted base table
+for every period. In a period, each age belongs to a different birth year
+(`YOB = Period - age`) with its own shift. Period plots, `getPeriodTable`,
+`mortalityImprovement(Period = …)` and pension period transitions are therefore wrong
+for AVÖ 2005-R/EROM-G age-shift variants. The cohort method is correct.
+
+**Suggested fix:** For each requested age `x`, determine `s = ageShift(object, Period - x)`
+and take `q_{x+s}` from the base table by **age lookup** (not by index). Clamp at the
+table ends as the cohort method does. Add a diagonal test: period `P`, age `x` equals
+cohort `P - x`, age `x`.
+
+<a id="mt-014"></a>
+### MT-014 — Makeham-Gompertz with `c == 1` or `B == 0` returns a scalar and ignores `B` [Fixed]
+
+**Severity:** Medium · **Area:** Parametric tables · *Reproduced*
+
+**Location:** `R/mortalityTable.MakehamGompertz.R:58-62`
+
+In the degenerate branch, `deathProbs = 1 - exp(-A)` is a scalar (one value for
+121 ages), and for `c == 1, B ≠ 0` the force of mortality is `A + B`, not `A`.
+`mortalityTable.MakehamGompertz(A = 0, B = 0.01, c = 1)` returns `q = 0` with length 1.
+The prototype (`B = 1, c = 1`) itself hits this branch.
+
+**Suggested fix:** `deathProbs = rep(1 - exp(-(A + B)), length(ages))` when `c == 1`,
+and `rep(1 - exp(-A), …)` when `B == 0`. Add a validity check that `length(deathProbs)
+== length(ages)` ([MT-028](#mt-028)).
+
+**Resolution (2026-12-10):** `c == 1` gives the constant force `A + B`, `B == 0` gives `A`, both as a vector over all ages. Regression test.
+
+<a id="mt-015"></a>
+### MT-015 — Lower-priority library overrides higher-priority one when a package is installed twice [Open]
+
+**Severity:** Medium · **Area:** Loader · *Code reading*
+
+**Location:** `R/mortalityTables.load.R:33-61`, `R/mortalityTables.list.R:21-32`
+
+When a package is present in several libraries (e.g. user and site library), the
+loader evaluates the script from **every** library in `.libPaths()` order. The last
+one wins, which is the *lowest*-priority, often older, copy. This is the reverse of
+R's own lookup rule. `mortalityTables.list()` also returns duplicate names. Under
+`devtools::load_all()`, the scripts come from the installed copy while their
+`system.file()` calls resolve to the source tree, so script and data can come from
+two different versions.
+
+**Suggested fix:** Use the first match per package name only (`find.package()` does
+this). Deduplicate the list. Document that `load_all()` users need to reinstall
+before testing table definitions (as `AGENTS.md` already recommends).
+
+<a id="mt-016"></a>
+### MT-016 — Table definition scripts leave helper objects in, and attach packages to, the user session [Open]
+
+**Severity:** Medium · **Area:** Loader / data · *Reproduced*
+
+**Location:** all `inst/extdata/*.R`, e.g. `PensionTables_USA_PensionPlan_RP2014.R`
+
+Loading `USA_PensionPlan_RP2014` leaves `name`, `my.natrim`, `RP2014.ages`,
+`RP2014.improvement.male(.full)`, `RP2014.improvement.female(.full)` in the global
+environment. A user variable called `name` is overwritten. Other scripts leave e.g.
+`AVOe2005R.exakt.data`, `AVOe2005R_gen`, `AVOe2005R.trend.damping`,
+`AVOe2005R.av.base`. Every script runs `stopifnot(require(...))`, which attaches
+packages (`MortalityTables`, and for some scripts `tidyverse`, `reshape2`, `pracma`,
+`MortalityLaws`) to the search path.
+
+**Suggested fix:** Solved structurally by evaluating in a private environment
+([MT-012](#mt-012)). Until then, wrap helpers in `local({ … })` and use
+`requireNamespace()` + `pkg::fun` instead of `require()`.
+
+<a id="mt-017"></a>
+### MT-017 — Austrian observed population script needs dplyr but does not load it [Fixed]
+
+**Severity:** Medium · **Area:** Data · *Reproduced*
+
+**Location:** `inst/extdata/MortalityTables_Austria_PopulationObserved.R:57-59`
+
+The graduated-table loop uses `%>%`, `filter()` and `arrange()` but the script only
+requires `methods`, `utils`, `MortalityTables`. In a clean session it fails with
+"could not find function `%>%`". If `magrittr` happens to be attached without
+`dplyr`, `filter` resolves to `stats::filter` and fails differently.
+`mortalityTables.load("Austria_PopulationObserved")` therefore works only when the
+user has loaded the tidyverse beforehand.
+
+**Suggested fix:** Rewrite with base R (`subset()`, `order()`), so the bundled table
+does not depend on a suggested package.
+
+**Resolution (2026-12-10):** The loop uses base R subsetting and `order()`. Regression test loads the script in a session without dplyr.
+
+<a id="mt-018"></a>
+### MT-018 — Loading `"*"` aborts when optional packages are missing [Open]
+
+**Severity:** Medium · **Area:** Loader / data · *Code reading*
+
+**Location:** `inst/extdata/MortalityTables_Austria_PopulationMCMC.R:1`,
+`MortalityTables_Austria_VUGesamtbestand_2012-16.R:4`
+
+These scripts start with `stopifnot(require(tidyverse), require(reshape2), …,
+require(MortalityLaws))`. If any of these suggested/enhanced packages is missing, the
+script stops with an error, and `mortalityTables.load("*")` or `"Austria_*"` aborts at
+that point, so later datasets are not loaded either.
+
+**Suggested fix:** Either rewrite in base R, or check `requireNamespace()` and skip the
+dataset with a warning. In the loader, wrap each script evaluation in `tryCatch()` so
+one failing dataset does not stop the others.
+
+<a id="mt-019"></a>
+### MT-019 — MP2014 CSV files actually contain Scale MP-2016 [Fixed]
+
+**Severity:** Medium · **Area:** Data provenance · *Code reading*
+
+**Location:** `inst/extdata/USA_PensionPlans_MP2014_Male.csv`, `…_Female.csv`
+
+The first line of both files reads `"Scale MP-2016, Males"` / `"Scale MP-2016,
+Females"`, while file names, comments and table names say MP-2014. Either the
+wrong scale was bundled or the header is wrong.
+
+**Suggested fix:** Compare against the SOA publications (`data-raw/USA_RP2014_MP2014_PensionPlan.xlsx`).
+Then either replace the data with MP-2014 or rename tables/documentation to
+"RP-2014 with MP-2016". Record the edition in the table's `data$dim`.
+
+**Resolution (2026-12-10):** The source workbook `data-raw/USA_RP2014_MP2014_PensionPlan.xlsx` also contains Scale MP-2016 (years 1951–2032), so the data is MP-2016 and only the labels were wrong. Comments in the table script and the international overview vignette now say MP-2016. The CSV file names were kept: renaming them breaks the old script of an installed older version, which the loader also evaluates ([MT-015](#mt-015)).
+
+<a id="mt-020"></a>
+### MT-020 — `generateAgeShift` fails for equally spaced birth years [Fixed]
+
+**Severity:** Medium · **Area:** Age-shift tables · *Reproduced*
+
+**Location:** `R/mortalityTable.ageShift.R:46-50`
+
+`mapply(rep, …, SIMPLIFY = TRUE)` returns a matrix when all intervals have the same
+length; `unlist()` leaves it as a matrix and `data.frame(shifts = <matrix>, row.names
+= …)` fails. `generateAgeShift(1, c(1950, 1960, 1970))` errors with
+"row names supplied are of the wrong length". Unequal intervals (as in the example)
+work.
+
+**Suggested fix:** Use `rep(initial + step * seq_along(lns) - step, times = lns)`
+(or `SIMPLIFY = FALSE`).
+
+**Resolution (2026-12-10):** `generateAgeShift()` uses `rep(…, times = lns)`. Regression test with equally spaced birth years.
+
+<a id="mt-021"></a>
+### MT-021 — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers [Open]
+
+**Severity:** Medium · **Area:** Pension tables · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:513-542` (`pT.setDimInfo`), `:782-794` (`mT.round`),
+`:872-885` (`mT.cleanup`)
+
+* `pT.setDimInfo` writes the dimensions to `tbl@data[...]` / replaces `tbl@data`,
+  while `mT.setDimInfo` and all plotting code use `tbl@data$dim`. With `append =
+  FALSE` it also discards all other entries of `tbl@data`.
+* `pT.setDimInfo`, `mT.round(<pensionTable>)` and `mT.cleanup(<pensionTable>)` handle
+  nine sub-tables but skip `yx`.
+
+**Suggested fix:** Use `tbl@data$dim` as in `mT.setDimInfo`. Iterate over a single
+list of sub-table slot names (including `yx`) shared by all pension helpers. When
+rounding `yx`, remember that it holds an age difference, not a probability.
+
+<a id="mt-022"></a>
+### MT-022 — `mT.switchover` combines tables positionally and ignores the target's projection [Open]
+
+**Severity:** Medium · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:687-708`
+
+The weights are computed from `ages(to)` but applied element-wise to
+`table@deathProbs` and `to@deathProbs`. With different age ranges the result is
+recycled (warning) and misaligned. Only the raw `deathProbs` of `to` are used: its
+trend, improvements, loading and modification are dropped, while the trend of
+`table` is applied to the blended base. Custom `weights` must silently match the
+table length.
+
+**Suggested fix:** Align both base tables by age (`fillAges` on `ages(table)`).
+Document that only base tables are blended and the projection of `table` applies to
+the result, or return a `mortalityTable.mixed`-like object with age-dependent weights
+instead.
+
+<a id="mt-023"></a>
+### MT-023 — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes [Open]
+
+**Severity:** Medium · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:127-159`
+
+* `improvementFactors`: `ages` and `deathProbs` are extended but `improvement`
+  (vector or matrix) is not, so it is recycled against the new age vector (warning,
+  wrong factors).
+* `observed`: `deathProbs` is a data frame; `fillAges` treats it as a vector.
+* `mixed`, `jointLives`: no `ages`/`deathProbs` slots, so the call silently returns
+  the table unchanged.
+* `ageShift`: index-based shifting at the extended ends now uses filled values.
+
+**Suggested fix:** Make `mT.fillAges` an S4 generic with methods per class (fill
+improvement vectors and matrix rows, observed rows, recurse into mixed components),
+and an error for unsupported classes.
+
+<a id="mt-024"></a>
+### MT-024 — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age [Open]
+
+**Severity:** Medium · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:243-283`
+
+`idx` is documented as "Index (typically age)" and the example says "extrapolate the
+trend exponentially from age 95", but it is passed directly as a vector index. For
+tables starting at age 0 this is off by one (index 95 = age 94). For a table with
+ages 50–59, `idx = 55` fails with "subscript out of bounds". The example plot label
+says "from age 85". `mT.extrapolateProbsExp` correctly converts its `age` argument
+with `match()`.
+
+**Suggested fix:** Rename the argument to `age` (keeping `idx` as a deprecated alias),
+convert with `match(age, ages(table))`, and stop with a clear error if the age is not
+in the table. Fix the example text.
+
+<a id="mt-025"></a>
+### MT-025 — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages [Fixed]
+
+**Severity:** Medium · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:200-233`
+
+* With `baseYear = NULL`, `table@baseYear` is used; for most period tables that is the
+  class prototype `0`, so projections run from year 0 without warning.
+* `trend[match(table@ages, trendages)]` gives `NA` trend (and `NA` probabilities) for
+  ages not covered by `trendages`.
+* Title says "Set/Add", but an existing trend is replaced, not added; `mT.addTrend` is
+  an alias. No examples.
+
+**Suggested fix:** Require `baseYear` when the table's base year is 0 or missing. Fill
+uncovered ages with 0 trend (documented) using `fillAges(..., fill = 0)`. Clarify the
+documentation and add an example.
+
+**Resolution (2026-12-10):** `mT.setTrend()` stops if neither `baseYear` nor a table base year is set, fills ages not covered by `trendages` with trend 0, accepts a single trend value, and has an example; the docs say that an existing trend is replaced. Regression test.
+
+<a id="mt-026"></a>
+### MT-026 — `mT.round` fails for observed tables [Fixed]
+
+**Severity:** Medium · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/mortalityTable.observed.R:44-49`, `R/utilityFunctions.R:710-735`
+
+The observed method rounds `o@data` (the free-form list slot) instead of
+`o@deathProbs` and fails with "non-numeric argument to mathematical function". The
+help page says "significant digits" although `round()` rounds decimal places.
+
+**Suggested fix:** Round `o@deathProbs` (data frame columns) and `o@loading`. Change
+the documentation to "decimal places" (or use `signif()` if that was intended).
+
+**Resolution (2026-12-10):** The observed method rounds `deathProbs` and `loading`; the help page says decimal places. Regression test.
+
+<a id="mt-027"></a>
+### MT-027 — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects [Open]
+
+**Severity:** Medium · **Area:** Core API · *Reproduced*
+
+**Location:** `R/getCohortTable.R:21-28`, `R/getPeriodTable.R:25-36`
+
+`...` is forwarded to `deathProbabilities()`, so `getCohortTable(p, YOB = 1960, ages =
+60)` stores `ages = 60:62` but a single `deathProbs` value. The cohort table name is
+built with `paste()` and default separator: `"Name ,  YOB  1960"`.
+
+**Suggested fix:** Accept `ages` explicitly and use it for both slots. Use `paste0()`
+for the name, as `getPeriodTable` does.
+
+<a id="mt-028"></a>
+### MT-028 — No validity checks on table classes; probabilities can leave [0, 1] [Open]
+
+**Severity:** Medium · **Area:** Core classes · *Reproduced*
+
+**Location:** class definitions in `R/mortalityTable*.R`
+
+* No `validity` functions exist. `mortalityTable.period(ages = 0:5, deathProbs =
+  c(.1, .2))` is accepted. The class prototype itself is inconsistent (`ages = 0:120`,
+  121 values; `deathProbs = rep(1, 120)`).
+* Loadings, `mT.scaleProbs`, backward trend projections and negative trends produce
+  `q > 1` silently (`setLoading(…, 0.5)` on `q = 1` gives 1.5; a backward-projected
+  trend gave 1.2). Downstream, joint-life products then turn negative.
+* Trend/improvement vectors are not checked against the age vector length.
+
+**Suggested fix:** Add `setValidity` for structural checks (lengths of `ages`,
+`deathProbs`, `trend`, `trend2`, `improvement`, `exposures`; matrix dimnames).
+Optionally cap final probabilities at 1 with a warning, or provide `mT.cap()`. Keep
+the documented exceptions: `NA` for undefined cells, the `mortalityTable.NA`
+sentinel, and pension `yx` tables, which hold age differences rather than
+probabilities.
+
+<a id="mt-029"></a>
+### MT-029 — `lifeTable` ignores the age offset and appends two extra ages [Fixed]
+
+**Severity:** Medium · **Area:** lifecontingencies bridge · *Code reading*
+
+**Location:** `R/lifeTable.R:23-34`
+
+`probs2lifetable(qx)` always starts at age 0, so a table with ages 60–120 becomes a
+life table for ages 0–60. If the last `qx` is not 1, two ages with `q = 1` are
+appended, where one would close the table. If the last value is `NA`, the `if`
+fails. If `lifecontingencies` is missing, the function returns the warning text
+instead of signalling clearly.
+
+**Suggested fix:** Pad the vector to start at age 0 (e.g. with `q = 0` for ages below
+the first age, documented) or pass the age offset through. Append a single `1`. Use
+`isTRUE(qx[length(qx)] != 1)`. Move `lifecontingencies` to Suggests
+([MT-044](#mt-044)).
+
+**Resolution (2026-12-10):** `lifeTable()` takes an `ages` argument, pads ages below the first age with `q = 0`, appends a single `q = 1`, uses `isTRUE()` for the check and stops if lifecontingencies is missing. Regression test (run with lifecontingencies installed). lifecontingencies moved to Suggests ([MT-044](#mt-044)).
+
+<a id="mt-030"></a>
+### MT-030 — Plot functions ignore a user `xlab`; comparison plot fails for data frames [Open]
+
+**Severity:** Medium · **Area:** Plotting · *Reproduced*
+
+**Location:** `R/plotMortalityTableComparisons.R:40-57, 94`, `R/plotMortalityTrend.R:92`,
+`R/makeQxDataFrame.R:80-85`
+
+* `xlab("Alter")` is added after `scale_x_continuous(name = xlab)`, so a
+  user-supplied `xlab` is always replaced by "Alter".
+* `plotMortalityTableComparisons(<data.frame>)` without `reference` sets `reference =
+  NULL` and then fails at `reference@name`.
+* The normalization warning concatenates ages without separators
+  ("0123456789101112…").
+
+**Suggested fix:** Drop the trailing `xlab("Alter")`. Fall back to a generic y label
+when `reference` is `NULL`. Format the warning with `paste(range…)` or
+`findIntRuns()`.
+
+<a id="mt-031"></a>
+### MT-031 — Vignette joint-life examples claim equivalences that do not hold [Open]
+
+**Severity:** Medium · **Area:** Documentation · *Reproduced*
+
+**Location:** `vignettes/using-the-mortalityTables-package.Rmd:530-550`
+
+* "Two-life joint-life state with a 48-year age difference" shows `YOB = c(1977,
+  2025)` (second life 48 years **younger**) and `YOB = 1977, ageDifferences = 48`
+  (second life treated as 48 years **older**) as equivalent.
+* "All following calls describe the same joint-life configuration": the three
+  five-life forms derive different birth years for the other lives
+  ([MT-004](#mt-004)). They only agree today because `YOB` is ignored
+  ([MT-002](#mt-002)).
+* `deathProbabilities(table.JL, ageDifferences = …) # valid for period tables` does
+  not reach the "ageDifferences only" case: `YOB` defaults to 1975, so it silently
+  computes a 1975 cohort.
+
+**Suggested fix:** Update the vignette after fixing [MT-002](#mt-002),
+[MT-004](#mt-004) and [MT-005](#mt-005), and add `stopifnot(all.equal(...))` checks
+for the claimed equivalences so the vignette build catches regressions.
+
+<a id="mt-032"></a>
+### MT-032 — `commutationNumbers`: `dx` at the last age inconsistent with `qx`; numeric method needs `ages` [Fixed]
+
+**Severity:** Low · **Area:** Commutation · *Reproduced*
+
+**Location:** `R/commutationNumbers.R:32-47`
+
+* `dx = -diff(c(lx, 0))` sets `d_ω = l_ω` regardless of `q_ω`, while `Cx`, `Mx`, `Rx`
+  use `qx`. For `q = (0.1, 0.2, 0.3)` the last row has `dx = 72000` but `Cx = 21600`.
+* The numeric method has no default for `ages`; `commutationNumbers(c(.1, .2, 1))`
+  fails with an unrelated data-frame error. The fixed radix of 100,000 is
+  undocumented.
+
+**Suggested fix:** `dx = lx * qx`. Either default `ages = seq_along(object) - 1` or
+stop with a clear message. Document the radix and the assumption that the table is
+closed (`q_ω = 1`).
+
+**Resolution (2026-12-10):** `dx = lx * qx`; the numeric method has the generic's signature with `ages` defaulting to `0, 1, …`. Radix and the closed-table assumption are documented. Regression test.
+
+<a id="mt-033"></a>
+### MT-033 — `mortalityImprovement` fails when `ages` is passed [Fixed]
+
+**Severity:** Low · **Area:** Trend helpers · *Reproduced*
+
+**Location:** `R/mortalityImprovement.R:26-38`
+
+`names(lambda) = ages(object)` assumes the full age range; passing `ages = 61`
+through `...` fails with "'names' attribute [3] must be the same length as the vector
+[1]". `q = 0` gives `NaN`/`Inf` without notice.
+
+**Suggested fix:** Add an explicit `ages` argument and use it for the names.
+
+**Resolution (2026-12-10):** The method takes an explicit `ages` argument and uses it for the probabilities and the names. Regression test.
+
+<a id="mt-034"></a>
+### MT-034 — `fillAges` never sets names [Fixed]
+
+**Severity:** Low · **Area:** Core helper · *Reproduced*
+
+**Location:** `R/fillAges.R:20`
+
+`setNames(result, neededAges)` is computed and discarded; `result` is returned
+unnamed. Several callers strip names explicitly, so check them before enabling names.
+
+**Suggested fix:** Either `result = setNames(result, neededAges)` (and verify
+`makeQxDataFrame`, `mortalityImprovement`, `pensionTableProbArrange`), or delete the
+line.
+
+**Resolution (2026-12-10):** The discarded `setNames()` line was removed; `fillAges()` keeps returning an unnamed vector (no behaviour change for callers).
+
+<a id="mt-035"></a>
+### MT-035 — `setModification` generic default is a number, not a function [Fixed]
+
+**Severity:** Low · **Area:** Core API · *Reproduced*
+
+**Location:** `R/setModification.R:28-35`
+
+`setModification(tbl)` fails because the default `modification = 0` cannot be
+assigned to a `function` slot.
+
+**Suggested fix:** Default to `identity` (which also resets a modification).
+
+**Resolution (2026-12-10):** Default is `identity`, documented as removing the modification. Regression test.
+
+<a id="mt-036"></a>
+### MT-036 — `transitionProbabilities` validates `retirement` twice and warns twice [Open]
+
+**Severity:** Low · **Area:** Pension tables · *Reproduced*
+
+**Location:** `R/pensionTable.R:149-177, 235-250`
+
+The block at lines 167–177 repeats the validation after `ap` has already been
+computed, so an invalid `retirement` gives two identical warnings. The retirement
+logic is duplicated between the cohort and period methods. The meaning of a numeric
+`retirement` (transition with probability 1 at age `retirement - 1`, i.e. retired at
+the start of age `retirement`) is not documented.
+
+**Suggested fix:** Remove the second block. Factor the retirement table construction
+into a helper used by both methods. Document the convention.
+
+<a id="mt-037"></a>
+### MT-037 — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column [Open]
+
+**Severity:** Low · **Area:** Age-shift tables · *Reproduced*
+
+**Location:** `R/mortalityTable.ageShift.R:9, 27-29`, `R/ageShift.R:29-45`,
+`R/deathProbabilities.R:32-42`
+
+* `ageShift()` on a table without shifts (the prototype) fails with "argument is of
+  length zero".
+* Negative shifts pad young ages with `q = 0` instead of the first available
+  probability; non-integer shifts break the index arithmetic.
+* The slot documentation describes "columns `YOB` and `shifts`", but the code looks
+  up row names; the source comment notes this as a TODO.
+* Typo in `@describeIn`: "mortalityTagle".
+
+**Suggested fix:** Return a shift of 0 when no shifts are defined. Shift by age lookup
+with `fillAges`, padding with the boundary value. Accept either representation and
+document it. Validate that shifts are integers.
+
+<a id="mt-038"></a>
+### MT-038 — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) [Open]
+
+**Severity:** Low · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/utilityFunctions.R:59-80`
+
+* `idx == length(data)` with `up = TRUE`: `(idx + 1):length(data)` counts down and
+  appends two values (length 3 → 5).
+* `idx == 1` with `up = FALSE`: `1:(idx - 1)` is `1:0`.
+* `f0 <= 0` (a negative or zero trend is plausible) gives `log()` of a non-positive
+  value; an increasing slope makes `A < 0` and the "decay" explodes.
+* `browser()` comment left in.
+
+**Suggested fix:** Use `seq_len`/`seq.int` ranges. Return the data unchanged at the
+boundaries. Stop with a clear message for non-positive anchors.
+
+<a id="mt-039"></a>
+### MT-039 — Loader warnings are duplicated, garbled, or followed by an error [Open]
+
+**Severity:** Low · **Area:** Loader · *Reproduced*
+
+**Location:** `R/mortalityTables.load.R:29-31, 40-42, 58-60`
+
+* `mortalityTables.load()` without arguments warns and then fails with "argument
+  'dataset' is missing".
+* The first "not found" warning uses `dataset` (the whole vector) instead of `set`,
+  so it lists all datasets each time. The second warning repeats per element of
+  `package`. Two unknown datasets produce four concatenated warnings.
+* `pensionTables.load` doc block has no `@examples` tag (see [MT-045](#mt-045)).
+* Nothing is returned, so callers cannot tell which objects were created.
+
+**Suggested fix:** `stop()` (or return invisibly) when `dataset` is missing. Emit one
+warning per missing `set`. Return the names of the created objects invisibly.
+
+<a id="mt-040"></a>
+### MT-040 — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method [Open]
+
+**Severity:** Low · **Area:** Utilities · *Reproduced*
+
+**Location:** `R/mortalityTable.observed.R:112-120`, `R/utilityFunctions.R:798-885`
+
+`unname(o@deathProbs)` removes the column names (years) of the data frame, which makes
+it print with empty headers and loses the year labels. The help page says that for
+"mixed tables, all components are cleaned", but there is no method for
+`mortalityTable.mixed` (or `jointLives`).
+
+**Suggested fix:** Keep data frame dimnames (they carry `years`), or convert to a
+matrix with dimnames. Add methods for `mixed`/`jointLives` that recurse into
+components, or correct the documentation.
+
+<a id="mt-041"></a>
+### MT-041 — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict [Open]
+
+**Severity:** Low · **Area:** Parametric tables · *Code reading*
+
+**Location:** `R/mortalityTable.Weibull.R`, `R/mortalityTable.MakehamGompertz.R`,
+`R/mortalityTable.deMoivre.R`
+
+* Weibull prototype `k = 0.005, n = 5`, but `initialize()` defaults are `k = 1, n =
+  1`. Makeham-Gompertz prototype `B = 1, c = 1` (degenerate, see
+  [MT-014](#mt-014)).
+* Docs: Makeham-Gompertz text says maximum age 120, `@slot omega` says "default: 150";
+  Weibull text says 150, slot says 120 (code: 120 for both).
+* The parametric tables do not close at `omega` (`q_ω < 1`), unlike de Moivre;
+  document or close them.
+* Typo "dn" in the de Moivre description.
+
+**Suggested fix:** Align defaults and docs; document whether `q_ω` is closed.
+
+<a id="mt-042"></a>
+### MT-042 — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` [Open]
+
+**Severity:** Low · **Area:** Data · *Reproduced*
+
+**Location:** `inst/extdata/PensionTables_USA_PensionPlan_RP2014.R:126-196`,
+`inst/extdata/MortalityTables_Austria_PopulationObserved.R:29`
+
+* `RP2014.male`, `.whitecollar` and `.bluecollar` are all named "RP2014, male"
+  (`nameRP14(desc = "male")` ignores the collar), so plots cannot tell them apart.
+* `mort.AT.observed.female` uses `sex = "f"`; every other bundled table uses `"w"`.
+  Plots grouped by `sex` split females into two groups.
+
+**Suggested fix:** Pass the collar into the table name. Use `"w"` consistently, or
+document the code list (cf. `data-raw/DimensionalInformation_Overview.xlsx`).
+
+<a id="mt-043"></a>
+### MT-043 — Whittaker example smooths the wrong table; obscure errors for unsupported classes [Fixed]
+
+**Severity:** Low · **Area:** Smoothing · *Reproduced*
+
+**Location:** `R/whittaker.mortalityTable.R:56-62, 89-91`
+
+* The "missing values are interpolated" example creates `obsTable.missing` but
+  smooths `obsTable`, so the example does not demonstrate interpolation.
+* For `mixed`/`jointLives` (no `deathProbs` slot) and `observed` (data frame) the
+  function fails with low-level slot or arithmetic errors, though the docs accept
+  "any `mortalityTable`-derived class".
+
+**Suggested fix:** Use `obsTable.missing` in the example. Check `is(table,
+"mortalityTable.period")` and stop with a clear message otherwise.
+
+**Resolution (2026-12-10):** The example smooths `obsTable.missing`; non-period tables stop with a clear message. Regression test.
+
+<a id="mt-044"></a>
+### MT-044 — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances [Fixed]
+
+**Severity:** Low · **Area:** Packaging · *Code reading*
+
+**Location:** `DESCRIPTION`, `R/whittaker.mortalityTable.R:67-68`, `README.Rmd:14-16`
+
+* `pracma` is imported (`@import pracma`) but no function from it is used; the
+  package has its own `whittaker.interpolate`.
+* `ggplot2` is in `Depends` (attached for users); `Imports` plus re-export would be
+  the modern choice. Changing this affects users who rely on ggplot2 being attached,
+  so mention it in NEWS.
+* `MortalityLaws` (`mT.fitExtrapolationLaw`) and `lifecontingencies` (`lifeTable`) are
+  used conditionally via `requireNamespace()` and in examples; they belong in
+  `Suggests`, not `Enhances`.
+* `tidyverse` in `Suggests` is very heavy for a vignette dependency; the vignettes use
+  only a few dplyr/tidyr verbs.
+
+**Suggested fix:** Drop `pracma`; move the conditional packages to `Suggests`;
+consider `ggplot2` → `Imports`; narrow `tidyverse` to the actual packages.
+
+**Resolution (2026-12-10):** `pracma` is no longer imported; it moved to Suggests together with `MortalityLaws` and `lifecontingencies` (pracma is still used by the bundled `Austria_PopulationMCMC` table script). `library(pracma)` was removed from `README.Rmd`. `ggplot2` stays in Depends and `tidyverse` in Suggests, because changing them affects users and the vignettes.
+
+<a id="mt-045"></a>
+### MT-045 — Documentation errors and typos (slot names, missing `@examples`, wrong titles) [Fixed]
+
+**Severity:** Low · **Area:** Documentation · *Code reading*
+
+* `R/pensionTable.R:53` and vignette line 859 list a slot `qxw`; the slot is `qwy`.
+  The vignette list keeps stray `}` characters from the Rd conversion.
+* `R/utilityFunctions.R:619` (`pT.getSubTable`) lists the key `qwx` (actual `qwy`) and
+  omits `apx`.
+* `R/mortalityTables.load.R:67-78`: typo "lifpensione"; the example lines of
+  `pensionTables.load` have no `@examples` tag and appear in the description.
+* `R/plotMortalityTrend.R:39`: `#'#' @import scales` (broken tag); example with
+  `Period = 1999` is titled "Period 2002"; `ylab` doc copied from the q_x plot.
+* `legend.justification` documented as `c(1,)`.
+* Vignette: `mT.scaleProbs(factor = 1.25, name.postfix = "10% security added")`.
+* `mT.fitExtrapolationLaw` example comment says "exponentially extrapolate", but it
+  fits the Opperman law; stores the key `fit` twice in `extrapolationData`.
+* Numerous spelling errors (e.g. "improvment", "publisheing", "thables", "Projetion",
+  "constand", "healty", "disablity", "equla").
+
+**Suggested fix:** Correct the roxygen comments, regenerate `man/` with
+`roxygen2::roxygenise()`, and re-render the vignette. Consider running
+`spelling::spell_check_package()`.
+
+**Resolution (2026-12-10):** Fixed: `qxw`/`qwx` → `qwy` (roxygen and vignette, including stray braces), `apx` added to `pT.getSubTable`, `pensionTables.load` gets an `@examples` section (without `"*"`, which also loads third-party packages), `lifpensione`, `#'#' @import scales`, the trend example title, `ylab`/`legend.position`/`legend.justification` defaults, the `mT.scaleProbs` name in the vignette, the `mT.fitExtrapolationLaw` example comment and duplicate `fit` key (the fit result is now stored as `result`), and the listed spelling errors. The `mT.extrapolateTrendExp` example text is left for [MT-024](#mt-024).
+
+<a id="mt-046"></a>
+### MT-046 — No automated tests [Open]
+
+**Severity:** High · **Area:** Process
+
+The package has no `tests/` directory. All of the calculation bugs above were found
+with simple fixture checks of the kind proposed in `AGENTS.md`.
+
+**Suggested fix:** Add base-R assertions under `tests/` (no new dependency needed),
+starting with regression tests for each fixed issue, and the following invariants:
+
+* For every single-life class with identity modification: period `P`, age `x` equals
+  cohort `P - x`, age `x` (trend, two-trend, improvement vector/matrix, age-shift,
+  observed).
+* Explicit `ages` requests: reordered ages, ages outside the domain (`NA`), tables not
+  starting at 0.
+* Mixed/switchover with unequal domains.
+* Pension transition matrices: row sums equal 1, cohort and period paths.
+* Joint lives with trended tables and each documented input form.
+* Loader: load a known dataset in a fresh session and check one published value.
+
+**Progress (2026-12-10):** `tests/regressions.R` contains regression tests for the
+issues fixed so far and runs under `R CMD check`. The invariant tests above are still
+to be written.
+
+<a id="mt-047"></a>
+### MT-047 — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter [Fixed]
+
+**Severity:** Low · **Area:** Documentation · *Reproduced (R CMD check)*
+
+**Location:** `R/mortalityTable.jointLives.R:232-264, 285-310`
+
+```
+Undocumented arguments in Rd file 'deathProbabilities.Rd': 'agesJoint'
+Documented arguments not in \usage in Rd file 'deathProbabilities.Rd': 'age'
+Undocumented arguments in Rd file 'periodDeathProbabilities.Rd': 'agesJoint'
+```
+
+**Suggested fix:** Replace `@param age` by `@param agesJoint` in both blocks and
+regenerate `man/`.
+
+**Resolution (2026-12-10):** `@param age` replaced by `@param agesJoint` in both joint-life method blocks; R CMD check no longer warns.
+
+<a id="mt-048"></a>
+### MT-048 — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub [Fixed]
+
+**Severity:** Low · **Area:** Packaging · *Reproduced (R CMD check)*
+
+With `License: MIT + file LICENSE`, CRAN expects `LICENSE` to contain only the
+two-line stub (`YEAR:` / `COPYRIGHT HOLDER:`). The file currently contains a header
+with two alternative e-mail addresses plus the full license text, which gives
+"License stub is invalid DCF" and would be rejected on CRAN submission.
+
+**Suggested fix:** Reduce `LICENSE` to
+```
+YEAR: 2016-2025
+COPYRIGHT HOLDER: Reinhold Kainhofer
+```
+and put the full text into `LICENSE.md` (listed in `.Rbuildignore`), as
+`usethis::use_mit_license()` does.
+
+**Resolution (2026-12-10):** `LICENSE` is the two-line stub, the full text is in `LICENSE.md` (excluded in `.Rbuildignore`); R CMD check no longer reports the NOTE.
+
+<a id="mt-049"></a>
+### MT-049 — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine [Open]
+
+**Severity:** Low · **Area:** Packaging · *Reproduced (R CMD check)*
+
+`vignettes/International_Tables_List.Rmd` (untracked) has `output: html_document`
+and no `%\VignetteIndexEntry` / `%\VignetteEngine`, so R CMD check reports
+"Files named as vignettes but with no recognized vignette engine". Rendered
+`*.html`/`*.R` files also sit in `vignettes/` (ignored by git, but present in the
+build input).
+
+**Suggested fix:** Either add vignette metadata or move the file out of `vignettes/`
+(e.g. to `Concepts/` or `inst/doc-src/`). Add it to `.Rbuildignore` until it is
+finished.
+
+<a id="mt-050"></a>
+### MT-050 — Missing documentation and examples for several exported functions [Open]
+
+**Severity:** Low · **Area:** Documentation · *Code reading*
+
+* `mortalityTable.observed`: no example, no description of the nearest-year rule or
+  the expected layout of `deathProbs` (data frame: rows = ages, columns = years).
+* `mT.setTrend`/`mT.addTrend`, `fitExpExtrapolation`, `pT.getSubTable`,
+  `pT.calculateTotalMortality`/`pT.recalculateTotalMortality`,
+  `mortalityTable.zeroes`/`once`/`onceAndFuture`, `mortalityTable.NA`: no examples.
+* `deathProbabilitiesIndividual`/`periodDeathProbabilitiesIndividual`: the sign
+  convention of `ageDifferences` and padding rules are undocumented.
+* `calculateImprovements`: the matrix form (row names = ages, column names =
+  calendar years, boundary years reused) is undocumented.
+* `qx` vs `mx` assumptions: the Makeham-Gompertz/Weibull/whittaker docs do not state
+  whether they model forces of mortality, central rates or annual probabilities in
+  each step.
+
+**Suggested fix:** Add short runnable examples and `@details` sections.
+
+<a id="mt-051"></a>
+### MT-051 — NEWS/DESCRIPTION not updated for changes after 2.0.6 [Open]
+
+**Severity:** Low · **Area:** Packaging · *Code reading*
+
+Commits after the 2.0.6 entry (joint-life rework `6ce291f`, `rbind.expand` →
+`rbind_expand` `c868087`, trend extrapolation logging `1dbe7d0`) are not in `NEWS.md`,
+and `DESCRIPTION` still says `Version: 2.0.6`, `Date: 2025-12-27`.
+
+**Suggested fix:** Open a `2.0.6.9000` (development) section in `NEWS.md` and bump the
+version.
+
+<a id="mt-052"></a>
+### MT-052 — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling [Fixed]
+
+**Severity:** Low · **Area:** Utilities · *Code reading*
+
+**Location:** `R/mortalityComparisonTable.R:34-60`
+
+The comment talks about "female:male" ratios (the function is generic); `...` is
+documented but unused; `aggregate(..., FUN = mean)` propagates `NA` for any missing
+age in a band; requested ages outside a table produce rows named `"NA"`.
+
+**Suggested fix:** Use `deathProbabilities(table, YOB = y, ages = ages)` directly,
+pass `na.rm` through, fix the comment.
+
+**Resolution (2026-12-10):** Probabilities are aligned by age with `fillAges()` (ages outside a table give `NA`), the comment is generic, and `na.rm` is passed to `mean`. Regression test.
+
+<a id="mt-053"></a>
+### MT-053 — Inconsistent silent defaults for `YOB` / `Period` across generics [Deferred]
+
+**Severity:** Medium · **Area:** API design
+
+Defaults: `deathProbabilities` YOB 1975, `periodDeathProbabilities` Period 1975,
+`transitionProbabilities` and `calculateImprovements` YOB 1982,
+`periodTransitionProbabilities` Period 2017, `makeQxDataFrame` and
+`makeMortalityTrendDataFrame` YOB 1972. Forgetting the argument silently gives a
+plausible-looking result for an arbitrary year (this is the root cause of
+[MT-002](#mt-002) and [MT-008](#mt-008)).
+
+**Way forward:** Changing defaults breaks user code. Possible path: keep the defaults
+for now but emit a one-time message when a projected table is queried without an
+explicit year. Make them required in a next major version.
+
+<a id="mt-054"></a>
+### MT-054 — Joint-life `ages()` / `getOmega()` describe only the first table [Deferred]
+
+**Severity:** Medium · **Area:** Joint lives
+
+Documented in the code (FIXME) and the vignette: the effective joint-life age range
+depends on the age differences, which are only known at evaluation time. Plots and
+`getCohortTable()` of joint-life tables therefore use the first table's range.
+
+**Way forward:** Allow storing default age differences in the object, or
+let `deathProbabilities()` return the age vector as names/attributes and make the
+generic helpers use it. Revisit after [MT-005](#mt-005).
+
+<a id="mt-055"></a>
+### MT-055 — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) [Deferred]
+
+**Severity:** Medium · **Area:** Pension tables
+
+The total-mortality recursion uses only actives and disabled persons (`q`, `i`,
+`qi`), ignores retirement and reactivation, and always uses the period table of
+`object@baseYear`. The result is then stored as the base table of `qgx`, which may be
+a trend table, so the recomputed overall mortality is projected again with `qgx`'s
+own trend. `probs$qgALT` and the final `lg` are unused. The `...` argument is
+documented as unused.
+
+**Way forward:** Document the assumptions with a reference to the AVÖ 2018-P /
+Heubeck derivation, or extend the recursion to the full state space. Decide whether
+the result should replace a base table or create a new period table.
+
+<a id="mt-056"></a>
+### MT-056 — Hard-coded German plot labels and legend titles [Deferred]
+
+**Severity:** Low · **Area:** Plotting
+
+Default axis labels ("Alter", "Sterbewahrscheinlichkeit", "Sterblichkeitstrend",
+"relativ zu") and the legend title ("Sterbetafel") are German, while the
+documentation and the API are English. They can be overridden (after
+[MT-030](#mt-030) is fixed for `xlab`).
+
+**Way forward:** Switch to English defaults or a package option
+(`options(MortalityTables.lang = "de")`). This changes the default plots, so it
+needs a NEWS entry.
+
+<a id="mt-057"></a>
+### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Deferred]
+
+**Severity:** Low · **Area:** Maintenance
+
+`R/mortalityTable.joined.R` is entirely commented out but still in `Collate` and in
+several `@include` lines; commented `ages`/`getOmega` methods for it remain.
+`R/pensionTable.R:270-280` and `R/mortalityTable.jointLives.R:322-333` contain
+`if (FALSE)` scratch blocks; the former references private packages and tables
+(`MortalityTablesPrivate`, `AVOe2008P`, `EttlPagler`). Commented scratch code also
+remains in `fillAges.R`, `commutationNumbers.R`, and the plot files.
+
+**Way forward:** Either implement the joined class (the period-joining idea is useful
+for observed + projected tables; see `Concepts/`) or remove the file and its
+`@include` references. Move scratch code into tests or `Concepts/`.
