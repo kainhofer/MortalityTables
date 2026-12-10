@@ -13,4 +13,5 @@ PossibleTables.txt
 ^revdep$
 ^cran-comments\.md$
 ^README\.Rmd$
+^LICENSE\.md$
 ^CRAN-SUBMISSION$

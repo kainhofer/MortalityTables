@@ -45,7 +45,7 @@ obsTable = mortalityTable.trendProjection(
 plotMortalityTables(obsTable, Period = 2018, title = "Period death probabilities 2018")
 # In 2038, the age-specific trend affected the probabilities differently for 20 years:
 plotMortalityTables(obsTable, Period = 2038, title = "Period death probabilities 2038")
-# Consequently, a person born 2018 will also not have constand death probabilities
+# Consequently, a person born 2018 will also not have constant death probabilities
 plotMortalityTables(obsTable, YOB = 2018, title = "Cohort death probabilities, YOB 2018")
 
 plotMortalityTables(

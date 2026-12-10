@@ -15,16 +15,15 @@ Depends:
 Imports:
     methods,
     scales,
-    utils,
-    pracma
-Enhances:
-    MortalityLaws,
-    lifecontingencies
+    utils
 Suggests:
     knitr,
     tidyverse,
     reshape2,
-    rmarkdown
+    rmarkdown,
+    pracma,
+    MortalityLaws,
+    lifecontingencies
 Description: Classes to implement, analyze and plot cohort life tables
     for actuarial calculations. Birth-year dependent cohort mortality
     tables using a yearly trend to extrapolate from a base year are implemented,
@@ -32,7 +31,6 @@ Description: Classes to implement, analyze and plot cohort life tables
     merged life tables. Additionally, several data sets from various countries 
     are included to provide widely-used tables out of the box.
 License: MIT + file LICENSE
-RoxygenNote: 7.3.3
 Collate: 
     'DocumentData.R'
     'mortalityTable.R'
@@ -75,3 +73,4 @@ Collate:
     'undampenTrend.R'
     'whittaker.mortalityTable.R'
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.0.0

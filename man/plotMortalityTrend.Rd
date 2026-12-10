@@ -29,23 +29,23 @@ plotMortalityTrend(
 
 \item{ages}{Plot only the given ages}
 
-\item{xlim}{X-axis limitatation (as a two-element vector)}
+\item{xlim}{X-axis limitation (as a two-element vector)}
 
-\item{ylim}{Y-axis limitatation (as a two-element vector)}
+\item{ylim}{Y-axis limitation (as a two-element vector)}
 
 \item{xlab}{X-axis label (default: "Alter")}
 
-\item{ylab}{Y-axis label (default: "Sterbewahrscheinlichkeit q_x relativ zu ....")}
+\item{ylab}{Y-axis label (default: "Sterblichkeitstrend lambda_x")}
 
 \item{title}{The plot title}
 
-\item{legend.position}{The position of the legend (default is \code{c(0.9,0.1)})}
+\item{legend.position}{The position of the legend (default is \code{c(0.9,0.9)})}
 
-\item{legend.justification}{The justification of the legend (default is \code{c(1,)})}
+\item{legend.justification}{The justification of the legend (default is \code{c(1, 1)})}
 
 \item{legend.title}{Title of the legend (\code{NULL} to hide)}
 
-\item{legend.key.width}{The keywith of the lines in the  legend (default is \code{unit(25,"mm")})}
+\item{legend.key.width}{The key width of the lines in the legend (default is \code{unit(25,"mm")})}
 }
 \description{
 \code{plotMortalityTrend} prints the trends of multiple life tables (objects
@@ -53,7 +53,7 @@ of child classes of \code{mortalityTable}) in one plot, with a legend showing
 the names of the tables.
 }
 \examples{
-# Load the Austrian aunnity data
+# Load the Austrian annuity data
 mortalityTables.load("Austria_Annuities")
 
 # Compare the trends of these tables
@@ -67,8 +67,8 @@ plotMortalityTrend(AVOe2005R.male, AVOe2005R.female, AVOe1996R.male, AVOe1996R.f
 plotMortalityTrend(AVOe2005R.male, AVOe2005R.female, AVOe1996R.male, AVOe1996R.female,
     YOB = 2000, title = "Trends of Austrian Annuity Tables for cohort YOB=2000")
 plotMortalityTrend(AVOe2005R.male, AVOe2005R.female, AVOe1996R.male, AVOe1996R.female,
-   Period = 1999, title = "Trends of Austrian Annuity Tables for Period 2002")
+   Period = 1999, title = "Trends of Austrian Annuity Tables for Period 1999")
 plotMortalityTrend(AVOe2005R.male, AVOe2005R.female, AVOe1996R.male, AVOe1996R.female,
    Period = 2030, title = "Trends of Austrian Annuity Tables for Period 2030")
-#' @import scales
+
 }

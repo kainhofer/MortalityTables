@@ -35,8 +35,8 @@ pensionTableProbArrange = function(x, q, i, qi, r, ap, api, qp, h, qw, yx, qg, a
 #' types of tables. In particular, it holds individual tables for each of the
 #' transition probabilities. Possible states are:
 #' \itemize{
-#'     \item active: healty, no pension, typically paying some kin of premium
-#'     \item incapacity: disablity pension, in most cases permanent, not working, early pension
+#'     \item active: healthy, no pension, typically paying some kind of premium
+#'     \item incapacity: disability pension, in most cases permanent, not working, early pension
 #'     \item retirement: old age pension, usually starting with a fixed age
 #'     \item dead \itemize{
 #'       \item Widow/widower pension
@@ -50,7 +50,7 @@ pensionTableProbArrange = function(x, q, i, qi, r, ap, api, qp, h, qw, yx, qg, a
 #'     \item{apx}{retirement probability (active -> retirement), typically 1 for a fixed age}
 #'     \item{qpx}{death probability of retired (retired -> dead)}
 #'     \item{hx}{probability of a widow at moment of death (dead -> widow), y(x) age difference}
-#'     \item{qxw}{death probability of widows/widowers}
+#'     \item{qwy}{death probability of widows/widowers}
 #'     \item{qgx}{death probability of total group (irrespective of state)}
 #'     \item{invalids.retire}{Flag to indicate whether invalid persons retire
 #'           like active (one death probability for all retirees) or whether
@@ -111,7 +111,7 @@ pensionTable = setClass(
 #'                      array containing transition matrices
 #' @param retirement Override the retirement transition probabilities of the
 #'                   pension table. Possible values are:\itemize{
-#'                     \item Single age (describing a deterministric retirement at the given age)
+#'                     \item Single age (describing a deterministic retirement at the given age)
 #'                     \item mortalityTable object: transition probabilities for retirement
 #'                   }
 #' @param invalids.retire Override the \code{\linkS4class{pensionTable}}'s
@@ -200,7 +200,7 @@ setMethod("transitionProbabilities", "pensionTable",
 #' @param ... Currently unused
 #' @param ages Desired age range (if NULL, the probabilities of the age range provided by the table will be returned), missing ages will be filled with NA
 #' @param retirement Override the retirement transition probabilities of the pension table. Possible values are:\itemize{
-#'                   \item Single age (describing a deterministric retirement at the given age)
+#'                   \item Single age (describing a deterministic retirement at the given age)
 #'                   \item mortalityTable object: transition probabilities for retirement
 #'                   }
 #' @param invalids.retire Override the \code{\linkS4class{pensionTable}}'s

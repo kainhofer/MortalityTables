@@ -7,7 +7,7 @@
 \title{Class mortalityTable.improvementFactors - Cohort life table with improvement
 factors}
 \description{
-A cohort life table, obtained by an improvment factor projection
+A cohort life table, obtained by an improvement factor projection
 from a given base table (PODs for a given observation year).
 }
 \section{Slots}{

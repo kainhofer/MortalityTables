@@ -19,7 +19,7 @@ setClassUnion("numericOrNULL", c("numeric", "NULL"))
 #' linTable = mortalityTable.period(name="linear mortality", ages = 0:50, deathProbs = 0:50/50)
 #' constTable = mortalityTable.period(name="const. mortality", ages = 0:50,
 #'                                    deathProbs = c(rep(0.1, 50), 1))
-#' plot(linTable, constTable, title="Comparison of linear and constand death probabilities")
+#' plot(linTable, constTable, title="Comparison of linear and constant death probabilities")
 #'
 #' # A sample observation table with exposures and raw probabilities
 #' obsTable = mortalityTable.period(

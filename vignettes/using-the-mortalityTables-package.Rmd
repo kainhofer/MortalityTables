@@ -816,7 +816,7 @@ This can be done with the function `mT.scaleProbs()`:
 
 ```{r AustrianPopulationTableScaled}
 TableForProduct = PopulationTable.AT2017.Cohort.FINAL %>%
-  mT.scaleProbs(factor = 1.25, name.postfix = "10% security added")
+  mT.scaleProbs(factor = 1.25, name.postfix = "25% security added")
 
 plotMortalityTables(TableForProduct, PopulationTable.AT2017.Cohort.FINAL, 
                     title = "Adding a security loading of 25%", Period = 2017, legend.position = "bottom")
@@ -825,14 +825,14 @@ plotMortalityTables(TableForProduct, PopulationTable.AT2017.Cohort.FINAL,
 
 # Pension Tables
 Pension tables generalize mortality tables in that the state space is increased 
-from two states (alive / dead) to four states (active / invalidity or realy 
+from two states (alive / dead) to four states (active / invalidity or early 
 retirement / old age retirement / dead). As a consequence, there is no longer 
 just one transition probability, but multiple.
 
 Possible states are:
 
-* active: healty, no pension, typically paying some kind of premium
-* incapacity: disablity pension (in most cases permanent), not working, early pension
+* active: healthy, no pension, typically paying some kind of premium
+* incapacity: disability pension (in most cases permanent), not working, early pension
 * retirement: old age pension, usually starting with a fixed age
 * dead
     * Widow/widower pension (if a widow exists at the time of death)
@@ -842,26 +842,26 @@ transition probabilities for the corresponding state transitions (by a
 `mortalityTable`-derived object):
 
 * `qx`
-  : death probability of actives (active -> dead)}
+  : death probability of actives (active -> dead)
 * `ix`
-  : invalidity probability (active -> incapacity)}
+  : invalidity probability (active -> incapacity)
 * `qix`
-  : death probability of invalid (invalid -> dead)}
+  : death probability of invalid (invalid -> dead)
 * `rx`
-  : reactivation probability (incapacity -> active)}
+  : reactivation probability (incapacity -> active)
 
 * `apx`
-  : retirement probability (active -> retirement), typically 1 for a fixed age}
+  : retirement probability (active -> retirement), typically 1 for a fixed age
 * `qpx`
-  : death probability of retired (retired -> dead)}
+  : death probability of retired (retired -> dead)
 * `hx`
-  : probability of a widow at moment of death (dead -> widow), y(x) age differene}
-* `qxw`
-  : death probability of widows/widowers}
+  : probability of a widow at moment of death (dead -> widow), y(x) age difference
+* `qwy`
+  : death probability of widows/widowers
 * `yx`
-  : age difference of widow(er) at moment of death}
+  : age difference of widow(er) at moment of death
 * `qgx`
-  : death probability of total group (irrespective of state)}
+  : death probability of total group (irrespective of state)
 
 All functions that handle `mortalityTable` object can be used with these slots.
 

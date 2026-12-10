@@ -32,21 +32,21 @@ plotMortalityTables(
 
 \item{legend.title}{Title of the legend (\code{NULL} to hide)}
 
-\item{xlim}{X-axis limitatation (as a two-element vector)}
+\item{xlim}{X-axis limitation (as a two-element vector)}
 
-\item{ylim}{Y-axis limitatation (as a two-element vector)}
+\item{ylim}{Y-axis limitation (as a two-element vector)}
 
 \item{xlab}{X-axis label (default: "Alter")}
 
-\item{ylab}{Y-axis label (default: "Sterbewahrscheinlichkeit q_x relativ zu ....")}
+\item{ylab}{Y-axis label (default: "Sterbewahrscheinlichkeit q_x")}
 
 \item{title}{The plot title}
 
 \item{legend.position}{The position of the legend (default is \code{c(0.9,0.1)})}
 
-\item{legend.justification}{The justification of the legend (default is \code{c(1,)})}
+\item{legend.justification}{The justification of the legend (default is \code{c(1, 0)})}
 
-\item{legend.key.width}{The keywith of the lines in the  legend (default is \code{unit(25,"mm")})}
+\item{legend.key.width}{The key width of the lines in the legend (default is \code{unit(25,"mm")})}
 
 \item{log}{Display y axes in logarithmic scale (default: TRUE)}
 }
@@ -59,7 +59,7 @@ mortalityTables.load("Austria_Annuities")
 mortalityTables.load("Austria_Census")
 
 # Plot some select census tables in a log-linear plot (plot called
-# with mortalityTable objects is equla to calling plotMortalitytTables directly)
+# with mortalityTable objects is equal to calling plotMortalityTables directly)
 plot(mort.AT.census.1869.male, mort.AT.census.1869.female,
      mort.AT.census.1971.male, mort.AT.census.1971.female,
      mort.AT.census.2011.male, mort.AT.census.2011.female,

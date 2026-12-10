@@ -1,3 +1,28 @@
+# MortalityTables (development version)
+  * Fix female RP2014 pension tables, which used the male improvement scale; fix the
+    blue-collar female disabled mortality. Document that the bundled improvement
+    scale is Scale MP-2016, not MP-2014.
+  * Fix joint-life cohort probabilities, which ignored the requested birth year
+  * Fix cohort probabilities of trend tables with two trends for tables not
+    starting at age 0, and for explicit `ages`
+  * Mixed tables now combine their component tables by age (tables with different
+    age ranges were combined element by element)
+  * Fix `pT.recalculateTotalMortality()`, `mT.round()` for observed tables,
+    `generateAgeShift()` for equally spaced birth years, and Makeham-Gompertz
+    tables with constant force of mortality
+  * `mT.setTrend()` requires a base year and uses trend 0 for ages without trend
+  * `lifeTable()` starts at age 0 for tables starting at a higher age, closes the
+    table with a single age, and stops if lifecontingencies is not installed
+  * `commutationNumbers()` uses `dx = lx * qx`; ages default to 0, 1, ... for a
+    numeric vector
+  * `mortalityImprovement()` and `lifeTable()` accept an `ages` argument,
+    `mortalityComparisonTable()` an `na.rm` argument
+  * `setModification()` without a function removes the modification
+  * Austrian observed population tables load without the tidyverse
+  * pracma, MortalityLaws and lifecontingencies are now suggested packages;
+    pracma is no longer imported
+  * Add regression tests, documentation fixes
+
 # MortalityTables 2.0.6 (27.12.2025):
   * Switch to MIT license (more permissive)
   * Fix mortality values for EROM G1950

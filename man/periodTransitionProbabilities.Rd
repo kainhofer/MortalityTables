@@ -30,7 +30,7 @@ periodTransitionProbabilities(object, ...)
 \item{OverallMortality}{Whether the overall mortality should be returned for actives, or the active mortality}
 
 \item{retirement}{Override the retirement transition probabilities of the pension table. Possible values are:\itemize{
-\item Single age (describing a deterministric retirement at the given age)
+\item Single age (describing a deterministic retirement at the given age)
 \item mortalityTable object: transition probabilities for retirement
 }}
 

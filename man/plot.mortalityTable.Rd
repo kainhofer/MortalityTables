@@ -15,7 +15,7 @@ objects) as well as any of the following parameters (which are
 passed on to \code{\link{plotMortalityTables}} or
 \code{\link{plotMortalityTableComparisons}}):
     \describe{
-      \item{\code{xlim,ylim}}{Axes limitatation (as a
+      \item{\code{xlim,ylim}}{Axes limitation (as a
               two-element vectors)}
       \item{\code{xlab,ylab}}{Axes labels (default for
               x-axis: "Alter", default for y-axis:
@@ -23,7 +23,7 @@ passed on to \code{\link{plotMortalityTables}} or
       \item{\code{title}}{The plot title}
       \item{\code{legend.position}}{The position of
               the legend (default is \code{c(0.9,0.1)})}
-      \item{\code{legend.key.width}}{The keywith of the
+      \item{\code{legend.key.width}}{The key width of the
               lines in the  legend (default is
               \code{unit(25,"mm")})}
     }}

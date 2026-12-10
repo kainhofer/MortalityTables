@@ -18,7 +18,7 @@ NULL
 #' @exportMethod ageShift
 setGeneric("ageShift", function(object, YOB=1975, ...) standardGeneric("ageShift"));
 
-#' @describeIn ageShift Age shifts apply only to mortalityTagle.ageShift, so
+#' @describeIn ageShift Age shifts apply only to mortalityTable.ageShift, so
 #'             all other tables return NA.
 setMethod("ageShift", "mortalityTable", function(object, YOB, ...) {
     NA

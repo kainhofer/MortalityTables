@@ -64,7 +64,7 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
 
 #' Load a named set of pension tables provided by the \link{MortalityTables} package
 #'
-#' @param dataset The set of lifpensione tables to be loaded. A list of all available
+#' @param dataset The set of pension tables to be loaded. A list of all available
 #'                data sets is provided by the function \code{\link{pensionTables.list}}.
 #'                Wildcards (*) are allowed to match and load multiple datasets.
 #' @param package The package that contains the dataset in its \code{extdata/}
@@ -72,8 +72,8 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
 #'                start with "MortalityTables" or "PensionTables".
 #'                Multiple packages can be given as a vector, even using regular expressions.
 #'
+#' @examples
 #' pensionTables.list()
-#' pensionTables.load("*")
 #' pensionTables.load("USA_PensionPlan_RP2014")
 #'
 #' @export

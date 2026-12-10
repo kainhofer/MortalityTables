@@ -6,7 +6,7 @@ setClassUnion("vectorOrMatrix", c("numeric", "matrix"))
 #' Class mortalityTable.improvementFactors - Cohort life table with improvement
 #' factors
 #'
-#' A cohort life table, obtained by an improvment factor projection
+#' A cohort life table, obtained by an improvement factor projection
 #' from a given base table (PODs for a given observation year).
 #'
 #' @slot baseYear    The base year for the improvements (\code{baseTable}
