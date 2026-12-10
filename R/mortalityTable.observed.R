@@ -143,3 +143,17 @@ setMethod("mT.cleanup", "mortalityTable.observed",
               o@years = unname(o@years)
               o
           })
+
+#' @describeIn mT.fillAges Fill the rows (ages) of an observed table
+setMethod("mT.fillAges", "mortalityTable.observed",
+          function(table, neededAges, fill = 0) {
+              idx = match(neededAges, table@ages)
+              probs = table@deathProbs[idx, , drop = FALSE]
+              probs[is.na(idx), ] = fill
+              rownames(probs) = NULL
+              if (length(table@loading) > 1)
+                  table@loading = fillAges(table@loading, givenAges = table@ages, neededAges = neededAges, fill = 0)
+              table@deathProbs = probs
+              table@ages = neededAges
+              table
+          })

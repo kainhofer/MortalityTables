@@ -105,6 +105,13 @@
     also handle the `yx` sub-table
   * `transitionProbabilities()`: an invalid `retirement` argument gives one
     warning instead of two; the meaning of a retirement age is documented
+  * `mT.fillAges()` is an S4 generic with one method per table class: it also
+    aligns improvement factors (vector or matrix rows), trends, loadings and
+    exposures by age, fills the rows of observed tables, and fills the
+    components of mixed, joint-life and pension tables. Previously improvement
+    factors were recycled against the new ages, observed tables were broken,
+    and mixed/joint-life tables were returned unchanged. Unsupported classes
+    give an error.
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

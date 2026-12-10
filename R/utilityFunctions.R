@@ -1,4 +1,4 @@
-#' @include mortalityTable.R mortalityTable.trendProjection.R mortalityTable.improvementFactors.R pensionTable.R
+#' @include mortalityTable.R mortalityTable.trendProjection.R mortalityTable.improvementFactors.R mortalityTable.mixed.R mortalityTable.jointLives.R pensionTable.R
 NULL
 
 
@@ -113,6 +113,18 @@ mT.setName = function(table, name) {
 #'
 #' Restrict the given \code{mortalityTable} object(s) to given ages, potentially filling with NA values to ensure they cover the full desired age range
 #'
+#' All age-dependent parts of a table are aligned by age with the new ages: the
+#' base table, exposures, loadings, trends, improvement factors (vector, or the
+#' rows of a matrix), the rows of observed tables and the raw data stored by the
+#' smoothing functions. Ages that the table does not cover get the value
+#' \code{fill} in the base table (and 0 for trends, improvement factors,
+#' loadings and exposures). For mixed, joint-life and pension tables, all
+#' component tables are filled.
+#'
+#' For age-shift tables, the shifted ages are looked up in the filled base
+#' table, so the filled values are also used where a shift reaches beyond the
+#' original ages.
+#'
 #' @param table A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects
 #' @param neededAges The vector of ages the returned objects should cover (even if the values are 0 or NA)
 #' @param fill The value to use for all ages for which the original table(s) do not have any information
@@ -123,39 +135,113 @@ mT.setName = function(table, name) {
 #' # in the original table) are filled with qx=1:
 #' mT.fillAges(AVOe2005R.male, neededAges = 100:130, fill = 1)
 #'
-#' @export
-mT.fillAges = function(table, neededAges, fill = 0) {
-    if (is.array(table)) {
-        return(array(
-            lapply(table, mT.fillAges, neededAges = neededAges, fill = fill),
-            dim = dim(table), dimnames = dimnames(table))
-        )
-    } else if (is.list(table)) {
-        return(lapply(table, mT.fillAges, neededAges = neededAges, fill = fill))
-    } else if (is.na(c(table))) {
-        return(table)
-    }
-    if (!is(table, "mortalityTable"))
-        stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
+#' @exportMethod mT.fillAges
+setGeneric("mT.fillAges", function(table, neededAges, fill = 0) standardGeneric("mT.fillAges"))
 
-    existingAges = ages(table)
-    if (.hasSlot(table, "ages"))
-        table@ages = neededAges
-    if (.hasSlot(table, "deathProbs"))
-        table@deathProbs = fillAges(table@deathProbs, givenAges = existingAges, neededAges = neededAges, fill = fill)
-    if (.hasSlot(table, "exposures") && !is.null(table@exposures) && length(table@exposures) > 1)
-        table@exposures = fillAges(table@exposures, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    if (.hasSlot(table, "trend") && !is.null(table@trend) && length(table@trend) > 1)
-        table@trend = fillAges(table@trend, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    if (.hasSlot(table, "trend2") && !is.null(table@trend2) && length(table@trend2) > 1)
-        table@trend2 = fillAges(table@trend2, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    if (.hasSlot(table, "loading") && !is.null(table@loading) && length(table@loading) > 1)
-        table@loading = fillAges(table@loading, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    if (!is.null(table@data$deaths))
-        table@data$deaths = fillAges(table@data$deaths, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    if (!is.null(table@data$rawProbs))
-        table@data$rawProbs = fillAges(table@data$rawProbs, givenAges = existingAges, neededAges = neededAges, fill = 0)
-    table
+#' @describeIn mT.fillAges Tables without age-dependent slots cannot be filled (error)
+setMethod("mT.fillAges", "mortalityTable",
+          function(table, neededAges, fill = 0) {
+              stop(sprintf("mT.fillAges does not support tables of class '%s'.", class(table)[1]))
+          })
+
+#' @describeIn mT.fillAges Fill the base table, exposures, loadings and raw data of a period table
+setMethod("mT.fillAges", "mortalityTable.period",
+          function(table, neededAges, fill = 0) {
+              existingAges = table@ages
+              align = function(values, fill) {
+                  fillAges(values, givenAges = existingAges, neededAges = neededAges, fill = fill)
+              }
+              table@ages = neededAges
+              table@deathProbs = align(table@deathProbs, fill)
+              if (length(table@exposures) > 1)
+                  table@exposures = align(table@exposures, 0)
+              if (length(table@loading) > 1)
+                  table@loading = align(table@loading, 0)
+              if (!is.null(table@data$deaths))
+                  table@data$deaths = align(table@data$deaths, 0)
+              if (!is.null(table@data$rawProbs))
+                  table@data$rawProbs = align(table@data$rawProbs, 0)
+              table
+          })
+
+#' @describeIn mT.fillAges Fill a trend projection table (also the trends)
+setMethod("mT.fillAges", "mortalityTable.trendProjection",
+          function(table, neededAges, fill = 0) {
+              existingAges = table@ages
+              table = callNextMethod()
+              if (length(table@trend) > 1)
+                  table@trend = fillAges(table@trend, givenAges = existingAges, neededAges = neededAges, fill = 0)
+              if (length(table@trend2) > 1)
+                  table@trend2 = fillAges(table@trend2, givenAges = existingAges, neededAges = neededAges, fill = 0)
+              table
+          })
+
+#' @describeIn mT.fillAges Fill an improvement factor table (also the
+#'             improvement vector or the rows of the improvement matrix)
+setMethod("mT.fillAges", "mortalityTable.improvementFactors",
+          function(table, neededAges, fill = 0) {
+              existingAges = table@ages
+              table = callNextMethod()
+              if (is.matrix(table@improvement)) {
+                  # One row per age (looked up by row name and by position), one
+                  # column per calendar year
+                  idx = match(neededAges, existingAges)
+                  found = !is.na(idx)
+                  improvement = matrix(0, nrow = length(neededAges), ncol = ncol(table@improvement),
+                                       dimnames = list(neededAges, colnames(table@improvement)))
+                  improvement[found, ] = table@improvement[idx[found], , drop = FALSE]
+                  table@improvement = improvement
+              } else if (length(table@improvement) > 1) {
+                  table@improvement = fillAges(table@improvement, givenAges = existingAges, neededAges = neededAges, fill = 0)
+              }
+              table
+          })
+
+#' @describeIn mT.fillAges Fill both component tables of a mixed table
+setMethod("mT.fillAges", "mortalityTable.mixed",
+          function(table, neededAges, fill = 0) {
+              table@table1 = mT.fillAges(table@table1, neededAges = neededAges, fill = fill)
+              table@table2 = mT.fillAges(table@table2, neededAges = neededAges, fill = fill)
+              table
+          })
+
+#' @describeIn mT.fillAges Fill the tables of all lives of a joint-life table
+setMethod("mT.fillAges", "mortalityTable.jointLives",
+          function(table, neededAges, fill = 0) {
+              table@table = mT.fillAges(table@table, neededAges = neededAges, fill = fill)
+              table
+          })
+
+#' @describeIn mT.fillAges Fill all sub-tables of a pension table
+setMethod("mT.fillAges", "pensionTable",
+          function(table, neededAges, fill = 0) {
+              for (subtable in pensionTableSubtables) {
+                  slot(table, subtable) = mT.fillAges(slot(table, subtable), neededAges = neededAges, fill = fill)
+              }
+              table
+          })
+
+#' @describeIn mT.fillAges Fill all mortalityTables stored in an array (NA entries are kept)
+setMethod("mT.fillAges", "array",
+          function(table, neededAges, fill = 0) {
+              array(
+                  lapply(table, fillAgesOfElement, neededAges = neededAges, fill = fill),
+                  dim = dim(table), dimnames = dimnames(table))
+          })
+
+#' @describeIn mT.fillAges Fill all mortalityTables stored in a list (NA entries are kept)
+setMethod("mT.fillAges", "list",
+          function(table, neededAges, fill = 0) {
+              lapply(table, fillAgesOfElement, neededAges = neededAges, fill = fill)
+          })
+
+# An element of a list or array of tables: tables are filled, NA entries are kept
+fillAgesOfElement = function(table, neededAges, fill) {
+    if (is.atomic(table) && length(table) == 1 && is.na(table)) {
+        table
+    } else {
+        mT.fillAges(table, neededAges = neededAges, fill = fill)
+    }
 }
 
 #' Scale all probabilities of the given \code{mortalityTable} object(s) by the given factor

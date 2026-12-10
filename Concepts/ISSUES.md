@@ -34,7 +34,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
-- [MT-023](#mt-023) — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes *(Medium, Utilities)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
@@ -76,6 +75,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-020](#mt-020) — `generateAgeShift` fails for equally spaced birth years *(Medium, Age-shift tables)*
 - [MT-021](#mt-021) — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers *(Medium, Pension tables)*
 - [MT-022](#mt-022) — `mT.switchover` combines tables positionally and ignores the target's projection *(Medium, Utilities)*
+- [MT-023](#mt-023) — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes *(Medium, Utilities)*
 - [MT-024](#mt-024) — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age *(Medium, Utilities)*
 - [MT-025](#mt-025) — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages *(Medium, Utilities)*
 - [MT-026](#mt-026) — `mT.round` fails for observed tables *(Medium, Utilities)*
@@ -712,7 +712,7 @@ instead.
 **Resolution (2026-12-10):** The base table of `table` is combined, age by age, with `periodDeathProbabilities(to, Period = baseYear(table), ages = ages(table))`, so the trend, loading and modification of `to` are respected and any table class can be the target. The projection of `table` applies to the result (documented). Weights need one value per age; ages with a non-zero weight that `to` does not cover give an error. Regression test with tables of different age ranges and a trended target.
 
 <a id="mt-023"></a>
-### MT-023 — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes [Open]
+### MT-023 — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes [Fixed]
 
 **Severity:** Medium · **Area:** Utilities · *Reproduced*
 
@@ -729,6 +729,8 @@ instead.
 **Suggested fix:** Make `mT.fillAges` an S4 generic with methods per class (fill
 improvement vectors and matrix rows, observed rows, recurse into mixed components),
 and an error for unsupported classes.
+
+**Resolution (2026-12-11):** `mT.fillAges` is an S4 generic (like `mT.round` and `mT.cleanup`) with methods for period tables (base table, exposures, loadings, raw data), trend projections (also `trend`, `trend2`), improvement factors (vector, or matrix rows with age row names), observed tables (rows; the year column names are kept; the method lives in `R/mortalityTable.observed.R` because of the collate order), mixed and joint-life tables (all components), pension tables (all sub-tables), and lists/arrays (`NA` entries kept). Other classes give an error. For age-shift tables the shifted ages are looked up in the filled base table; this is documented. Regression test: probabilities at the original ages are unchanged for trend, two-trend and improvement tables.
 
 <a id="mt-024"></a>
 ### MT-024 — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age [Fixed]

@@ -361,3 +361,39 @@ withCallingHandlers(transitionProbabilities(pension60, YOB = 1960, retirement = 
 stopifnot(nWarnings == 1)
 expectEqual(transitionProbabilities(pension60, YOB = 1960, retirement = 62)$ap, c(0, 1, 0))
 expectEqual(periodTransitionProbabilities(pension60, Period = 2020, retirement = 62)$ap, c(0, 1, 0))
+
+# MT-023: mT.fillAges aligns all age-dependent parts by age, so the
+# probabilities at the original ages are unchanged
+newAges = 58:64
+expectFilled = function(tbl, filled) {
+    stopifnot(identical(ages(filled), newAges))
+    for (y in c(1950, 1965)) {
+        expectEqual(deathProbabilities(filled, YOB = y, ages = 60:62), deathProbabilities(tbl, YOB = y, ages = 60:62))
+    }
+    for (p in c(2005, 2015, 2030)) {
+        expectEqual(periodDeathProbabilities(filled, Period = p, ages = 60:62), periodDeathProbabilities(tbl, Period = p, ages = 60:62))
+    }
+}
+for (tbl in list(damped, dualTrend, improved, improvedMatrix)) {
+    expectFilled(tbl, mT.fillAges(tbl, newAges, fill = 0.5))
+}
+filledMatrix = mT.fillAges(improvedMatrix, newAges)
+stopifnot(identical(rownames(filledMatrix@improvement), as.character(newAges)),
+          all(filledMatrix@improvement[c("58", "63"), ] == 0))
+expectEqual(mT.fillAges(improved, newAges)@improvement, c(0, 0, 0.02, 0.01, 0.015, 0, 0))
+expectEqual(deathProbabilities(mT.fillAges(p60, newAges, fill = 0.5)), c(0.5, 0.5, 0.1, 0.2, 0.3, 0.5, 0.5))
+# Observed tables: rows by age, the years (column names) are kept
+filledObserved = mT.fillAges(observedQ, c(3, 1, 5), fill = 1)
+stopifnot(identical(colnames(filledObserved@deathProbs), c("2000", "2001")))
+expectEqual(periodDeathProbabilities(filledObserved, Period = 2001), c(0.41, 0.21, 1))
+# Mixed, joint-life and pension tables fill their components
+filledMixed = mT.fillAges(mortalityTable.mixed(table1 = p60, table2 = damped), newAges)
+stopifnot(identical(ages(filledMixed@table1), newAges), identical(ages(filledMixed@table2), newAges))
+stopifnot(identical(ages(mT.fillAges(mortalityTable.jointLives(table = p60), newAges)@table), newAges))
+filledPension = mT.fillAges(pensionYx, newAges)
+stopifnot(all(vapply(c("qx", "yx", "qgx"), function(s) identical(ages(slot(filledPension, s)), newAges), TRUE)))
+# NA entries of arrays are kept; unsupported classes give an error
+filledArray = mT.fillAges(array(list(p60, NA), dim = 2), newAges)
+stopifnot(identical(ages(filledArray[[1]]), newAges), is.na(filledArray[[2]]))
+setClass("unsupportedTable", contains = "mortalityTable")
+expectError(mT.fillAges(new("unsupportedTable"), newAges))
