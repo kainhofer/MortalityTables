@@ -7,7 +7,7 @@
 \usage{
 getPeriodTable(object, Period, ...)
 
-\S4method{getPeriodTable}{mortalityTable}(object, Period, ...)
+\S4method{getPeriodTable}{mortalityTable}(object, Period, ..., ages = NULL)
 }
 \arguments{
 \item{object}{The life table object (class inherited from mortalityTable)}
@@ -15,10 +15,18 @@ getPeriodTable(object, Period, ...)
 \item{Period}{The observation year, for which the death probabilities should
 be determined. If missing, the base year of the table is used.}
 
-\item{...}{Other parameters (currently unused)}
+\item{...}{Other parameters, passed on to \code{\link{periodDeathProbabilities}}}
+
+\item{ages}{(optional) The ages of the returned table. By default, all ages
+of \code{object}. Ages not covered by \code{object} get \code{NA}.}
 }
 \description{
 Return the period life table as a \code{mortalityTable.period} object
+}
+\details{
+The returned table contains the period death probabilities (including loading
+and modification of \code{object}), so it has no loading and no modification
+of its own.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -31,5 +39,7 @@ mortalityTables.load("Austria_Annuities")
 tb17 = getPeriodTable(AVOe2005R.male, Period = 2017)
 # The tb17 is a fixed table with no trend any more
 plot(AVOe2005R.male, tb17, YOB = 1975)
+# Only the ages from 60 to 100
+tb17.old = getPeriodTable(AVOe2005R.male, Period = 2017, ages = 60:100)
 
 }

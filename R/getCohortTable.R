@@ -3,15 +3,23 @@ NULL
 
 #' Return the cohort life table as a \code{mortalityTable.period} object
 #'
+#' @details The returned table contains the cohort death probabilities (including loading
+#' and modification of \code{object}), so it has no loading and no modification
+#' of its own.
+#'
 #' @param object The life table object (class inherited from mortalityTable)
 #' @param YOB The birth year for which the life table should be calculated
-#' @param ... Other parameters (currently unused)
+#' @param ... Other parameters, passed on to \code{\link{deathProbabilities}}
+#' @param ages (optional) The ages of the returned table. By default, all ages
+#'        of \code{object}. Ages not covered by \code{object} get \code{NA}.
 #'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
 #' tb75 = getCohortTable(AVOe2005R.male, YOB = 1975)
 #' # The tb75 is a fixed table with no trend any more
 #' plot(AVOe2005R.male, tb75, Period = 2017)
+#' # Only the ages from 60 to 100
+#' tb75.old = getCohortTable(AVOe2005R.male, YOB = 1975, ages = 60:100)
 #'
 #' @exportMethod getCohortTable
 setGeneric("getCohortTable", function(object, YOB, ...) standardGeneric("getCohortTable"));
@@ -19,11 +27,15 @@ setGeneric("getCohortTable", function(object, YOB, ...) standardGeneric("getCoho
 #' @describeIn getCohortTable Return the cohort life table as a
 #'             \code{mortalityTable.period} object
 setMethod("getCohortTable","mortalityTable",
-          function(object, YOB, ...) {
+          function(object, YOB, ..., ages = NULL) {
+              if (is.null(ages)) {
+                  ages = ages(object)
+              }
+              # Use the same ages for both slots, so the table is consistent
               mortalityTable.period(
-                  name = paste(object@name, ", YOB ", YOB),
+                  name = paste0(object@name, ", YOB ", YOB),
                   baseYear = YOB,
-                  ages = ages(object),
-                  deathProbs = deathProbabilities(object, YOB = YOB, ...)
+                  ages = ages,
+                  deathProbs = deathProbabilities(object, ..., ages = ages, YOB = YOB)
               );
           })

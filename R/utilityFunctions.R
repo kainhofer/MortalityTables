@@ -331,12 +331,25 @@ mT.extrapolateTrendExp = function(table, age = NULL, up = TRUE, idx = NULL) {
 #'
 #' Translate the base table of a cohort life table to a different observation period,
 #' using the existing base table and the trend functions. This only has an effect on
-#' cohort life tables (e.g. objects of class \code{mortalityTable.trendProjection}).
-#' For all other life tables (period life tables, observed, etc.), this function has no effect.
+#' cohort life tables with a base table and a projection (objects of class
+#' \code{mortalityTable.trendProjection} or \code{mortalityTable.improvementFactors}).
+#' All other life tables (period life tables, age-shifted, observed, mixed, etc.)
+#' are returned unchanged (except for the name).
 #'
 #' This function also does not modify the resulting death probabilities of the life table
 #' object, it just reparameterizes the internal representation of a life table
-#' with trend projection factors.
+#' with trend projection factors:
+#' \itemize{
+#'   \item The new base table is the projection of the old base table to the new base
+#'         year, without loading and modification (both are still applied when the
+#'         translated table is evaluated, so they are not applied twice).
+#'   \item A damping function of a trend projection is re-expressed relative to the
+#'         new base year: With one trend, the new damping is
+#'         \eqn{G'(t) = G(t + \Delta) - G(\Delta)} with \eqn{\Delta} the shift of
+#'         the base year. With two trends, the cumulative weight of the first trend
+#'         becomes \eqn{w'(Y) = (w(Y) (Y - B) - w(B') (B' - B)) / (Y - B')} for the old
+#'         and new base years \eqn{B} and \eqn{B'}.
+#' }
 #'
 #' This functionality is often needed when publishing life tables. Typically,
 #' the table is derived from a certain observation period, so the resulting base
@@ -389,12 +402,54 @@ mT.translate = function(table, baseYear, name = NULL) {
     if (!is(table, "mortalityTable"))
         stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
 
-    table@deathProbs = periodDeathProbabilities(table, Period = baseYear)
-    table@baseYear = baseYear
     if (!is.null(name)) {
         table@name = name
     }
+    # Only cohort tables with a projection of a base table have a base year to move
+    if (!is(table, "mortalityTable.trendProjection") && !is(table, "mortalityTable.improvementFactors")) {
+        return(table)
+    }
+    # Project the raw base table: loading and modification are applied again when
+    # the translated table is evaluated
+    raw = table
+    raw@loading = 0
+    raw@modification = identity
+    table@deathProbs = as.numeric(periodDeathProbabilities(raw, Period = baseYear))
+    if (is(table, "mortalityTable.trendProjection")) {
+        twoTrends = !is.null(table@trend2) && length(table@trend2) > 1
+        table@dampingFunction = translateDamping(table@dampingFunction,
+            oldBase = table@baseYear, newBase = baseYear, twoTrends = twoTrends)
+    }
+    table@baseYear = baseYear
     table
+}
+
+# Re-express the damping function of a trend projection relative to a new base
+# year, so that the translated table gives the same death probabilities.
+# (Defined outside mT.translate, so the returned closure does not keep a copy
+# of the table.)
+translateDamping = function(damping, oldBase, newBase, twoTrends) {
+    shift = newBase - oldBase
+    if (!twoTrends) {
+        if (identical(damping, identity)) {
+            return(identity)
+        }
+        # Effective years since the new base year: G'(t) = G(t + shift) - G(shift)
+        offset = damping(shift)
+        function(t) damping(t + shift) - offset
+    } else {
+        # Cumulative weight of the first trend since the new base year, from
+        # w'(Y) (Y - newBase) = w(Y) (Y - oldBase) - w(newBase) (newBase - oldBase).
+        # In the new base year itself, the weight is irrelevant (no years elapsed).
+        offset = damping(newBase) * shift
+        function(year) {
+            if (year == newBase) {
+                damping(year)
+            } else {
+                (damping(year) * (year - oldBase) - offset) / (year - newBase)
+            }
+        }
+    }
 }
 
 #' Extrapolate base table of a mortalityTable using an exponential function
@@ -711,10 +766,21 @@ pT.getSubTable = function(table, subtable = "qx") {
 #' secondary table. The weights are used as simple factors of a linear combination
 #' of the two tables.
 #'
-#' @param table The \code{mortalityTable} to modify (transition the probabilities to the secondary table)
+#' Only the base table (slot \code{deathProbs}) of \code{table} is modified. It is
+#' combined, age by age, with the period death probabilities of \code{to} in the
+#' base year of \code{table} (including the loading and modification of \code{to}).
+#' The trend or improvement factors, the loading and the modification of
+#' \code{table} then apply to the combined base table. \code{to} must cover all
+#' ages with a non-zero weight.
+#'
+#' @param table The \code{mortalityTable} to modify (transition the probabilities
+#'              to the secondary table). It needs a base table (slot \code{deathProbs}),
+#'              e.g. a period or trend projection table.
 #' @param to The secondary \code{mortalityTable} containing the target probabilities
 #' @param at The age at which to switch over to the secondary table (if \code{weights} are given, the \code{at} argument is ignored).
-#' @param weights (optional) transition weights for transitioning the probabilities from the primary to the secondary table (as a linear combination).
+#' @param weights (optional) transition weights for transitioning the probabilities
+#'                from the primary to the secondary table (as a linear combination),
+#'                one weight for each age of \code{table}.
 #'
 #' @examples
 #' mortalityTables.load("Austria_Census")
@@ -743,12 +809,26 @@ mT.switchover = function(table, to, at, weights = NULL) {
     if (!is(table, "mortalityTable"))
         stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
 
+    if (!.hasSlot(table, "deathProbs"))
+        stop("mT.switchover needs a table with a base table (slot deathProbs), e.g. a period or trend projection table.")
+
+    x = ages(table)
     if (is.null(weights)) {
-        ags.table = ages(table)
-        ags.to = ages(to)
-        weights = 1 * (ags.to >= at)
+        weights = 1 * (x >= at)
     }
-    table@deathProbs = table@deathProbs * (1 - weights) + to@deathProbs * weights
+    if (length(weights) != length(x)) {
+        stop(sprintf("weights has %d values, but the table has %d ages", length(weights), length(x)))
+    }
+    # Probabilities of the target table aligned with the ages of the table (NA for
+    # ages that 'to' does not cover)
+    toProbs = periodDeathProbabilities(to, Period = baseYear(table), ages = x)
+    switched = weights != 0
+    if (any(is.na(toProbs[switched]))) {
+        stop(sprintf("The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight.",
+                     paste(x[switched & is.na(toProbs)], collapse = ", ")))
+    }
+    table@deathProbs[switched] = table@deathProbs[switched] * (1 - weights[switched]) +
+        toProbs[switched] * weights[switched]
     table
 }
 

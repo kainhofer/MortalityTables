@@ -16,10 +16,11 @@ plus the untracked files in the working tree, reviewed 2026-12-10.
   built without errors (see [MT-047](#mt-047), [MT-048](#mt-048), [MT-049](#mt-049)).
 * The package has no test suite, so none could be run ([MT-046](#mt-046)).
 
-**Severity scale**: *Critical*: silently wrong numbers in a common path or published
-data. *High*: wrong results or failure of a documented feature. *Medium*: wrong
-result in a less common path, or a robustness/maintenance problem. *Low*: cosmetic,
-documentation, or hygiene issues.
+**Severity scale**: 
+  - *Critical*: silently wrong numbers in a common path or published data. 
+  - *High*: wrong results or failure of a documented feature. 
+  - *Medium*: wrong result in a less common path, or a robustness/maintenance problem. 
+  - *Low*: cosmetic, documentation, or hygiene issues.
 
 **States**: *Open*: should be fixed. *Deferred*: known limitation or design change
 that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
@@ -31,13 +32,10 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 
 ### Open issues
 
-- [MT-010](#mt-010) — `mT.translate` applies loading/modification twice and is not invariant for damped trends *(High, Utilities)*
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-021](#mt-021) — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers *(Medium, Pension tables)*
-- [MT-022](#mt-022) — `mT.switchover` combines tables positionally and ignores the target's projection *(Medium, Utilities)*
 - [MT-023](#mt-023) — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes *(Medium, Utilities)*
-- [MT-027](#mt-027) — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects *(Medium, Core API)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
@@ -50,7 +48,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
-- [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
 
 ### Deferred issues
@@ -73,6 +70,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-007](#mt-007) — Observed table: `deathProbabilities(ages = …)` returns `NA` *(High, Observed tables)*
 - [MT-008](#mt-008) — `periodTransitionProbabilities` uses cohort probabilities for retirement *(High, Pension tables)*
 - [MT-009](#mt-009) — `pT.recalculateTotalMortality` always fails *(High, Pension tables)*
+- [MT-010](#mt-010) — `mT.translate` applies loading/modification twice and is not invariant for damped trends *(High, Utilities)*
 - [MT-011](#mt-011) — RP2014 blue-collar female table uses male disabled mortality *(High, Data)*
 - [MT-013](#mt-013) — Age-shift tables ignore the shift in period probabilities *(High, Age-shift tables)*
 - [MT-014](#mt-014) — Makeham-Gompertz with `c == 1` or `B == 0` returns a scalar and ignores `B` *(Medium, Parametric tables)*
@@ -81,9 +79,11 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-018](#mt-018) — Loading `"*"` aborts when optional packages are missing *(Medium, Loader / data)*
 - [MT-019](#mt-019) — MP2014 CSV files actually contain Scale MP-2016 *(Medium, Data provenance)*
 - [MT-020](#mt-020) — `generateAgeShift` fails for equally spaced birth years *(Medium, Age-shift tables)*
+- [MT-022](#mt-022) — `mT.switchover` combines tables positionally and ignores the target's projection *(Medium, Utilities)*
 - [MT-024](#mt-024) — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age *(Medium, Utilities)*
 - [MT-025](#mt-025) — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages *(Medium, Utilities)*
 - [MT-026](#mt-026) — `mT.round` fails for observed tables *(Medium, Utilities)*
+- [MT-027](#mt-027) — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects *(Medium, Core API)*
 - [MT-028](#mt-028) — No validity checks on table classes; probabilities can leave [0, 1] *(Medium, Core classes)*
 - [MT-029](#mt-029) — `lifeTable` ignores the age offset and appends two extra ages *(Medium, lifecontingencies bridge)*
 - [MT-031](#mt-031) — Vignette joint-life examples claim equivalences that do not hold *(Medium, Documentation)*
@@ -97,6 +97,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
 - [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
+- [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
 
 </details>
@@ -320,7 +321,7 @@ pensionTable or a list of pensionTable objects."
 **Resolution (2026-12-10):** The function uses `object` throughout, checks that `qgx` has a `deathProbs` slot, and aligns the total mortality with the ages of `qgx` by age. Regression test.
 
 <a id="mt-010"></a>
-### MT-010 — `mT.translate` applies loading/modification twice and is not invariant for damped trends [Open]
+### MT-010 — `mT.translate` applies loading/modification twice and is not invariant for damped trends [Fixed]
 
 **Severity:** High · **Area:** Utilities · *Reproduced*
 
@@ -343,6 +344,8 @@ without loading/modification). Refuse (or warn on) translation for non-identity
 damping and two-trend tables unless the damping function is re-expressed relative to
 the new base year. Return period/other tables unchanged, as documented. Add a test
 that cohort and period probabilities are unchanged within a tolerance.
+
+**Resolution (2026-12-10):** The new base table is the projection of the raw base table (loading 0, identity modification). The damping is re-expressed exactly instead of refusing: one trend `G'(t) = G(t + Δ) - G(Δ)`; two trends `w'(Y) = (w(Y)(Y - B) - w(B')(B' - B)) / (Y - B')`. Improvement-factor tables are translated as well; all other classes are returned unchanged (only the name is set). Regression test: damped, two-trend, vector and matrix improvement tables with loading and modification, translated forwards and backwards, give the same period and cohort probabilities; the bundled AVÖ 2005-R and AVÖ 1996-R tables agree to 4e-16.
 
 <a id="mt-011"></a>
 ### MT-011 — RP2014 blue-collar female table uses male disabled mortality [Fixed]
@@ -686,7 +689,7 @@ list of sub-table slot names (including `yx`) shared by all pension helpers. Whe
 rounding `yx`, remember that it holds an age difference, not a probability.
 
 <a id="mt-022"></a>
-### MT-022 — `mT.switchover` combines tables positionally and ignores the target's projection [Open]
+### MT-022 — `mT.switchover` combines tables positionally and ignores the target's projection [Fixed]
 
 **Severity:** Medium · **Area:** Utilities · *Reproduced*
 
@@ -703,6 +706,8 @@ table length.
 Document that only base tables are blended and the projection of `table` applies to
 the result, or return a `mortalityTable.mixed`-like object with age-dependent weights
 instead.
+
+**Resolution (2026-12-10):** The base table of `table` is combined, age by age, with `periodDeathProbabilities(to, Period = baseYear(table), ages = ages(table))`, so the trend, loading and modification of `to` are respected and any table class can be the target. The projection of `table` applies to the result (documented). Weights need one value per age; ages with a non-zero weight that `to` does not cover give an error. Regression test with tables of different age ranges and a trended target.
 
 <a id="mt-023"></a>
 ### MT-023 — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes [Open]
@@ -780,7 +785,7 @@ the documentation to "decimal places" (or use `signif()` if that was intended).
 **Resolution (2026-12-10):** The observed method rounds `deathProbs` and `loading`; the help page says decimal places. Regression test.
 
 <a id="mt-027"></a>
-### MT-027 — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects [Open]
+### MT-027 — `getCohortTable` / `getPeriodTable` with `ages` build inconsistent objects [Fixed]
 
 **Severity:** Medium · **Area:** Core API · *Reproduced*
 
@@ -792,6 +797,8 @@ built with `paste()` and default separator: `"Name ,  YOB  1960"`.
 
 **Suggested fix:** Accept `ages` explicitly and use it for both slots. Use `paste0()`
 for the name, as `getPeriodTable` does.
+
+**Resolution (2026-12-10):** Both methods take `ages` (after `...`, the generic signatures are unchanged) and use it for both slots; the cohort name uses `paste0()`. Regression test with reordered ages and an age outside the table.
 
 <a id="mt-028"></a>
 ### MT-028 — No validity checks on table classes; probabilities can leave [0, 1] [Fixed]
@@ -1337,7 +1344,7 @@ for observed + projected tables; see `Concepts/`) or remove the file and its
 `@include` references. Move scratch code into tests or `Concepts/`.
 
 <a id="mt-058"></a>
-### MT-058 — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted [Open]
+### MT-058 — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted [Fixed]
 
 **Severity:** Medium · **Area:** Documentation, Trend projection · *Reproduced*
 
@@ -1361,6 +1368,8 @@ Correct the vignette text and invert the example's weights
 `1 - 14.5/(year - 2011)`). `Concepts/patches-1-8/04-dual-trend-calendar-years.patch`
 contains exactly these documentation and vignette changes (code part already applied
 with [MT-003](#mt-003)) plus a test; it applies to the current tree.
+
+**Resolution (2026-12-10):** Decided by the maintainer the other way round: the code follows the documentation. `dampingFunction(year)` is the cumulative weight of the first trend `trend` (`trend2` gets `1 - w`), so in both the one- and two-trend case the value 1 means the full current trend. The bundled AVÖ 1996-R tables swap their trends (`trend` = short-term, `trend2` = long-term) and give identical probabilities (six tables, cohorts and periods compared). The vignette example is now correct as written. Class documentation describes both meanings with formulas. Patch 04 removed. Behaviour change for user-defined two-trend tables (NEWS). Regression test from the patch, with the new convention.
 
 <a id="mt-059"></a>
 ### MT-059 — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign [Fixed]
@@ -1423,3 +1432,11 @@ differences.
    transition matrices, commutation numbers) and warn there; or
 3. provide an explicit `mT.cap()` helper and document that loadings and backward
    projections can exceed 1.
+
+**Discussion (2026-12-10):** The maintainer prefers option 1, with a range check in
+the class validity (and possibly in the probability methods) that can be turned off
+for value tables such as `yx`. S4 always runs the validity functions of all
+superclasses, so a subclass of `mortalityTable.period` cannot switch off a check in
+the period validity by itself: the check has to ask the object (e.g. skip it for the
+new class, or ask a small generic for the permitted range). Class name still to be
+decided.

@@ -3,16 +3,24 @@ NULL
 
 #' Return the period life table as a \code{mortalityTable.period} object
 #'
+#' @details The returned table contains the period death probabilities (including loading
+#' and modification of \code{object}), so it has no loading and no modification
+#' of its own.
+#'
 #' @param object The life table object (class inherited from mortalityTable)
 #' @param Period The observation year, for which the death probabilities should
 #'        be determined. If missing, the base year of the table is used.
-#' @param ... Other parameters (currently unused)
+#' @param ... Other parameters, passed on to \code{\link{periodDeathProbabilities}}
+#' @param ages (optional) The ages of the returned table. By default, all ages
+#'        of \code{object}. Ages not covered by \code{object} get \code{NA}.
 #'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
 #' tb17 = getPeriodTable(AVOe2005R.male, Period = 2017)
 #' # The tb17 is a fixed table with no trend any more
 #' plot(AVOe2005R.male, tb17, YOB = 1975)
+#' # Only the ages from 60 to 100
+#' tb17.old = getPeriodTable(AVOe2005R.male, Period = 2017, ages = 60:100)
 #'
 #' @exportMethod getPeriodTable
 setGeneric("getPeriodTable",
@@ -23,14 +31,18 @@ setGeneric("getPeriodTable",
 #' @describeIn getPeriodTable Return the period life table as a
 #'             \code{mortalityTable.period} object
 setMethod("getPeriodTable","mortalityTable",
-          function (object, Period, ...) {
+          function (object, Period, ..., ages = NULL) {
               if(missing(Period)) {
                   Period = baseYear(object)
               }
+              if (is.null(ages)) {
+                  ages = ages(object)
+              }
+              # Use the same ages for both slots, so the table is consistent
               mortalityTable.period(
                   name = paste0(object@name, ", Period ", Period),
                   baseYear = Period,
-                  ages = ages(object),
-                  deathProbs = periodDeathProbabilities(object, Period = Period, ...)
+                  ages = ages,
+                  deathProbs = periodDeathProbabilities(object, ..., ages = ages, Period = Period)
               )
           })

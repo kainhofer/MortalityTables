@@ -79,13 +79,25 @@ expectEqual(deathProbabilities(mortalityTable.jointLives(table = trendedQ), YOB 
 expectError(deathProbabilities(mortalityTable.jointLives(table = list(t60, t60)), YOB = 1990))
 
 # MT-003: two-trend projection for a table starting at age 60; period and
-# cohort probabilities agree on the diagonal (weight 0 = first trend only)
+# cohort probabilities agree on the diagonal (weight 1 = first trend only)
 twoTrends = mortalityTable.trendProjection(
     ages = 60:62, baseYear = 2020, deathProbs = c(0.10, 0.12, 0.15),
-    trend = rep(log(2), 3), trend2 = rep(0, 3), dampingFunction = function(year) 0)
+    trend = rep(log(2), 3), trend2 = rep(0, 3), dampingFunction = function(year) 1)
 expectEqual(deathProbabilities(twoTrends, YOB = 1960, ages = 61), 0.06)
 expectEqual(deathProbabilities(twoTrends, YOB = 1960), c(0.10, 0.06, 0.0375))
 expectEqual(periodDeathProbabilities(twoTrends, Period = 2021, ages = 61), 0.06)
+
+# MT-058: with two trends, dampingFunction(year) is the cumulative weight of the
+# first trend (1 = only trend, 0 = only trend2). Years 2021, 2023, 2026:
+switchTrends = mortalityTable.trendProjection(
+    ages = c(60, 62, 65), baseYear = 2020, deathProbs = rep(0.1, 3),
+    trend = rep(0.01, 3), trend2 = rep(0.05, 3),
+    dampingFunction = function(year) if (year <= 2022) 1 else 0.25)
+expected = 0.1 * exp(-c(0.01, 0.04, 0.04) * c(1, 3, 6))
+expectEqual(deathProbabilities(switchTrends, YOB = 1961), expected)
+expectEqual(vapply(c(60, 62, 65), function(age)
+                periodDeathProbabilities(switchTrends, Period = 1961 + age, ages = age), numeric(1)),
+            expected)
 
 # MT-006: mixed tables combine the components by age, not by position
 mixed = mortalityTable.mixed(table1 = p60, table2 = p0)
@@ -155,6 +167,57 @@ expectError(mT.extrapolateTrendExp(trend50, age = 70))
 expectError(mT.setTrend(mortalityTable.period(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3)), trend = 0.01))
 partialTrend = mT.setTrend(p60, trend = log(2), trendages = 60)
 expectEqual(periodDeathProbabilities(partialTrend, Period = 2021), c(0.05, 0.2, 0.3))
+
+# MT-010: mT.translate leaves period and cohort probabilities unchanged (with
+# loading, modification, damping, two trends and improvement factors), in both
+# directions. Other table classes are returned unchanged.
+expectTranslated = function(tbl, newBase) {
+    moved = mT.translate(tbl, newBase)
+    stopifnot(moved@baseYear == newBase)
+    for (p in c(1990, 2000, 2010, 2015, 2030, 2050)) {
+        expectEqual(periodDeathProbabilities(moved, Period = p), periodDeathProbabilities(tbl, Period = p))
+    }
+    for (y in c(1930, 1955, 1980)) {
+        expectEqual(deathProbabilities(moved, YOB = y), deathProbabilities(tbl, YOB = y))
+    }
+}
+trendBase = list(ages = 60:62, baseYear = 2010, deathProbs = c(0.10, 0.12, 0.15),
+                 loading = 0.1, modification = function(q) pmin(q * 1.05, 1))
+damped = do.call(mortalityTable.trendProjection,
+    c(trendBase, list(trend = c(0.02, 0.03, 0.01), dampingFunction = function(t) pmin(t, 5))))
+dualTrend = do.call(mortalityTable.trendProjection,
+    c(trendBase, list(trend = c(0.02, 0.03, 0.01), trend2 = c(0.01, 0.005, 0),
+                      dampingFunction = function(year) if (year <= 2015) 1 else 5 / (year - 2010))))
+improved = do.call(mortalityTable.improvementFactors, c(trendBase, list(improvement = c(0.02, 0.01, 0.015))))
+improvedMatrix = do.call(mortalityTable.improvementFactors, c(trendBase, list(
+    improvement = matrix(c(0.01, 0.02, 0.03), nrow = 3, ncol = 31, dimnames = list(60:62, 2000:2030)))))
+for (tbl in list(damped, dualTrend, improved, improvedMatrix)) {
+    expectTranslated(tbl, 2020)
+    expectTranslated(tbl, 2004)
+}
+stopifnot(identical(mT.translate(p60, 2030)@baseYear, 2020))
+mixedTbl = mortalityTable.mixed(table1 = p60, table2 = p60)
+stopifnot(identical(mT.translate(mixedTbl, 2030), mixedTbl))
+
+# MT-022: mT.switchover aligns the two tables by age and uses the probabilities
+# of 'to' in the base year of the table
+switched = mT.switchover(p60, to = mortalityTable.period(ages = 61:70, deathProbs = (61:70) / 100), at = 61)
+expectEqual(switched@deathProbs, c(0.1, 0.61, 0.62))
+toTrend = mortalityTable.trendProjection(ages = 55:65, baseYear = 2000, deathProbs = rep(0.2, 11),
+                                         trend = rep(log(2) / 20, 11))
+expectEqual(mT.switchover(p60, to = toTrend, weights = c(0, 0.5, 1))@deathProbs, c(0.1, 0.15, 0.1))
+# 'to' must cover all ages with a non-zero weight
+expectError(mT.switchover(p60, to = mortalityTable.period(ages = 50:61, deathProbs = rep(0.1, 12)), at = 61))
+expectError(mT.switchover(p60, to = p0, weights = c(0, 1)))
+
+# MT-027: getCohortTable / getPeriodTable with explicit ages build consistent tables
+cohortTbl = getCohortTable(damped, YOB = 1955, ages = c(62, 60))
+validObject(cohortTbl)
+stopifnot(identical(ages(cohortTbl), c(62, 60)), grepl(", YOB 1955$", cohortTbl@name))
+expectEqual(cohortTbl@deathProbs, deathProbabilities(damped, YOB = 1955, ages = c(62, 60)))
+periodTbl = getPeriodTable(damped, Period = 2020, ages = 61:63)
+expectEqual(periodTbl@deathProbs, c(periodDeathProbabilities(damped, Period = 2020, ages = 61:62), NA))
+expectEqual(getPeriodTable(damped, Period = 2020)@deathProbs, periodDeathProbabilities(damped, Period = 2020))
 
 # MT-026: mT.round works for observed tables
 observed = mortalityTable.observed(ages = 0:1, years = 2000:2001,
@@ -235,5 +298,6 @@ for (prototype in list(mortalityTable.period(), mortalityTable.trendProjection()
                        mortalityTable.improvementFactors(), mortalityTable.NA)) {
     validObject(prototype)
 }
+
 # A pension yx table holds age differences, which may lie outside [0, 1]
 validObject(mortalityTable.period(ages = 60:61, deathProbs = c(-3, 2)))

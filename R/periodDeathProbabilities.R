@@ -46,10 +46,11 @@ setMethod("periodDeathProbabilities", "mortalityTable.trendProjection",
                   damping = object@dampingFunction(Period - object@baseYear);
                   finalqx = exp(-object@trend * damping) * qx;
               } else {
-                  # dampingFunction interpolates between the two trends:
+                  # dampingFunction(Period) is the cumulative weight of the first
+                  # trend since the base year, trend2 gets the rest:
                   weight = object@dampingFunction(Period);
                   finalqx = qx * exp(
-                      -(object@trend * (1 - weight) + object@trend2 * weight) *
+                      -(object@trend * weight + object@trend2 * (1 - weight)) *
                           (Period - object@baseYear))
               }
               fillAges(

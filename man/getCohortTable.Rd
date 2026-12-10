@@ -7,17 +7,25 @@
 \usage{
 getCohortTable(object, YOB, ...)
 
-\S4method{getCohortTable}{mortalityTable}(object, YOB, ...)
+\S4method{getCohortTable}{mortalityTable}(object, YOB, ..., ages = NULL)
 }
 \arguments{
 \item{object}{The life table object (class inherited from mortalityTable)}
 
 \item{YOB}{The birth year for which the life table should be calculated}
 
-\item{...}{Other parameters (currently unused)}
+\item{...}{Other parameters, passed on to \code{\link{deathProbabilities}}}
+
+\item{ages}{(optional) The ages of the returned table. By default, all ages
+of \code{object}. Ages not covered by \code{object} get \code{NA}.}
 }
 \description{
 Return the cohort life table as a \code{mortalityTable.period} object
+}
+\details{
+The returned table contains the cohort death probabilities (including loading
+and modification of \code{object}), so it has no loading and no modification
+of its own.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -30,5 +38,7 @@ mortalityTables.load("Austria_Annuities")
 tb75 = getCohortTable(AVOe2005R.male, YOB = 1975)
 # The tb75 is a fixed table with no trend any more
 plot(AVOe2005R.male, tb75, Period = 2017)
+# Only the ages from 60 to 100
+tb75.old = getCohortTable(AVOe2005R.male, YOB = 1975, ages = 60:100)
 
 }

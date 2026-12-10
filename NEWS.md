@@ -38,6 +38,28 @@
   * Validity checks for the table classes (lengths of ages, probabilities,
     trends, improvement factors and observations, unique ages, mixing weights);
     consistent class prototypes
+  * Trend tables with two trends: `dampingFunction(year)` now gives the
+    cumulative weight of the first trend (`trend`); `trend2` gets the rest. As
+    with one trend, the value 1 means the full first trend. Previously the
+    function gave the weight of `trend2`, contrary to the documentation.
+    **Tables with two trends that were defined for the old behaviour need
+    `trend` and `trend2` swapped.** The bundled AVÖ 1996-R tables are adjusted
+    (`trend` = short-term trend, `trend2` = long-term trend); their
+    probabilities are unchanged.
+  * `mT.translate()` leaves the probabilities unchanged, as documented: loading
+    and modification are no longer applied twice, damping functions and the
+    weights of two trends are re-expressed relative to the new base year, and
+    improvement-factor tables are supported. Other tables (period, age-shift,
+    observed, mixed, ...) are returned unchanged instead of changing their base
+    year or failing.
+  * `mT.switchover()` combines the tables by age (previously by position) and
+    uses the probabilities of `to` in the base year of `table`, including its
+    trend, loading and modification. Weights must have one value per age, and
+    `to` must cover all ages with a non-zero weight.
+  * `getCohortTable()` and `getPeriodTable()` take an `ages` argument and use it
+    for both the ages and the probabilities of the returned table (previously
+    `ages` produced an inconsistent table); the cohort table name has no
+    stray spaces.
   * Mixed tables now combine their component tables by age (tables with different
     age ranges were combined element by element)
   * Fix `pT.recalculateTotalMortality()`, `mT.round()` for observed tables,

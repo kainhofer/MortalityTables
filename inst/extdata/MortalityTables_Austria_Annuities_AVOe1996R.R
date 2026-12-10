@@ -11,6 +11,11 @@ AVOe1996R.exakt.data = utils::read.csv(
                 package = "MortalityTables"),
     skip = 2)
 
+# Cumulative weight of the short-term trend (slot trend) from the base year 1991
+# until the given year; the long-term trend (slot trend2) gets the rest. Between
+# 1981 and 2000 only the short-term trend applies. Afterwards its weight declines
+# (yearly weight falling linearly from 1 in 2000 to 0 in 2010), and
+# correspondingly in the past between 1981 and 1971.
 AVOe1996R.trend.switching = function(year) {
     if (year <= 1971) {
         15/(1991 - year)
@@ -29,8 +34,8 @@ AVOe1996R.male = mortalityTable.trendProjection(
     name = "AVÖ 1996R male",
     ages = AVOe1996R.exakt.data$age, baseYear = 1991,
     deathProbs = AVOe1996R.exakt.data$qx1991 * AVOe1996R.exakt.data$factorM,
-    trend = AVOe1996R.exakt.data$trendM.long,
-    trend2 = AVOe1996R.exakt.data$trendM.short,
+    trend = AVOe1996R.exakt.data$trendM.short,
+    trend2 = AVOe1996R.exakt.data$trendM.long,
     dampingFunction = AVOe1996R.trend.switching,
     data = list(
         dim = list(sex = "m", collar = "Rententafel", type = "Rententafel Österreich", data = "official", year = "AVÖ 1996-R")
@@ -41,8 +46,8 @@ AVOe1996R.female = mortalityTable.trendProjection(
     name = "AVÖ 1996R female",
     ages = AVOe1996R.exakt.data$age, baseYear = 1991,
     deathProbs = AVOe1996R.exakt.data$qy1991 * AVOe1996R.exakt.data$factorF,
-    trend = AVOe1996R.exakt.data$trendF.long,
-    trend2 = AVOe1996R.exakt.data$trendF.short,
+    trend = AVOe1996R.exakt.data$trendF.short,
+    trend2 = AVOe1996R.exakt.data$trendF.long,
     dampingFunction = AVOe1996R.trend.switching,
     data = list(
         dim = list(sex = "w", collar = "Rententafel", type = "Rententafel Österreich", data = "official", year = "AVÖ 1996-R")
@@ -53,8 +58,8 @@ AVOe1996R.male.group = mortalityTable.trendProjection(
     name = "AVÖ 1996R male, group",
     ages = AVOe1996R.exakt.data$age, baseYear = 1991,
     deathProbs = AVOe1996R.exakt.data$qx1991 * AVOe1996R.exakt.data$factorMG,
-    trend = AVOe1996R.exakt.data$trendM.long,
-    trend2 = AVOe1996R.exakt.data$trendM.short,
+    trend = AVOe1996R.exakt.data$trendM.short,
+    trend2 = AVOe1996R.exakt.data$trendM.long,
     dampingFunction = AVOe1996R.trend.switching,
     data = list(
         dim = list(sex = "m", collar = "Gruppenrententafel", type = "Rententafel Österreich", data = "official", year = "AVÖ 1996-R")
@@ -65,8 +70,8 @@ AVOe1996R.female.group = mortalityTable.trendProjection(
     name = "AVÖ 1996R female, group",
     ages = AVOe1996R.exakt.data$age, baseYear = 1991,
     deathProbs = AVOe1996R.exakt.data$qy1991 * AVOe1996R.exakt.data$factorFG,
-    trend = AVOe1996R.exakt.data$trendF.long,
-    trend2 = AVOe1996R.exakt.data$trendF.short,
+    trend = AVOe1996R.exakt.data$trendF.short,
+    trend2 = AVOe1996R.exakt.data$trendF.long,
     dampingFunction = AVOe1996R.trend.switching,
     data = list(
         dim = list(sex = "w", collar = "Gruppenrententafel", type = "Rententafel Österreich", data = "official", year = "AVÖ 1996-R")

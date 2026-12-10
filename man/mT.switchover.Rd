@@ -7,13 +7,17 @@
 mT.switchover(table, to, at, weights = NULL)
 }
 \arguments{
-\item{table}{The \code{mortalityTable} to modify (transition the probabilities to the secondary table)}
+\item{table}{The \code{mortalityTable} to modify (transition the probabilities
+to the secondary table). It needs a base table (slot \code{deathProbs}),
+e.g. a period or trend projection table.}
 
 \item{to}{The secondary \code{mortalityTable} containing the target probabilities}
 
 \item{at}{The age at which to switch over to the secondary table (if \code{weights} are given, the \code{at} argument is ignored).}
 
-\item{weights}{(optional) transition weights for transitioning the probabilities from the primary to the secondary table (as a linear combination).}
+\item{weights}{(optional) transition weights for transitioning the probabilities
+from the primary to the secondary table (as a linear combination),
+one weight for each age of \code{table}.}
 }
 \description{
 This function modifies a \code{mortalityTable} by switching mortalities at a given
@@ -29,6 +33,13 @@ internally by using \code{weights= (age >= at)}.
 By giving custom weights, one can also implement a smooth transition to the
 secondary table. The weights are used as simple factors of a linear combination
 of the two tables.
+
+Only the base table (slot \code{deathProbs}) of \code{table} is modified. It is
+combined, age by age, with the period death probabilities of \code{to} in the
+base year of \code{table} (including the loading and modification of \code{to}).
+The trend or improvement factors, the loading and the modification of
+\code{table} then apply to the combined base table. \code{to} must cover all
+ages with a non-zero weight.
 }
 \examples{
 mortalityTables.load("Austria_Census")
