@@ -50,21 +50,26 @@ vectors}
 \item{agesJoint}{The vector of attained ages of all joint lives (only the age
 differences between the lives are used)}
 
-\item{ageDifferences}{A vector of age differences (relative to the first person) of all joint lives.}
+\item{ageDifferences}{A vector of age differences of the other joint lives
+relative to the first person (positive: the other person is
+older, i.e. born \code{ageDifferences} years before the first person)}
 }
 \description{
 Return the (cohort) death probabilities of the life table given the birth year (if needed)
 }
 \details{
-The ages and years of birth of the joint lives can be given in multiple arguments. They will be evaluated in the following order:
+The ages and years of birth of the joint lives can be given in multiple
+arguments. They are evaluated in the following order:
 \itemize{
   \item \code{YOB}: vector of birth years for all joint lives
-  \item \code{YOB} (scalar, for the first life) and \code{ageDifferences}: relative to the first life
-  \item \code{YOB} (scalar, for the first life) and \code{agesJoint}: explicit list of all ages of the joint lives
-  \item \code{ages} (vector of requested ages, for the first life ONLY) and \code{ageDifferences}: relative to the first life
-  \item \code{agesJoint}: numeric vector of individual ages
-  \item \code{ageDifferences} only (not permitted for cohort life tables)
+  \item \code{ageDifferences}: age differences of the other lives relative to the first life
+  \item \code{agesJoint}: attained ages of all joint lives (only their differences are used)
+  \item none of these: a single life
 }
+A scalar \code{YOB} is the birth year of the first life. It is only needed
+for tables whose death probabilities depend on the birth year (e.g. tables
+with a trend); it defaults to 1975 like for all other tables. Period tables
+therefore only need \code{ageDifferences} or \code{agesJoint}.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -102,5 +107,7 @@ table.JL = mortalityTable.jointLives(
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16))
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(0))
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, 16))
+# The census table is a period table, so the birth year is not needed:
+deathProbabilities(table.JL, agesJoint = c(65, 62), ages = 60:70)
 
 }

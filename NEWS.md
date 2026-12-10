@@ -3,8 +3,25 @@
     blue-collar female disabled mortality. Document that the bundled improvement
     scale is Scale MP-2016, not MP-2014.
   * Fix joint-life cohort probabilities, which ignored the requested birth year
+  * Joint lives: age differences consistently mean "relative to the first life,
+    positive = older" (birth year = first birth year minus the difference).
+    Previously, `YOB` + `ageDifferences` and `YOB` + `agesJoint` derived the
+    other lives' birth years with the opposite sign, and
+    `deathProbabilitiesIndividual()` with only a `YOB` vector used the differences
+    to the previous life with the opposite sign. Results change for trended tables
+    with these argument forms and for `deathProbabilitiesIndividual(YOB = <vector>)`.
+  * Joint lives work for tables not starting at age 0 (probabilities are looked
+    up by age), for a single life, and without a birth year (only needed for
+    tables that depend on it). `periodDeathProbabilities()` supports `agesJoint`;
+    `deathProbabilitiesIndividual()` and `periodDeathProbabilitiesIndividual()`
+    have a new `ages` argument. A joint-life table with more tables than lives
+    gives an error instead of recycling the age information.
   * Fix cohort probabilities of trend tables with two trends for tables not
     starting at age 0, and for explicit `ages`
+  * Observed tables return the correct cohort probabilities for explicitly
+    requested `ages` (previously `NA`)
+  * `fillAges()` also returns ages that are requested more than once
+    (previously `NA` for the repetitions)
   * Mixed tables now combine their component tables by age (tables with different
     age ranges were combined element by element)
   * Fix `pT.recalculateTotalMortality()`, `mT.round()` for observed tables,
@@ -18,10 +35,6 @@
   * `mortalityImprovement()` and `lifeTable()` accept an `ages` argument,
     `mortalityComparisonTable()` an `na.rm` argument
   * `setModification()` without a function removes the modification
-  * Observed tables return the correct cohort probabilities for explicitly
-    requested `ages` (previously `NA`)
-  * `fillAges()` also returns ages that are requested more than once
-    (previously `NA` for the repetitions)
   * Austrian observed population tables load without the tidyverse
   * pracma, MortalityLaws and lifecontingencies are now suggested packages;
     pracma is no longer imported

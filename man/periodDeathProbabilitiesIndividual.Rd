@@ -5,19 +5,30 @@
 \title{Return a matrix of the persons' individual period death probabilities of a
 joint-life table (instance of \code{\link{mortalityTable.jointLives}})}
 \usage{
-periodDeathProbabilitiesIndividual(tables, period, ageDifferences)
+periodDeathProbabilitiesIndividual(
+  tables,
+  period,
+  ageDifferences = NULL,
+  ages = NULL
+)
 }
 \arguments{
 \item{tables}{List of life table objects (object inherited from
-\code{\link{mortalityTable}})}
+\code{\link{mortalityTable}}). If there are fewer tables than
+persons, the last table is used for the remaining persons.}
 
 \item{period}{The observation period}
 
-\item{ageDifferences}{The age differences to the first person}
+\item{ageDifferences}{The age differences of the other persons relative to
+the first person (positive: the other person is older). Without
+age differences, there is only one person.}
+
+\item{ages}{The ages of the first person (rows of the result). Default: all
+ages of the first table.}
 }
 \description{
-Return a matrix of the persons' individual period death probabilities of a
-joint-life table (instance of \code{\link{mortalityTable.jointLives}})
+The matrix is built like the one of \code{\link{deathProbabilitiesIndividual}},
+but from the period death probabilities of the observation year.
 }
 \examples{
 mortalityTables.load("Germany_Census")

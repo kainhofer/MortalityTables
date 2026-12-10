@@ -48,20 +48,19 @@ periodDeathProbabilities(object, ..., ages = NULL, Period = 1975)
 \item{agesJoint}{The vector of attained ages of all joint lives (only the age
 differences between the lives are used)}
 
-\item{ageDifferences}{A vector of age differences of all joint lives.}
+\item{ageDifferences}{A vector of age differences of the other joint lives
+relative to the first person (positive: the other person is older)}
 }
 \description{
 Return the (period) death probabilities of the life table for a given
 observation year
 }
 \details{
-The ages and years of birth of the joint lives can be given in multiple arguments. They will be evaluated in the following order:
-\itemize{
-  \item \code{ages} (vector of requested ages, for the first life ONLY) and \code{ageDifferences}: relative to the first life
-  \item \code{agesJoint}: numeric vector of individual ages
-  \item \code{agesJoint} (scalar, age of only the first life) and \code{ageDifferences} (relative to the first life)
-  \item \code{ageDifferences} only
-}
+The age differences of the joint lives are given either by
+\code{ageDifferences} (relative to the first life) or by \code{agesJoint}
+(attained ages of all lives, only their differences are used). Without
+either, the table describes a single life. No birth years are needed.
+\code{ages} selects the ages of the first life in the result.
 }
 \section{Methods (by class)}{
 \itemize{
@@ -102,5 +101,6 @@ table.JL = mortalityTable.jointLives(
 periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(1, 5, -5, 16))
 periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(0))
 periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(1, 5, 16))
+periodDeathProbabilities(table.JL, Period = 2017, agesJoint = c(65, 62), ages = 60:70)
 
 }

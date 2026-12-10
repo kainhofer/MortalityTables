@@ -36,6 +36,48 @@ jl = mortalityTable.jointLives(table = trended)
 expectEqual(deathProbabilities(jl, YOB = 1990, ageDifferences = 0),
             1 - (1 - deathProbabilities(trended, YOB = 1990))^2)
 
+# MT-004: all input forms use the same convention (differences relative to the
+# first life, positive = older, YOB_i = YOB_1 - ageDifferences_i).
+# At first-life age 1 in 2001, the other lives are aged 2 and 3 (born 1999, 1998).
+trendedQ = mortalityTable.trendProjection(ages = 0:4, deathProbs = (1:5) / 10,
+    trend = rep(0.01, 5), baseYear = 2000)
+jlQ = mortalityTable.jointLives(table = trendedQ)
+qOthers = (2:4) / 10 * exp(-0.01)
+expectEqual(deathProbabilities(jlQ, ages = 1, YOB = c(2000, 1999, 1998)), 1 - prod(1 - qOthers))
+expectEqual(deathProbabilities(jlQ, ages = 1, YOB = 2000, ageDifferences = 1:2), 1 - prod(1 - qOthers))
+expectEqual(deathProbabilities(jlQ, ages = 1, YOB = 2000, agesJoint = 1:3), 1 - prod(1 - qOthers))
+expectEqual(deathProbabilitiesIndividual(list(trendedQ), YOB = c(2000, 1999, 1998))[2, ], qOthers)
+
+# MT-059: deathProbabilitiesIndividual with only a YOB vector derives the age
+# differences relative to the first life (lives aged 0, 1 and 3: differences 1 and 3)
+periodQ = mortalityTable.period(ages = 0:6, deathProbs = (1:7) / 10)
+byYOB = deathProbabilitiesIndividual(list(periodQ), YOB = c(2000, 1999, 1997))
+expectEqual(byYOB, deathProbabilitiesIndividual(list(periodQ), YOB = 2000, ageDifferences = c(1, 3)))
+expectEqual(byYOB[1, ], c(0.1, 0.2, 0.4))
+
+# MT-005: joint lives on a table starting at age 60, looked up by age. The second
+# life is two years older: q at ages 62..65, then the last value of the table.
+# Without YOB (not needed for a period table), all input forms agree.
+t60 = mortalityTable.period(ages = 60:65, deathProbs = c(0.1, 0.2, 0.3, 0.4, 0.5, 1))
+jl60 = mortalityTable.jointLives(table = t60)
+expected60 = 1 - (1 - c(0.1, 0.2, 0.3, 0.4, 0.5, 1)) * (1 - c(0.3, 0.4, 0.5, 1, 1, 1))
+expectEqual(deathProbabilities(jl60, ageDifferences = 2), expected60)
+expectEqual(deathProbabilities(jl60, YOB = NULL, ageDifferences = 2), expected60)
+expectEqual(deathProbabilities(jl60, YOB = NULL, agesJoint = c(60, 62)), expected60)
+expectEqual(deathProbabilities(jl60, ageDifferences = 2, ages = c(62, 60, 70)), c(expected60[3], expected60[1], NA))
+expectEqual(periodDeathProbabilities(jl60, Period = 2020, agesJoint = c(60, 62)), expected60)
+expectEqual(periodDeathProbabilities(jl60, Period = 2020, ageDifferences = 2), expected60)
+# A younger life outside the table (ages 58, 59) gives NA, a life not yet born q = 0
+expectEqual(deathProbabilities(jl60, ageDifferences = -2)[1:3], c(NA, NA, expected60[1]))
+expectEqual(deathProbabilitiesIndividual(list(mortalityTable.period(ages = 0:2, deathProbs = c(0.1, 0.2, 1))),
+                                         ageDifferences = -1)[, 2], c(0, 0.1, 0.2))
+# A single life gives the probabilities of its table
+expectEqual(deathProbabilities(jl60, YOB = 1990), deathProbabilities(t60, YOB = 1990))
+expectEqual(deathProbabilities(mortalityTable.jointLives(table = trendedQ), YOB = 1990, ages = 2),
+            deathProbabilities(trendedQ, YOB = 1990, ages = 2))
+# More tables than lives is an error
+expectError(deathProbabilities(mortalityTable.jointLives(table = list(t60, t60)), YOB = 1990))
+
 # MT-003: two-trend projection for a table starting at age 60; period and
 # cohort probabilities agree on the diagonal (weight 0 = first trend only)
 twoTrends = mortalityTable.trendProjection(
@@ -49,6 +91,18 @@ expectEqual(periodDeathProbabilities(twoTrends, Period = 2021, ages = 61), 0.06)
 mixed = mortalityTable.mixed(table1 = p60, table2 = p0)
 expectEqual(deathProbabilities(mixed), c(0.3, 0.35, 0.4))
 expectEqual(periodDeathProbabilities(mixed), c(0.3, 0.35, 0.4))
+
+# MT-007: observed tables return the requested ages (in the requested order),
+# and the modification function gets the full age vector
+observedQ = mortalityTable.observed(ages = 0:3, years = 2000:2001,
+    deathProbs = data.frame(`2000` = c(0.1, 0.2, 0.3, 0.4), `2001` = c(0.11, 0.21, 0.31, 0.41), check.names = FALSE))
+expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = c(3, 2, 9)), c(0.41, 0.3, NA))
+expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = 2), periodDeathProbabilities(observedQ, Period = 2000, ages = 2))
+byPosition = setModification(observedQ, modification = function(qx) qx * seq_along(qx))
+expectEqual(deathProbabilities(byPosition, YOB = 1998, ages = 3), 0.41 * 4)
+# fillAges looks up each requested age, so duplicated ages are returned repeatedly
+expectEqual(suppressWarnings(deathProbabilities(observedQ, YOB = 1998, ages = c(2, 1, 2, 5))), c(0.3, 0.2, 0.3, NA))
+expectEqual(fillAges(c(0.1, 0.2), givenAges = 60:61, neededAges = c(61, 59, 61), fill = 0), c(0.2, 0, 0.2))
 
 # MT-009: pT.recalculateTotalMortality works and stores the total mortality
 zeroes = mortalityTable.zeroes(ages = 60:62)
@@ -91,18 +145,6 @@ expectEqual(cn$dx, cn$lx * cn$qx)
 fixture = mortalityTable.trendProjection(ages = 60:62, baseYear = 2020,
     deathProbs = c(0.10, 0.12, 0.15), trend = rep(log(2), 3))
 expectEqual(mortalityImprovement(fixture, Period = 2021, ages = 61), log(2))
-
-# MT-007: observed tables return the requested ages (in the requested order),
-# and the modification function gets the full age vector
-observedQ = mortalityTable.observed(ages = 0:3, years = 2000:2001,
-    deathProbs = data.frame(`2000` = c(0.1, 0.2, 0.3, 0.4), `2001` = c(0.11, 0.21, 0.31, 0.41), check.names = FALSE))
-expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = c(3, 2, 9)), c(0.41, 0.3, NA))
-expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = 2), periodDeathProbabilities(observedQ, Period = 2000, ages = 2))
-byPosition = setModification(observedQ, modification = function(qx) qx * seq_along(qx))
-expectEqual(deathProbabilities(byPosition, YOB = 1998, ages = 3), 0.41 * 4)
-# fillAges looks up each requested age, so duplicated ages are returned repeatedly
-expectEqual(suppressWarnings(deathProbabilities(observedQ, YOB = 1998, ages = c(2, 1, 2, 5))), c(0.3, 0.2, 0.3, NA))
-expectEqual(fillAges(c(0.1, 0.2), givenAges = 60:61, neededAges = c(61, 59, 61), fill = 0), c(0.2, 0, 0.2))
 
 # MT-035: setModification without a function removes the modification
 modified = setModification(p60, modification = function(qx) pmax(qx, 0.25))

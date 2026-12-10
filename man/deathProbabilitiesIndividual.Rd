@@ -5,26 +5,51 @@
 \title{Return a matrix of the persons' individual death probabilities of a joint-life
 table (instance of \code{\link{mortalityTable.jointLives}})}
 \usage{
-deathProbabilitiesIndividual(tables, YOB = NULL, ageDifferences = NULL)
+deathProbabilitiesIndividual(
+  tables,
+  YOB = NULL,
+  ageDifferences = NULL,
+  ages = NULL
+)
 }
 \arguments{
 \item{tables}{List of life table objects (object inherited from
-\code{\link{mortalityTable}})}
+\code{\link{mortalityTable}}). If there are fewer tables than
+persons, the last table is used for the remaining persons.}
 
-\item{YOB}{The birth year for the first person}
+\item{YOB}{The birth year of the first person, or the vector of birth years
+of all persons (then \code{ageDifferences} can be omitted). Only
+needed for tables that depend on the birth year; if \code{NULL},
+the default birth year of \code{\link{deathProbabilities}} (1975)
+is used for the first person.}
 
-\item{ageDifferences}{The age differences to the first person}
+\item{ageDifferences}{The age differences of the other persons relative to
+the first person (positive: the other person is older). Without
+age differences or a \code{YOB} vector, there is only one person.}
+
+\item{ages}{The ages of the first person (rows of the result). Default: all
+ages of the first table.}
 }
 \description{
-The rows will always be the full age range of the first life, i.e. the first
-row describes the mortality of the joint-life state when the first person is
-in its first year of life. The last row will be for the maximum age of the first
-life, even if other lives have shorter tables. These will be padded with the
-last available value (which for life tables should be q_x=1 anyway).
+The matrix has one row per age of the first person (by default all ages of
+the first table) and one column per person. Row \code{x} contains the death
+probability of each person at the age they have when the first person is
+aged \code{x}. Ages above the last age of a person's table use the last
+value of that table (which for life tables should be q_x=1 anyway), negative
+ages (the person is not yet born) have probability 0, and other ages not
+covered by a table give \code{NA}.
+}
+\details{
+Age differences are always relative to the first life, and a positive
+difference means that the other life is older: \code{ageDifferences[i]} is the
+age of life \code{i+1} minus the age of the first life, so its birth year is
+\code{YOB[1] - ageDifferences[i]}.
 }
 \examples{
 mortalityTables.load("Germany_Census")
 deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), 1977, c(0, 0))
 deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), 1977, c(0, -5, 13))
+# The same four lives, given by their birth years
+deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), c(1977, 1977, 1982, 1964))
 
 }

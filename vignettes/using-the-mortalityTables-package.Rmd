@@ -527,12 +527,16 @@ dynamically when calling `deathProbabilities()` or
 `periodDeathProbabilities()`, using one or more of the arguments `YOB`,
 `ageDifferences`, `agesJoint`, and `ages`.
 
+Age differences are always measured relative to the first life, and a positive
+difference means that the other life is **older**: a life with age difference 5 is
+born five years before the first life.
+
 ```{r jointLives.usage}
   # Two-life joint-life state: both lives born in 1977 (same attained age)
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = 0)
 
-  # Two-life joint-life state with a 48-year age difference
-deathProbabilities(table.JL, YOB = c(1977, 2025))
+  # Two-life joint-life state, second life 48 years older
+deathProbabilities(table.JL, YOB = c(1977, 1929))
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = 48)
 
   # Five-life joint-life state with varying age differences
@@ -540,7 +544,26 @@ deathProbabilities(table.JL, YOB = 1977, ageDifferences = 48)
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16))
 deathProbabilities(table.JL, YOB = 1977, agesJoint = c(35, 36, 40, 30, 51))
 deathProbabilities(table.JL, YOB = c(1977, 1976, 1972, 1982, 1961))
-deathProbabilities(table.JL, ageDifferences = c(1, 5, -5, 16)) # valid for period tables
+
+  # Period death probabilities need only the age differences
+periodDeathProbabilities(table.JL, Period = 2020, ageDifferences = c(1, 5, -5, 16))
+```
+
+```{r jointLives.check, include = FALSE}
+# The calls above that claim to describe the same joint-life state must agree
+stopifnot(
+  all.equal(deathProbabilities(table.JL, YOB = c(1977, 1929)),
+            deathProbabilities(table.JL, YOB = 1977, ageDifferences = 48)),
+  all.equal(deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16)),
+            deathProbabilities(table.JL, YOB = 1977, agesJoint = c(35, 36, 40, 30, 51))),
+  all.equal(deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16)),
+            deathProbabilities(table.JL, YOB = c(1977, 1976, 1972, 1982, 1961))),
+  all.equal(deathProbabilities(table.JL, YOB = 1977, agesJoint = c(35, 36, 40, 30, 51)),
+            deathProbabilities(table.JL, YOB = 1977, agesJoint = c(15, 16, 20, 10, 31))),
+  # for a period table, cohort and period probabilities agree without a birth year
+  all.equal(deathProbabilities(table.JL, agesJoint = c(65, 62)),
+            periodDeathProbabilities(table.JL, Period = 2020, ageDifferences = -3))
+)
 ```
 
 When both `YOB` and `agesJoint` are provided, the **absolute level** of the ages in
@@ -550,13 +573,24 @@ and `agesJoint = c(15, 16, 20, 10, 31)` describe identical joint-life states and
 therefore yield identical results.
 
 The ages and years of birth of the joint lives may be supplied through different
-argument combinations, which are evaluated in the following order:
+arguments, which are evaluated in the following order:
+
   * `YOB`: vector of birth years for all joint lives
-  * `YOB` (scalar, first/reference life) and `ageDifferences` (relative to the first life)
-  * `YOB` (scalar, first/reference life) and `agesJoint` (explicit list of all ages of the joint lives)
-  * `ages` (requested ages for the first/reference life only) and `ageDifferences` (relative to the first life)
-  * `agesJoint`: numeric vector of attained ages for all lives
-  * `ageDifferences` only (not permitted for cohort life tables)
+  * `ageDifferences`: age differences of the other lives relative to the first life
+  * `agesJoint`: attained ages of all lives (only their differences are used)
+  * none of these: a single life
+
+A scalar `YOB` is the birth year of the first life. It is only needed for tables
+whose death probabilities depend on the birth year, such as tables with a trend;
+like for all other tables, it defaults to 1975. For period tables (and for
+`periodDeathProbabilities()`), the age differences alone are sufficient. The
+`ages` argument selects the ages of the first life in the result.
+
+```{r jointLives.noYOB}
+  # The census table is a period table, so no birth year is needed
+deathProbabilities(table.JL, agesJoint = c(65, 62), ages = 60:70)
+periodDeathProbabilities(table.JL, Period = 2020, ageDifferences = -3, ages = 60:70)
+```
 
 
 **Remark.**  

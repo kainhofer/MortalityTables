@@ -44,77 +44,80 @@ padLast = function(v, l) {
 #' Return a matrix of the persons' individual death probabilities of a joint-life
 #' table (instance of \code{\link{mortalityTable.jointLives}})
 #'
-#' The rows will always be the full age range of the first life, i.e. the first
-#' row describes the mortality of the joint-life state when the first person is
-#' in its first year of life. The last row will be for the maximum age of the first
-#' life, even if other lives have shorter tables. These will be padded with the
-#' last available value (which for life tables should be q_x=1 anyway).
+#' The matrix has one row per age of the first person (by default all ages of
+#' the first table) and one column per person. Row \code{x} contains the death
+#' probability of each person at the age they have when the first person is
+#' aged \code{x}. Ages above the last age of a person's table use the last
+#' value of that table (which for life tables should be q_x=1 anyway), negative
+#' ages (the person is not yet born) have probability 0, and other ages not
+#' covered by a table give \code{NA}.
+#'
+#' Age differences are always relative to the first life, and a positive
+#' difference means that the other life is older: \code{ageDifferences[i]} is the
+#' age of life \code{i+1} minus the age of the first life, so its birth year is
+#' \code{YOB[1] - ageDifferences[i]}.
 #'
 #' @param tables List of life table objects (object inherited from
-#'               \code{\link{mortalityTable}})
-#' @param YOB The birth year for the first person
-#' @param ageDifferences The age differences to the first person
+#'               \code{\link{mortalityTable}}). If there are fewer tables than
+#'               persons, the last table is used for the remaining persons.
+#' @param YOB The birth year of the first person, or the vector of birth years
+#'            of all persons (then \code{ageDifferences} can be omitted). Only
+#'            needed for tables that depend on the birth year; if \code{NULL},
+#'            the default birth year of \code{\link{deathProbabilities}} (1975)
+#'            is used for the first person.
+#' @param ageDifferences The age differences of the other persons relative to
+#'            the first person (positive: the other person is older). Without
+#'            age differences or a \code{YOB} vector, there is only one person.
+#' @param ages The ages of the first person (rows of the result). Default: all
+#'            ages of the first table.
 #'
 #' @examples
 #' mortalityTables.load("Germany_Census")
 #' deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), 1977, c(0, 0))
 #' deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), 1977, c(0, -5, 13))
+#' # The same four lives, given by their birth years
+#' deathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), c(1977, 1977, 1982, 1964))
 #'
 #' @export deathProbabilitiesIndividual
-deathProbabilitiesIndividual = function(tables, YOB = NULL, ageDifferences = NULL) {
-    n = max(length(YOB), length(ageDifferences) + 1);
-    if (length(YOB) == 1) {
-        YOB = c(YOB, YOB + ageDifferences);
+deathProbabilitiesIndividual = function(tables, YOB = NULL, ageDifferences = NULL, ages = NULL) {
+    if (is.null(YOB)) {
+        YOB = 1975  # the default birth year of deathProbabilities()
     }
-    if (length(ageDifferences) < length(YOB) - 1) {
-        ageDifferences = diff(YOB);
+    lives = normalizeJointAges(YOB = YOB, ageDifferences = ageDifferences)
+    tables = jointLivesTables(tables, length(lives$YOB))
+    if (is.null(ages)) {
+        ages = ages(tables[[1]])
     }
-    # prepend a 0, because the first entry has no offset
-    ageDifferences = c(0, ageDifferences);
-    tables = padLast(tables, n);
-
-    # Find the required length to have all (shifted) death probabilities fit
-    # last value will be repeated for shorter tables
-    # FIXME: For now, wee cannot make the table longer than the first table, because
-    # ages(...) will always just return a list of ages allowed for the first table.
-    # The reason is that the deathProbabilities function gets a list of ageDifferences
-    # influencing the possible length of the death probabilities, while the ages
-    # function has only the mortalityTable.2Lives object without any further information,
-    # i.e. the age differences are not part of the mortality table definition,
-    # but ages(...) has only access to that definition and nothing else.
-    # qxlen = max(mapply(
-    #     function(table, yob, difference) {
-    #         getOmega(table) - difference
-    #     },
-    #     tables, YOB, ageDifferences)) + 1;
-    qxlen = getOmega(tables[[1]]) + 1;
-    qxMatrix = mapply(
+    qx = mapply(
         function(table, yob, difference) {
-            # YOB must be passed by name, otherwise it ends up in the generic's ... argument
-            qx = deathProbabilities(table, YOB = yob);
-            if (difference <= 0) {
-                # Person is younger, so we need to pad with qx=0 for x<=difference, i.e. pad with difference zeroes
-                # This code also works with difference==0!
-                qxtmp = c(
-                    rep(0, -difference),
-                    qx);
-            } else {
-                qxtmp = utils::tail(qx, -difference);
-            }
-            qxnew = padLast(qxtmp, qxlen)
-            qxnew
+            lifeAges = ages + difference
+            # Ages above the end of the table use its last value, negative ages
+            # (person not yet born) have q = 0. YOB must be passed by name,
+            # otherwise it ends up in the generic's ... argument
+            q = deathProbabilities(table, YOB = yob, ages = pmin(lifeAges, getOmega(table)))
+            q[lifeAges < 0] = 0
+            q
         },
-        tables, YOB, ageDifferences);
-    qxMatrix
+        tables, lives$YOB, c(0, lives$ageDifferences), SIMPLIFY = FALSE)
+    # cbind keeps a matrix even for a single age or a single life
+    do.call(cbind, qx)
 }
 
 #' Return a matrix of the persons' individual period death probabilities of a
 #' joint-life table (instance of \code{\link{mortalityTable.jointLives}})
 #'
+#' The matrix is built like the one of \code{\link{deathProbabilitiesIndividual}},
+#' but from the period death probabilities of the observation year.
+#'
 #' @param tables List of life table objects (object inherited from
-#'               \code{\link{mortalityTable}})
+#'               \code{\link{mortalityTable}}). If there are fewer tables than
+#'               persons, the last table is used for the remaining persons.
 #' @param period The observation period
-#' @param ageDifferences The age differences to the first person
+#' @param ageDifferences The age differences of the other persons relative to
+#'            the first person (positive: the other person is older). Without
+#'            age differences, there is only one person.
+#' @param ages The ages of the first person (rows of the result). Default: all
+#'            ages of the first table.
 #'
 #' @examples
 #' mortalityTables.load("Germany_Census")
@@ -122,43 +125,37 @@ deathProbabilitiesIndividual = function(tables, YOB = NULL, ageDifferences = NUL
 #' periodDeathProbabilitiesIndividual(list(mort.DE.census.1924.26.male), 1977, c(0, -5, 13))
 #'
 #' @export periodDeathProbabilitiesIndividual
-periodDeathProbabilitiesIndividual = function(tables, period, ageDifferences) {
-    # prepend a 0, because the first entry has no offset
-    ageDifferences = c(0, ageDifferences);
-    tables = padLast(tables, length(ageDifferences));
-
-    # Find the required length to have all (shifted) death probabilities fit
-    # last value will be repeated for shorter tables
-    # FIXME: For now, wee cannot make the table longer than the first table, because
-    # ages(...) will always just return a list of ages allowed for the first table.
-    # The reason is that the deathProbabilities function gets a list of ageDifferences
-    # influencing the possible length of the death probabilities, while the ages
-    # function has only the mortalityTable.2Lives object without any further information,
-    # i.e. the age differences are not part of the mortality table definition,
-    # but ages(...) has only access to that definition and nothing else.
-    # qxlen = max(mapply(
-    #     function(table, yob, difference) {
-    #         getOmega(table) - difference
-    #     },
-    #     tables, YOB, ageDifferences)) + 1;
-    qxlen = getOmega(tables[[1]]) + 1;
-    qxMatrix = mapply(
+periodDeathProbabilitiesIndividual = function(tables, period, ageDifferences = NULL, ages = NULL) {
+    ageDifferences = c(0, ageDifferences)
+    tables = jointLivesTables(tables, length(ageDifferences))
+    if (is.null(ages)) {
+        ages = ages(tables[[1]])
+    }
+    qx = mapply(
         function(table, difference) {
-            qx = periodDeathProbabilities(table, Period = period);
-            if (difference <= 0) {
-                # Person is younger, so we need to pad with qx=0 for x<=difference, i.e. pad with difference zeroes
-                # This code also works with difference==0!
-                qxtmp = c(
-                    rep(0, -difference),
-                    qx);
-            } else {
-                qxtmp = utils::tail(qx, -difference);
-            }
-            qxnew = padLast(qxtmp, qxlen)
-            qxnew
+            lifeAges = ages + difference
+            # Ages above the end of the table use its last value, negative ages
+            # (person not yet born) have q = 0
+            q = periodDeathProbabilities(table, Period = period, ages = pmin(lifeAges, getOmega(table)))
+            q[lifeAges < 0] = 0
+            q
         },
-        tables, ageDifferences);
-    qxMatrix
+        tables, ageDifferences, SIMPLIFY = FALSE)
+    do.call(cbind, qx)
+}
+
+# Return the list of tables for n joint lives: the last table is used for all
+# remaining lives. More tables than lives means that the age information is
+# incomplete.
+jointLivesTables = function(tables, n) {
+    tables = c(tables)
+    if (length(tables) > n) {
+        stop("The joint-life table has ", length(tables), " tables, but age information ",
+             "was given for only ", n, if (n == 1) " life" else " lives",
+             ". Please provide ageDifferences, agesJoint or a vector of birth ",
+             "years (YOB) for all lives.")
+    }
+    padLast(tables, n)
 }
 
 #' @describeIn ages Return the defined ages of the joint lives mortality table (returns the ages of the first table used for joint lives)
@@ -179,54 +176,26 @@ setMethod("baseYear", "mortalityTable.jointLives",
               baseYear(c(object@table)[[1]], ...)
           })
 
-normalizeJointAges = function(YOB = NULL, ages = NULL, ageDifferences = NULL, agesJoint = NULL) {
-    # The ages and years of birth of the joint lives can be given in multiple arguments. They will be evaluated in the following order:
-    #   * YOB: vector of birth years for all joint lives
-    #   * YOB (scalar, for the first life) and ageDifferences: relative to the first life
-    #   * YOB (scalar, for the first life) and agesJoint (explicit list of all ages of the joint lives)
-    #   * ages (vector of requested ages, for the first life ONLY) and ageDifferences: relative to the first life
-    #   * agesJoint: numeric vector of individual ages
-    #   * ageDifferences only (not permitted for cohort life tables)
-
-    is_scalar <- function(x) !is.null(x) && length(x) == 1L && !is.na(x)
-    is_vector <- function(x) !is.null(x) && length(x) >= 1L
-
-    # CASE 1) YOB vector for all joint lives
-    if (is_vector(YOB) && length(YOB) > 1L) {
-        YOBv = as.numeric(YOB)
-        return(list(YOB = YOBv, ageDifferences = YOBv[1] - YOBv[-1]))
+# Determine the birth years (if YOB is given) and the age differences of all
+# joint lives from the different ways of specifying them. They are evaluated in
+# this order:
+#   * YOB vector: birth years of all lives
+#   * ageDifferences: age differences of the other lives to the first life
+#   * agesJoint: attained ages of all lives (only their differences are used)
+#   * none of these: a single life
+# Convention: age differences are relative to the first life, positive means
+# the other life is older, i.e. YOB[i] = YOB[1] - ageDifferences[i - 1].
+# A scalar YOB is the birth year of the first life, NULL means no birth years.
+normalizeJointAges = function(YOB = NULL, ageDifferences = NULL, agesJoint = NULL) {
+    if (length(YOB) > 1) {
+        ageDifferences = YOB[1] - YOB[-1]
+    } else if (is.null(ageDifferences)) {
+        ageDifferences = if (length(agesJoint) > 1) agesJoint[-1] - agesJoint[1] else numeric(0)
     }
-
-    # CASE 2) YOB scalar + ageDifferences
-    if (is_scalar(YOB) && !is.null(ageDifferences)) {
-        YOBv = as.numeric(YOB) + c(0, ageDifferences)
-        return(list(YOB = YOBv, ageDifferences = ageDifferences))
+    if (length(YOB) == 1) {
+        YOB = YOB - c(0, ageDifferences)
     }
-
-    # CASE 3) YOB scalar + agesJoint
-    if (is_scalar(YOB) && !is.null(agesJoint)) {
-        ageDifferences = agesJoint[-1] - agesJoint[1]
-        YOBv = as.numeric(YOB) + c(0, ageDifferences)
-        return(list(YOB = YOBv, ageDifferences = ageDifferences))
-    }
-
-    # CASE 4) ages vector (first life only) + ageDifferences
-    if (is_vector(ages) && length(ages) >= 1L && !is.null(ageDifferences)) {
-        return(list(YOB = NULL, ageDifferences = ageDifferences))
-    }
-
-    # CASE 5) agesJoint vector (individual ages)
-    if (is_vector(agesJoint) && length(agesJoint) > 1L) {
-        aj <- as.numeric(agesJoint)
-        return(list(YOB = NULL, ageDifferences = aj[-1] - aj[1]))
-    }
-
-    # CASE 6) ageDifferences only
-    if (!is.null(ageDifferences)) {
-        return(list(YOB = NULL, ageDifferences = ageDifferences))
-    }
-
-    stop("Could not normalize joint ages: provide YOB, agesJoint, or ageDifferences in one of the supported combinations.")
+    list(YOB = YOB, ageDifferences = ageDifferences)
 }
 
 
@@ -234,15 +203,18 @@ normalizeJointAges = function(YOB = NULL, ages = NULL, ageDifferences = NULL, ag
 #'   Return the (cohort) death probabilities of the life table given the birth year (if needed)
 #'
 #' @details
-#' The ages and years of birth of the joint lives can be given in multiple arguments. They will be evaluated in the following order:
+#' The ages and years of birth of the joint lives can be given in multiple
+#' arguments. They are evaluated in the following order:
 #' \itemize{
 #'   \item \code{YOB}: vector of birth years for all joint lives
-#'   \item \code{YOB} (scalar, for the first life) and \code{ageDifferences}: relative to the first life
-#'   \item \code{YOB} (scalar, for the first life) and \code{agesJoint}: explicit list of all ages of the joint lives
-#'   \item \code{ages} (vector of requested ages, for the first life ONLY) and \code{ageDifferences}: relative to the first life
-#'   \item \code{agesJoint}: numeric vector of individual ages
-#'   \item \code{ageDifferences} only (not permitted for cohort life tables)
+#'   \item \code{ageDifferences}: age differences of the other lives relative to the first life
+#'   \item \code{agesJoint}: attained ages of all joint lives (only their differences are used)
+#'   \item none of these: a single life
 #' }
+#' A scalar \code{YOB} is the birth year of the first life. It is only needed
+#' for tables whose death probabilities depend on the birth year (e.g. tables
+#' with a trend); it defaults to 1975 like for all other tables. Period tables
+#' therefore only need \code{ageDifferences} or \code{agesJoint}.
 #'
 #' @param ages The vector of desired ages in the return value. This refers to the
 #'             age of the first person in the joint-life status. The ages of the
@@ -250,7 +222,9 @@ normalizeJointAges = function(YOB = NULL, ages = NULL, ageDifferences = NULL, ag
 #'             vectors
 #' @param agesJoint The vector of attained ages of all joint lives (only the age
 #'                  differences between the lives are used)
-#' @param ageDifferences A vector of age differences (relative to the first person) of all joint lives.
+#' @param ageDifferences A vector of age differences of the other joint lives
+#'             relative to the first person (positive: the other person is
+#'             older, i.e. born \code{ageDifferences} years before the first person)
 #' @param YOB The vector of birth-years, or the birth-year of the first person.
 #'
 #' @examples
@@ -262,13 +236,15 @@ normalizeJointAges = function(YOB = NULL, ages = NULL, ageDifferences = NULL, ag
 #' deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16))
 #' deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(0))
 #' deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, 16))
+#' # The census table is a period table, so the birth year is not needed:
+#' deathProbabilities(table.JL, agesJoint = c(65, 62), ages = 60:70)
 #'
 setMethod("deathProbabilities", "mortalityTable.jointLives",
           function(object,  ..., agesJoint = NULL, ageDifferences = NULL, ages = NULL, YOB = 1975) {
-              ageInfo = normalizeJointAges(YOB = YOB, ages = ages, ageDifferences = ageDifferences, agesJoint = agesJoint);
-              qxMatrix = deathProbabilitiesIndividual(c(object@table), YOB = ageInfo$YOB, ageDifferences = ageInfo$ageDifferences);
-
-              # TODO: Use the ages argument to return only the desired q_xxx
+              lives = normalizeJointAges(YOB = YOB, ageDifferences = ageDifferences, agesJoint = agesJoint)
+              # Calculate all ages of the first life, so that the modification
+              # gets the full age vector; select the requested ages at the end
+              qxMatrix = deathProbabilitiesIndividual(object@table, YOB = lives$YOB, ageDifferences = lives$ageDifferences)
 
               # First death probabilities are characterized as p_x1x2x3.. = \prod p_xi, i.e.
               # q_x1x2x3... = 1 - \prod (1 - p_xi)
@@ -288,16 +264,14 @@ setMethod("getOmega", "mortalityTable.jointLives",
 #' Return the (period) death probabilities of the joint lives mortality table for a given observation year
 #'
 #' @details
-#' The ages and years of birth of the joint lives can be given in multiple arguments. They will be evaluated in the following order:
-#' \itemize{
-#'   \item \code{ages} (vector of requested ages, for the first life ONLY) and \code{ageDifferences}: relative to the first life
-#'   \item \code{agesJoint}: numeric vector of individual ages
-#'   \item \code{agesJoint} (scalar, age of only the first life) and \code{ageDifferences} (relative to the first life)
-#'   \item \code{ageDifferences} only
-#' }
+#' The age differences of the joint lives are given either by
+#' \code{ageDifferences} (relative to the first life) or by \code{agesJoint}
+#' (attained ages of all lives, only their differences are used). Without
+#' either, the table describes a single life. No birth years are needed.
+#' \code{ages} selects the ages of the first life in the result.
 #'
-
-#' @param ageDifferences A vector of age differences of all joint lives.
+#' @param ageDifferences A vector of age differences of the other joint lives
+#'             relative to the first person (positive: the other person is older)
 #' @param agesJoint The vector of attained ages of all joint lives (only the age
 #'                  differences between the lives are used)
 #'
@@ -310,11 +284,13 @@ setMethod("getOmega", "mortalityTable.jointLives",
 #' periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(1, 5, -5, 16))
 #' periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(0))
 #' periodDeathProbabilities(table.JL, Period = 2017, ageDifferences = c(1, 5, 16))
+#' periodDeathProbabilities(table.JL, Period = 2017, agesJoint = c(65, 62), ages = 60:70)
 #'
 
 setMethod("periodDeathProbabilities", "mortalityTable.jointLives",
           function(object,  ..., agesJoint = NULL, ageDifferences = NULL, ages = NULL, Period = 1975) {
-              qxMatrix = periodDeathProbabilitiesIndividual(c(object@table), period = Period, ageDifferences = ageDifferences);
+              lives = normalizeJointAges(ageDifferences = ageDifferences, agesJoint = agesJoint)
+              qxMatrix = periodDeathProbabilitiesIndividual(object@table, period = Period, ageDifferences = lives$ageDifferences)
               # First death probabilities are characterized as p_x1x2x3.. = \prod p_xi, i.e.
               # q_x1x2x3... = 1 - \prod (1 - p_xi)
               qx = 1 - apply(1 - qxMatrix, 1, prod)
