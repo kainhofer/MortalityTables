@@ -1,4 +1,4 @@
-#' @include mortalityTable.period.R mortalityTable.mixed.R mortalityTable.joined.R
+#' @include mortalityTable.period.R mortalityTable.mixed.R
 NULL
 
 #' Return the defined ages of the life table
@@ -29,10 +29,3 @@ setMethod("ages", "mortalityTable.mixed",
           function(object, ...) {
               ages(object@table1);
           })
-
-# #' @describeIn ages Return the defined ages of the joined life table
-# setMethod("ages", "mortalityTable.joined",
-#           function (object, ...) {
-#               ages(object@table1);
-#           })
-

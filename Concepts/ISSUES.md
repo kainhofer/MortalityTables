@@ -43,7 +43,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-054](#mt-054) — Joint-life `ages()` / `getOmega()` describe only the first table *(Medium, Joint lives)*
 - [MT-055](#mt-055) — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) *(Medium, Pension tables)*
 - [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
-- [MT-057](#mt-057) — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks *(Low, Maintenance)*
 
 <details>
 <summary><strong>Fixed issues</strong> (click to expand)</summary>
@@ -96,6 +95,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
+- [MT-057](#mt-057) — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks *(Low, Maintenance)*
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
 - [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
@@ -1354,7 +1354,7 @@ documentation and the API are English. They can be overridden (after
 needs a NEWS entry. A full design is in [Translation.md](Translation.md).
 
 <a id="mt-057"></a>
-### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Deferred]
+### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Fixed]
 
 **Severity:** Low · **Area:** Maintenance
 
@@ -1368,6 +1368,8 @@ remains in `fillAges.R`, `commutationNumbers.R`, and the plot files.
 **Way forward:** Either implement the joined class (the period-joining idea is useful
 for observed + projected tables; see `Concepts/`) or remove the file and its
 `@include` references. Move scratch code into tests or `Concepts/`.
+
+**Resolution (2026-12-11):** The design of `mortalityTable.joined` moved to `Concepts/JoinedTables.md`, and a first version is implemented in `R/mortalityTable.joined.R`: a list of `tables` with `switchYears` (table `i + 1` applies from `switchYears[i]` on). Every probability (age `x`, year `t`) comes from the table that applies in `t`; period, cohort, explicit ages, loading and modification work like for the other classes, and the joined table is part of `tests/invariants.R` (plus explicit values in `tests/regressions.R`). Helper methods (`mT.cleanup`, `mT.fillAges`, ...), blending at the switch and joined pension tables are listed as next steps in the concept. The commented methods in `ages.R`/`getOmega.R` and the `if (FALSE)` and commented scratch blocks in `pensionTable.R`, `mortalityTable.jointLives.R`, `fillAges.R`, `commutationNumbers.R`, `plotMortalityTables.R` and `plotMortalityTrend.R` were removed (they remain in the git history); commented alternative plot settings inside functions were kept.
 
 <a id="mt-058"></a>
 ### MT-058 — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted [Fixed]

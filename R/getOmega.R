@@ -1,4 +1,4 @@
-#' @include mortalityTable.R mortalityTable.period.R mortalityTable.mixed.R mortalityTable.joined.R
+#' @include mortalityTable.R mortalityTable.period.R mortalityTable.mixed.R
 NULL
 
 #' Return the maximum age of the life table
@@ -24,9 +24,3 @@ setMethod("getOmega", "mortalityTable.mixed",
           function(object) {
               getOmega(object@table1);
           })
-
-# #' @describeIn getOmega Return the maximum age of the joined life table
-# setMethod("getOmega", "mortalityTable.joined",
-#           function(object) {
-#               getOmega(object@table1);
-#           })

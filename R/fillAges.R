@@ -24,16 +24,3 @@ fillAges = function(probs = c(), givenAges = c(), neededAges = NULL, fill = NA_r
         probs
     }
 }
-#
-# haveAges = c(12,16,20, 23:30, 32, 40)
-# neededAges = c(0:24, 49:25)
-# probs = c(12,16,20, 23:30, 32, 40)/10
-#
-# providedAges = intersect(neededAges, haveAges)
-# result = rep(NA_real_, length(neededAges))
-#
-#
-#
-#
-# names(result) = neededAges
-# result

@@ -297,17 +297,3 @@ setMethod("periodDeathProbabilities", "mortalityTable.jointLives",
               qx = qx * (1 + object@loading)
               fillAges(object@modification(qx), givenAges = ages(object), neededAges = ages)
           })
-
-
-# Examples
-if (FALSE) {
-    mortalityTables.load("Germany_Census")
-    table.JL = mortalityTable.jointLives(
-        name = "ADSt 24/26 auf verbundene Leben",
-        table = mort.DE.census.1924.26.male
-    )
-    deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16))
-    deathProbabilities(table.JL, ageDifferences = c(0))
-    deathProbabilities(table.JL, ageDifferences = c(1, 5, 16))
-
-}

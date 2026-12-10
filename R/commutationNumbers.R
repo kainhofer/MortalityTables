@@ -72,7 +72,3 @@ setMethod("commutationNumbers", "pensionTable",
                   qg = commutationNumbers(probs$qg, ages = ages, i = i)
               )
           })
-
-
-# commutationNumbers(deathProbabilities(AVOe2008P.male@qpx, YOB = 1982), ages(AVOe2008P.male@qpx), i = 0.06)
-# commutationNumbers(AVOe2008P.male@qpx, i = 0.06, YOB = 1982) %>% View

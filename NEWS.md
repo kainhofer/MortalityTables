@@ -138,6 +138,9 @@
   * `mortalityTables.load()` and `pensionTables.load()` stop if no dataset is
     given, warn once per dataset that is not found, and return the names of
     the loaded datasets invisibly.
+  * New class `mortalityTable.joined`: joins tables for different calendar
+    years (e.g. observed probabilities for the past, a projection for the
+    future, or a change of the valuation table in a given year).
   * Vignette: the joint-life example with a 48-year age difference now has a
     younger second life (father and son).
 

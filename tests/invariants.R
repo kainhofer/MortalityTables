@@ -69,6 +69,12 @@ singleLifeTables$mixedDomains = mortalityTable.mixed(
     table2 = mortalityTable.trendProjection(
         ages = 62:70, deathProbs = seq(0.02, 0.06, length.out = 9), baseYear = 2020, trend = rep(0.02, 9)),
     weight1 = 0.5, weight2 = 0.5)
+# Joined tables: observations until 2020, then a projection, then a third
+# table (covering other ages) from 2030
+singleLifeTables$joined = mortalityTable.joined(
+    tables = list(singleLifeTables$observed, singleLifeTables$trend,
+                  mortalityTable.period(ages = 58:63, deathProbs = seq(0.008, 0.018, by = 0.002))),
+    switchYears = c(2021, 2030), loading = 0.05)
 # Joint lives of trended tables (second life two years older, third one year younger)
 singleLifeTables$jointLives = mortalityTable.jointLives(
     table = list(singleLifeTables$trend, singleLifeTables$damped))

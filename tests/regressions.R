@@ -480,3 +480,16 @@ stopifnot(length(loaderWarnings) == 2,
           identical(loadedSets, "USA_Annuities_1971IAM"))
 stopifnot(identical(pensionTables.load("USA_PensionPlan_RP2014"), "USA_PensionPlan_RP2014"))
 
+# MT-057: joined tables take each probability (age x, year t) from the table
+# that applies in year t
+early = mortalityTable.period(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3))
+late = mortalityTable.period(ages = 61:63, deathProbs = c(0.02, 0.03, 0.04))
+joinedTable = mortalityTable.joined(tables = list(early, late), switchYears = 2021)
+stopifnot(identical(ages(joinedTable), 60:63), getOmega(joinedTable) == 63)
+expectEqual(periodDeathProbabilities(joinedTable, Period = 2020), c(0.1, 0.2, 0.3, NA))
+expectEqual(periodDeathProbabilities(joinedTable, Period = 2021, ages = c(63, 60)), c(0.04, NA))
+# Born 1960: ages 60 (2020) from the early table, ages 61-63 (2021-2023) from the late one
+expectEqual(deathProbabilities(joinedTable, YOB = 1960), c(0.1, 0.02, 0.03, 0.04))
+expectEqual(deathProbabilities(mT.setName(joinedTable, "x"), YOB = 1959, ages = 61:62), c(0.2, 0.03))
+expectError(mortalityTable.joined(tables = list(early, late), switchYears = c(2021, 2030)))
+expectError(mortalityTable.joined(tables = list(early, late, late), switchYears = c(2030, 2021)))
