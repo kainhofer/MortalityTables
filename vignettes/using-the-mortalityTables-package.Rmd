@@ -542,9 +542,11 @@ born five years before the first life.
   # Two-life joint-life state: both lives born in 1977 (same attained age)
 deathProbabilities(table.JL, YOB = 1977, ageDifferences = 0)
 
-  # Two-life joint-life state, second life 48 years older
-deathProbabilities(table.JL, YOB = c(1977, 1929))
-deathProbabilities(table.JL, YOB = 1977, ageDifferences = 48)
+  # Two-life joint-life state, second life 48 years younger (e.g. father and son).
+  # Before the son is born (father younger than 48), his death probability is 0,
+  # so the joint-life probability is the father's death probability.
+deathProbabilities(table.JL, YOB = c(1977, 2025))
+deathProbabilities(table.JL, YOB = 1977, ageDifferences = -48)
 
   # Five-life joint-life state with varying age differences
   # All following calls describe the same joint-life configuration
@@ -559,8 +561,8 @@ periodDeathProbabilities(table.JL, Period = 2020, ageDifferences = c(1, 5, -5, 1
 ```{r jointLives.check, include = FALSE}
 # The calls above that claim to describe the same joint-life state must agree
 stopifnot(
-  all.equal(deathProbabilities(table.JL, YOB = c(1977, 1929)),
-            deathProbabilities(table.JL, YOB = 1977, ageDifferences = 48)),
+  all.equal(deathProbabilities(table.JL, YOB = c(1977, 2025)),
+            deathProbabilities(table.JL, YOB = 1977, ageDifferences = -48)),
   all.equal(deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16)),
             deathProbabilities(table.JL, YOB = 1977, agesJoint = c(35, 36, 40, 30, 51))),
   all.equal(deathProbabilities(table.JL, YOB = 1977, ageDifferences = c(1, 5, -5, 16)),

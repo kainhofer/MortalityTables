@@ -135,6 +135,8 @@
   * New invariant tests (`tests/invariants.R`): period/cohort consistency,
     explicit ages, value ranges, materialized tables, mixed and joint-life
     tables, pension transition matrices and the table loader.
+  * Vignette: the joint-life example with a 48-year age difference now has a
+    younger second life (father and son).
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

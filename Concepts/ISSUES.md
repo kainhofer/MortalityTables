@@ -891,6 +891,8 @@ for the claimed equivalences so the vignette build catches regressions.
 
 **Resolution (2026-12-10):** The 48-year example now uses `YOB = c(1977, 1929)` (second life older). With [MT-004](#mt-004) fixed, the five-life forms agree. The "valid for period tables" line is now a `periodDeathProbabilities()` call. A hidden vignette chunk checks all claimed equivalences with `stopifnot(all.equal(...))`. The list of input forms was updated with [MT-005](#mt-005).
 
+**Update (2026-12-11):** As requested by the maintainer, the 48-year example now has a younger second life (father and son): `YOB = c(1977, 2025)` and `ageDifferences = -48`. The vignette explains that before the son is born, the joint-life probability is the father's death probability. The hidden check chunk compares both forms.
+
 <a id="mt-032"></a>
 ### MT-032 — `commutationNumbers`: `dx` at the last age inconsistent with `qx`; numeric method needs `ages` [Fixed]
 
