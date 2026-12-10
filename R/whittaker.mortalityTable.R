@@ -127,7 +127,8 @@ whittaker.mortalityTable = function(table, lambda = 10, d = 2, name.postfix = ",
     probs.smooth[probsToClear] = NA_real_
     table@data$rawProbs = orig.probs
     table@data$whittaker = list(weights = weights)
-    table@deathProbs = probs.smooth
+    # Smoothing (without log) can produce values outside [0, 1]
+    table@deathProbs = capToRange(probs.smooth, valueRange(table))
 
     table
 }

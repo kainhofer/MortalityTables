@@ -56,6 +56,19 @@
     uses the probabilities of `to` in the base year of `table`, including its
     trend, loading and modification. Weights must have one value per age, and
     `to` must cover all ages with a non-zero weight.
+  * Death probabilities are restricted to [0, 1]: the validity check of the
+    table classes rejects base tables with values outside the valid range
+    (`NA` is allowed), and `deathProbabilities()` / `periodDeathProbabilities()`
+    cap their results to it (e.g. a loading on a probability of 1, a backward
+    trend projection). The range is given by the new generic `valueRange()`
+    and the new slot `range` of `mortalityTable.period`. `mT.scaleProbs()`,
+    `mT.switchover()`, `mT.extrapolateProbsExp()`, `mT.fitExtrapolationLaw()`
+    and `whittaker()` cap the base tables they compute; `mT.translate()` warns
+    if it has to cap. **Values that are not probabilities, like the age of the
+    widow(er) in the `yx` table of a pension table, need the new class
+    `mortalityTable.ageValues`** (no range restriction by default); a
+    `mortalityTable.period` with such values is no longer valid. The bundled
+    RP-2014 pension tables use it.
   * `getCohortTable()` and `getPeriodTable()` take an `ages` argument and use it
     for both the ages and the probabilities of the returned table (previously
     `ages` produced an inconsistent table); the cohort table name has no

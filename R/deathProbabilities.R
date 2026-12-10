@@ -8,13 +8,22 @@ NULL
 #' @param ages Desired age range (if NULL, the probabilities of the age range provided by the table will be returned), missing ages will be filled with NA
 #' @param YOB The birth year for which the death probabilities should be calculated
 #'
+#' @details The result is capped to the valid range of the table (see
+#' \code{\link{valueRange}}), i.e. death probabilities to \eqn{[0, 1]}. A loading,
+#' a negative or backward projected trend or a modification can otherwise move a
+#' probability outside this range.
+#'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
 #' deathProbabilities(AVOe2005R.male, YOB = 1975)
 #' deathProbabilities(AVOe2005R.male, YOB = 2017)
 #'
 #' @exportMethod deathProbabilities
-setGeneric("deathProbabilities", function(object, ..., ages = NULL, YOB = 1975) standardGeneric("deathProbabilities"));
+setGeneric("deathProbabilities", function(object, ..., ages = NULL, YOB = 1975) {
+    # All methods return values capped to the valid range of the table (a loading
+    # or trend can e.g. push a death probability of 1 above 1), see valueRange()
+    capToRange(standardGeneric("deathProbabilities"), valueRange(object))
+});
 
 #' @describeIn deathProbabilities Return the (cohort) death probabilities of the
 #'                                life table given the birth year (if needed)

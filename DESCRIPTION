@@ -34,6 +34,7 @@ License: MIT + file LICENSE
 Collate: 
     'DocumentData.R'
     'mortalityTable.R'
+    'valueRange.R'
     'mortalityTable.period.R'
     'mortalityTable.ageShift.R'
     'ageShift.R'
@@ -57,6 +58,7 @@ Collate:
     'mortalityImprovement.R'
     'mortalityTable.MakehamGompertz.R'
     'mortalityTable.Weibull.R'
+    'mortalityTable.ageValues.R'
     'mortalityTable.deMoivre.R'
     'periodDeathProbabilities.R'
     'mortalityTable.jointLives.R'

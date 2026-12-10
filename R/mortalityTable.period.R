@@ -1,4 +1,4 @@
-#' @include mortalityTable.R
+#' @include mortalityTable.R valueRange.R
 NULL
 
 setClassUnion("numericOrNULL", c("numeric", "NULL"))
@@ -14,6 +14,11 @@ setClassUnion("numericOrNULL", c("numeric", "NULL"))
 #' @slot deathProbs The one-year death probabilities for the ages
 #' @slot exposures  (Optional) exposured used to determine death probabilities
 #'                  (can be used as weights for smoothing, for variances, etc.)
+#' @slot range      The lower and upper bound of the valid values (see
+#'                  \code{\link{valueRange}}), \code{c(0, 1)} for death
+#'                  probabilities. Tables of other values (e.g. the age of the
+#'                  widow(er) in a pension table) should use
+#'                  \code{\linkS4class{mortalityTable.ageValues}}.
 #'
 #' @examples
 #' linTable = mortalityTable.period(name="linear mortality", ages = 0:50, deathProbs = 0:50/50)
@@ -42,20 +47,32 @@ mortalityTable.period = setClass(
     slots = list(
         ages = "numeric",
         deathProbs = "numeric",
-        exposures = "numericOrNULL"
+        exposures = "numericOrNULL",
+        range = "numeric"
     ),
     prototype = list(
         ages = eval(0:120),
         deathProbs = rep(1,121),
-        exposures = NULL
+        exposures = NULL,
+        range = c(0, 1)
     ),
     contains = "mortalityTable"
 )
 
+#' @describeIn valueRange The range given in the slot \code{range} (death
+#'             probabilities: \code{c(0, 1)})
+setMethod("valueRange", "mortalityTable.period", function(object) {
+    # Tables saved with an older package version have no range slot
+    if (.hasSlot(object, "range")) object@range else c(0, 1)
+})
+
 # Structural checks, also used by all derived classes. The values of deathProbs
-# are not restricted to [0, 1], because pension tables use period tables to store
-# the age differences of the widow(er)s (yx). NA values are allowed (e.g. the
-# mortalityTable.NA sentinel or missing observations).
+# must lie in the valid range of the table (slot range: death probabilities in
+# [0, 1], other ranges for mortalityTable.ageValues). NA values are allowed
+# (e.g. the mortalityTable.NA sentinel or missing observations).
+# The range is a slot (not only a method of a subclass), because validObject()
+# calls this function with the object coerced to mortalityTable.period, so a
+# method for a subclass would not be used here.
 setValidity("mortalityTable.period", function(object) {
     errors = character()
     if (length(object@deathProbs) != length(object@ages)) {
@@ -68,6 +85,11 @@ setValidity("mortalityTable.period", function(object) {
     if (!is.null(object@exposures) && length(object@exposures) != length(object@ages)) {
         errors = c(errors, sprintf("exposures has %d values, but the table has %d ages",
                                    length(object@exposures), length(object@ages)))
+    }
+    if (length(object@range) != 2 || anyNA(object@range) || object@range[1] > object@range[2]) {
+        errors = c(errors, "range must consist of a lower and an upper bound")
+    } else {
+        errors = c(errors, checkValueRange(object, object@deathProbs, object@ages))
     }
     if (length(errors) == 0) TRUE else errors
 })

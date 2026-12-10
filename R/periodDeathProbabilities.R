@@ -9,13 +9,22 @@ NULL
 #' @param ages Desired age range (if NULL, the probabilities of the age range provided by the table will be returned), missing ages will be filled with NA
 #' @param Period  The observation year for which the period death probabilities should be determined
 #'
+#' @details The result is capped to the valid range of the table (see
+#' \code{\link{valueRange}}), i.e. death probabilities to \eqn{[0, 1]}. A loading,
+#' a negative or backward projected trend or a modification can otherwise move a
+#' probability outside this range.
+#'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
 #' periodDeathProbabilities(AVOe2005R.male, Period = 1975)
 #' periodDeathProbabilities(AVOe2005R.male, Period = 2017)
 #'
 #' @exportMethod periodDeathProbabilities
-setGeneric("periodDeathProbabilities", function(object, ..., ages = NULL, Period = 1975) standardGeneric("periodDeathProbabilities"));
+setGeneric("periodDeathProbabilities", function(object, ..., ages = NULL, Period = 1975) {
+    # All methods return values capped to the valid range of the table (a loading
+    # or trend can e.g. push a death probability of 1 above 1), see valueRange()
+    capToRange(standardGeneric("periodDeathProbabilities"), valueRange(object))
+});
 
 #' @describeIn periodDeathProbabilities Return the (period) death probabilities
 #'             of the life table for a given observation year

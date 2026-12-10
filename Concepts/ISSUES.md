@@ -48,7 +48,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
-- [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
 
 ### Deferred issues
 
@@ -99,6 +98,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
+- [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
 
 </details>
 
@@ -1408,7 +1408,7 @@ that the `YOB`-vector form and the scalar-`YOB` form give the same matrix.
 **Resolution (2026-12-10):** `ageDifferences = YOB[1] - YOB[-1]` (from patch 06, together with [MT-004](#mt-004)); documented in `@param YOB` / `@param ageDifferences` with an example giving the lives by their birth years. Regression test: the `YOB`-vector and scalar-`YOB` forms give the same matrix for lives aged 0, 1 and 3.
 
 <a id="mt-060"></a>
-### MT-060 — Probabilities can exceed 1 after loading, scaling or backward trend projection [Open]
+### MT-060 — Probabilities can exceed 1 after loading, scaling or backward trend projection [Fixed]
 
 **Severity:** Medium · **Area:** Core classes · *Reproduced* · *Split off from [MT-028](#mt-028)*
 
@@ -1440,3 +1440,30 @@ superclasses, so a subclass of `mortalityTable.period` cannot switch off a check
 the period validity by itself: the check has to ask the object (e.g. skip it for the
 new class, or ask a small generic for the permitted range). Class name still to be
 decided.
+
+**Resolution (2026-12-10):** Option 1 with silent capping, as decided by the maintainer:
+
+- New generic `valueRange()` (default `c(0, 1)`). `mortalityTable.period` has a new slot
+  `range` (prototype `c(0, 1)`), because `validObject()` calls superclass validity
+  functions with the object coerced to the superclass, so a method of a subclass
+  cannot switch the check off. The new class `mortalityTable.ageValues` (subclass of
+  `mortalityTable.period`, `range = c(-Inf, Inf)`) holds values that are not
+  probabilities, e.g. `yx`.
+- Validity: the base values of period-based tables and of observed tables must lie in
+  the range (`NA` allowed).
+- `deathProbabilities()` and `periodDeathProbabilities()` cap the result of every
+  method to `valueRange(object)` in the generic (also for classes of extension
+  packages), after loading and modification.
+- Helpers that compute a new base table cap it (`mT.scaleProbs`, `mT.switchover`,
+  `mT.extrapolateProbsExp`, `mT.fitExtrapolationLaw`, `whittaker`), so they return
+  valid tables. `mT.translate` projects without the cap and warns if the new base
+  table has to be capped (then it is not exact at these ages).
+- The RP-2014 `yx` tables use `mortalityTable.ageValues`; `pensionTable@yx` and the
+  vignette document it.
+
+Checks: all 454 bundled tables are valid, and 2270 evaluations (cohorts 1950/2000,
+periods 1990/2030/2100) are identical to before. Regression tests for the validity,
+capping of loading, backward trend and modification, uncapped `ageValues`, joint
+lives, pension `yx`, `mT.scaleProbs` and the `mT.translate` warning.
+The external AVÖ 2018-P package stores `yx` (the survivor's age) in a
+`mortalityTable.period` and needs `mortalityTable.ageValues` for it.

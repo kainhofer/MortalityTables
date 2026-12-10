@@ -80,6 +80,10 @@ tableRP14 = function(name, data = data, agevar = "age", probvar, improvement = N
 
 
 RP2014.zeroes = mortalityTable.zeroes(name = "No transition", ages = RP2014.data[["age"]])
+# The widow(er)s' age is not part of RP-2014: no age difference
+RP2014.noAgeDifference = mortalityTable.ageValues(
+    name = "No age difference", ages = RP2014.data[["age"]],
+    deathProbs = rep(0, length(RP2014.data[["age"]])))
 
 
 ################################################################################
@@ -100,7 +104,7 @@ RP2014.male = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpx, retired males"), RP2014.data, "age", "qpx", improvement = RP2014.improvement.male),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 RP2014.female = pensionTable(
@@ -116,7 +120,7 @@ RP2014.female = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpy, retired females"), RP2014.data, "age", "qpy", improvement = RP2014.improvement.female),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 
@@ -139,7 +143,7 @@ RP2014.male.whitecollar = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpx, retired males"), RP2014.data, "age", "qpx_white", improvement = RP2014.improvement.male),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 RP2014.female.whitecollar = pensionTable(
@@ -155,7 +159,7 @@ RP2014.female.whitecollar = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpy, retired females"), RP2014.data, "age", "qpy_white", improvement = RP2014.improvement.female),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 
@@ -178,7 +182,7 @@ RP2014.male.bluecollar = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpx, retired males"), RP2014.data, "age", "qpx_blue", improvement = RP2014.improvement.male),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 RP2014.female.bluecollar = pensionTable(
@@ -194,10 +198,10 @@ RP2014.female.bluecollar = pensionTable(
     qpx = tableRP14(nameRP14(name, "qpy, retired females"), RP2014.data, "age", "qpy_blue", improvement = RP2014.improvement.female),
     hx =  RP2014.zeroes,
     qwy = RP2014.zeroes,
-    yx =  RP2014.zeroes,
+    yx =  RP2014.noAgeDifference,
     invalids.retire = FALSE
 )
 
 
-rm(RP2014.data, tableRP14, nameRP14, RP2014.readImprovements, RP2014.zeroes)
+rm(RP2014.data, tableRP14, nameRP14, RP2014.readImprovements, RP2014.zeroes, RP2014.noAgeDifference)
 

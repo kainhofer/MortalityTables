@@ -53,7 +53,10 @@ Correspondingly, the following transition probabilities can be given:\describe{
 
 \item{\code{qwy}}{Death probability of widow(er)s (derived from mortality Table)}
 
-\item{\code{yx}}{Age difference of the widow to the deceased}
+\item{\code{yx}}{Age (or age difference, depending on the table) of the widow(er)
+of a deceased aged x. Typically a
+\code{\linkS4class{mortalityTable.ageValues}}, whose values are
+not restricted to \eqn{[0, 1]} like death probabilities.}
 
 \item{\code{qgx}}{Death probability of whole group (derived from mortalityTable), irrespective of state}
 

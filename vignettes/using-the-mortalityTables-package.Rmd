@@ -450,6 +450,12 @@ AVOe2005R.female.sec@name = "Table with 10% loading"
 plot(AVOe2005R.female, AVOe2005R.female.sec, title = "Original and modified table")
 ```
 
+A loading (or a modification, or a trend projected backwards) can push a death
+probability above 1, e.g. at the final age with $q_\omega = 1$. The functions
+`deathProbabilities()` and `periodDeathProbabilities()` cap their results to the
+valid range of the table, which is $[0, 1]$ for death probabilities (see
+`valueRange()`), so the loaded table still has $q_\omega = 1$.
+
 ## Adding a modification to the raw probabilities
 
 Some uses require post-processing of the death probabilities, like adding a lower
@@ -635,12 +641,17 @@ which are already provided as total exposure and total deaths). The raw mortalit
 can then be calculated as 
 \equation{\hat{q}_x = \frac{d_x}{E_x+\frac{d_x}{2}}}
 
+This estimate exceeds 1 if there are more than twice as many deaths as exposure,
+which can happen at the highest ages with very small exposures (here at age 110:
+one death with an exposure of 0.17). As death probabilities must lie in $[0, 1]$,
+the raw estimate is capped at 1:
+
 ```{r AustrianPopulation.RawData}
 library(tidyverse)
 data("PopulationData.AT2017", package = "MortalityTables")
 PopulationData.AT2017.raw = PopulationData.AT2017 %>%
   select(age, exposure.total, deaths.total) %>%
-  mutate(qraw = deaths.total / (exposure.total + deaths.total/2))
+  mutate(qraw = pmin(deaths.total / (exposure.total + deaths.total/2), 1))
 ```
 
 We now have all data needed to put it into a `MortalityTable` object (some fields 
@@ -894,7 +905,9 @@ transition probabilities for the corresponding state transitions (by a
 * `qwy`
   : death probability of widows/widowers
 * `yx`
-  : age difference of widow(er) at moment of death
+  : age (or age difference, depending on the table) of the widow(er) at the moment
+    of death. As these values are not probabilities, the table is a
+    `mortalityTable.ageValues` object, whose values are not restricted to $[0, 1]$.
 * `qgx`
   : death probability of total group (irrespective of state)
 

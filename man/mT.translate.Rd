@@ -33,7 +33,10 @@ with trend projection factors:
 \itemize{
   \item The new base table is the projection of the old base table to the new base
         year, without loading and modification (both are still applied when the
-        translated table is evaluated, so they are not applied twice).
+        translated table is evaluated, so they are not applied twice). If this
+        projection leaves \eqn{[0, 1]} at some ages (e.g. a death probability of 1
+        projected backwards), it is capped there with a warning, and the translated
+        table can give different probabilities at these ages.
   \item A damping function of a trend projection is re-expressed relative to the
         new base year: With one trend, the new damping is
         \eqn{G'(t) = G(t + \Delta) - G(\Delta)} with \eqn{\Delta} the shift of

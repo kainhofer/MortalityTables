@@ -56,13 +56,18 @@ Return the (period) death probabilities of the life table for a given
 observation year
 }
 \details{
+The result is capped to the valid range of the table (see
+\code{\link{valueRange}}), i.e. death probabilities to \eqn{[0, 1]}. A loading,
+a negative or backward projected trend or a modification can otherwise move a
+probability outside this range.
+
 The age differences of the joint lives are given either by
 \code{ageDifferences} (relative to the first life) or by \code{agesJoint}
 (attained ages of all lives, only their differences are used). Without
 either, the table describes a single life. No birth years are needed.
 \code{ages} selects the ages of the first life in the result.
 }
-\section{Methods (by class)}{
+\section{Functions}{
 \itemize{
 \item \code{periodDeathProbabilities(mortalityTable.period)}: Return the (period) death probabilities
 of the life table for a given observation year

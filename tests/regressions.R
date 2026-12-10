@@ -110,8 +110,8 @@ observedQ = mortalityTable.observed(ages = 0:3, years = 2000:2001,
     deathProbs = data.frame(`2000` = c(0.1, 0.2, 0.3, 0.4), `2001` = c(0.11, 0.21, 0.31, 0.41), check.names = FALSE))
 expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = c(3, 2, 9)), c(0.41, 0.3, NA))
 expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = 2), periodDeathProbabilities(observedQ, Period = 2000, ages = 2))
-byPosition = setModification(observedQ, modification = function(qx) qx * seq_along(qx))
-expectEqual(deathProbabilities(byPosition, YOB = 1998, ages = 3), 0.41 * 4)
+byPosition = setModification(observedQ, modification = function(qx) qx * seq_along(qx) / 10)
+expectEqual(deathProbabilities(byPosition, YOB = 1998, ages = 3), 0.41 * 4 / 10)
 # fillAges looks up each requested age, so duplicated ages are returned repeatedly
 expectEqual(suppressWarnings(deathProbabilities(observedQ, YOB = 1998, ages = c(2, 1, 2, 5))), c(0.3, 0.2, 0.3, NA))
 expectEqual(fillAges(c(0.1, 0.2), givenAges = 60:61, neededAges = c(61, 59, 61), fill = 0), c(0.2, 0, 0.2))
@@ -295,9 +295,44 @@ expectError(mortalityTable.improvementFactors(ages = 0:1, deathProbs = c(0.1, 0.
 expectError(mortalityTable.observed(ages = 0:2, years = 2000, deathProbs = data.frame(`2000` = c(0.1, 0.2))))
 expectError(mortalityTable.mixed(table1 = p60, table2 = p60, weight1 = 1, weight2 = -1))
 for (prototype in list(mortalityTable.period(), mortalityTable.trendProjection(),
-                       mortalityTable.improvementFactors(), mortalityTable.NA)) {
+                       mortalityTable.improvementFactors(), mortalityTable.ageValues(),
+                       mortalityTable.NA)) {
     validObject(prototype)
 }
 
-# A pension yx table holds age differences, which may lie outside [0, 1]
-validObject(mortalityTable.period(ages = 60:61, deathProbs = c(-3, 2)))
+# MT-060: death probabilities must lie in [0, 1] (NA allowed); tables of other
+# values (e.g. the age of the widow(er) in a pension table) use mortalityTable.ageValues
+expectError(mortalityTable.period(ages = 60:61, deathProbs = c(0.1, 1.2)))
+expectError(mortalityTable.trendProjection(ages = 60:61, deathProbs = c(-0.1, 0.2), trend = 0))
+expectError(mortalityTable.observed(ages = 0:1, years = 2000, deathProbs = data.frame(`2000` = c(0.1, 1.5))))
+validObject(mortalityTable.period(ages = 60:62, deathProbs = c(0.1, NA, 1)))
+ageDifferences = mortalityTable.ageValues(ages = 60:61, deathProbs = c(-3, 2))
+stopifnot(identical(valueRange(ageDifferences), c(-Inf, Inf)), identical(valueRange(p60), c(0, 1)))
+expectError(mortalityTable.ageValues(ages = 60:61, deathProbs = c(57, 130), range = c(0, 120)))
+expectError(mortalityTable.ageValues(ages = 60, deathProbs = 57, range = 1))
+# Evaluation caps to [0, 1]: a loading on q = 1, a backward trend projection, a modification
+q1 = mortalityTable.period(ages = 60:61, deathProbs = c(0.5, 1), baseYear = 2020)
+expectEqual(deathProbabilities(setLoading(q1, 0.1)), c(0.55, 1))
+expectEqual(periodDeathProbabilities(setLoading(q1, 0.1), Period = 2020), c(0.55, 1))
+backwards = mortalityTable.trendProjection(ages = 60:61, deathProbs = c(0.5, 0.95), trend = rep(0.05, 2), baseYear = 2020)
+expectEqual(periodDeathProbabilities(backwards, Period = 2010), c(0.5 * exp(0.5), 1))
+expectEqual(deathProbabilities(backwards, YOB = 1950), c(0.5 * exp(0.5), 1))
+expectEqual(deathProbabilities(setModification(q1, function(q) q - 0.6)), c(0, 0.4))
+# ... but values of a mortalityTable.ageValues are not capped
+expectEqual(deathProbabilities(setLoading(ageDifferences, 1)), c(-6, 4))
+# Joint lives get capped component probabilities, so the joint probability stays in [0, 1]
+expectEqual(deathProbabilities(mortalityTable.jointLives(table = setLoading(q1, 0.1)), YOB = 1960, ageDifferences = 0),
+            c(1 - 0.45^2, 1))
+# Pension tables keep the widow(er)'s age in yx
+widowAge = mortalityTable.ageValues(ages = 60:62, deathProbs = c(57, 58, 59))
+pensionYx = pensionTable(qx = zero60, ix = zero60, qix = zero60, rx = zero60, apx = zero60,
+    qpx = zero60, hx = zero60, qwy = zero60, yx = widowAge, qgx = zero60)
+expectEqual(transitionProbabilities(pensionYx, YOB = 1960)$yx, c(57, 58, 59))
+expectEqual(periodTransitionProbabilities(pensionYx, Period = 2020)$yx, c(57, 58, 59))
+# Helpers that change the base table keep it valid
+expectEqual(mT.scaleProbs(q1, 1.5)@deathProbs, c(0.75, 1))
+expectEqual(mT.scaleProbs(ageDifferences, 2)@deathProbs, c(-6, 4))
+# mT.translate warns if the projected base table leaves [0, 1] (here: backwards)
+translateWarning = tryCatch(mT.translate(backwards, 2010), warning = function(w) w)
+stopifnot(inherits(translateWarning, "warning"), grepl("61", conditionMessage(translateWarning)))
+validObject(suppressWarnings(mT.translate(backwards, 2010)))

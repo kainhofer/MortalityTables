@@ -58,6 +58,11 @@ older, i.e. born \code{ageDifferences} years before the first person)}
 Return the (cohort) death probabilities of the life table given the birth year (if needed)
 }
 \details{
+The result is capped to the valid range of the table (see
+\code{\link{valueRange}}), i.e. death probabilities to \eqn{[0, 1]}. A loading,
+a negative or backward projected trend or a modification can otherwise move a
+probability outside this range.
+
 The ages and years of birth of the joint lives can be given in multiple
 arguments. They are evaluated in the following order:
 \itemize{
@@ -71,7 +76,7 @@ for tables whose death probabilities depend on the birth year (e.g. tables
 with a trend); it defaults to 1975 like for all other tables. Period tables
 therefore only need \code{ageDifferences} or \code{agesJoint}.
 }
-\section{Methods (by class)}{
+\section{Functions}{
 \itemize{
 \item \code{deathProbabilities(mortalityTable.period)}: Return the (cohort) death probabilities of the
 life table given the birth year (if needed)

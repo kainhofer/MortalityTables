@@ -38,6 +38,12 @@ setValidity("mortalityTable.observed", function(object) {
         errors = c(errors, sprintf("deathProbs has %d columns, but the table has %d years",
                                    ncol(object@deathProbs), length(object@years)))
     }
+    # Observed probabilities must lie in [0, 1] (missing observations are NA)
+    if (length(errors) == 0) {
+        probs = as.matrix(object@deathProbs)
+        probAges = matrix(object@ages, nrow = nrow(probs), ncol = ncol(probs))
+        errors = checkValueRange(object, probs, probAges)
+    }
     if (length(errors) == 0) TRUE else errors
 })
 

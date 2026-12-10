@@ -160,6 +160,9 @@ mT.fillAges = function(table, neededAges, fill = 0) {
 
 #' Scale all probabilities of the given \code{mortalityTable} object(s) by the given factor
 #'
+#' The scaled base table is capped to the valid range of the table (see
+#' \code{\link{valueRange}}), i.e. death probabilities to at most 1.
+#'
 #' @param table A life table object (instance of a \code{mortalityTable} class) or a list, table or array of mortalityTable objects
 #' @param factor Scaling factor for the probabilities (1.0 means unchanged)
 #' @param name.postfix String to append to the original name of the table
@@ -184,7 +187,8 @@ mT.scaleProbs = function(table, factor = 1.0, name.postfix = "scaled", name = NU
     if (!is(table, "mortalityTable"))
         stop("First argument must be a mortalityTable or a list of mortalityTable objects.")
 
-    table@deathProbs = factor * table@deathProbs
+    # The scaled base table must stay a valid table (e.g. probabilities <= 1)
+    table@deathProbs = capToRange(factor * table@deathProbs, valueRange(table))
     if (is.null(name)) {
         if (!is.null(name.postfix)) {
             name = paste(table@name, name.postfix)
@@ -342,7 +346,10 @@ mT.extrapolateTrendExp = function(table, age = NULL, up = TRUE, idx = NULL) {
 #' \itemize{
 #'   \item The new base table is the projection of the old base table to the new base
 #'         year, without loading and modification (both are still applied when the
-#'         translated table is evaluated, so they are not applied twice).
+#'         translated table is evaluated, so they are not applied twice). If this
+#'         projection leaves \eqn{[0, 1]} at some ages (e.g. a death probability of 1
+#'         projected backwards), it is capped there with a warning, and the translated
+#'         table can give different probabilities at these ages.
 #'   \item A damping function of a trend projection is re-expressed relative to the
 #'         new base year: With one trend, the new damping is
 #'         \eqn{G'(t) = G(t + \Delta) - G(\Delta)} with \eqn{\Delta} the shift of
@@ -410,11 +417,21 @@ mT.translate = function(table, baseYear, name = NULL) {
         return(table)
     }
     # Project the raw base table: loading and modification are applied again when
-    # the translated table is evaluated
+    # the translated table is evaluated. The generic caps the probabilities to
+    # [0, 1], so call the method directly to see whether the projection leaves it.
     raw = table
     raw@loading = 0
     raw@modification = identity
-    table@deathProbs = as.numeric(periodDeathProbabilities(raw, Period = baseYear))
+    projectBase = selectMethod("periodDeathProbabilities", class(raw))
+    newBase = as.numeric(projectBase(raw, Period = baseYear))
+    outside = newBase != capToRange(newBase, valueRange(table))
+    if (any(outside, na.rm = TRUE)) {
+        warning(sprintf(paste0(
+            "The base table of '%s' projected to %s lies outside [0, 1] at the age(s) %s. ",
+            "It is capped there, so the translated table can give different probabilities at these ages."),
+            table@name, baseYear, paste(ages(table)[which(outside)], collapse = ", ")), call. = FALSE)
+    }
+    table@deathProbs = capToRange(newBase, valueRange(table))
     if (is(table, "mortalityTable.trendProjection")) {
         twoTrends = !is.null(table@trend2) && length(table@trend2) > 1
         table@dampingFunction = translateDamping(table@dampingFunction,
@@ -495,7 +512,7 @@ mT.extrapolateProbsExp = function(table, age, up = TRUE) {
     if (.hasSlot(table, "deathProbs")) {
         idx = match(age, ages(table))
         fit = fitExpExtrapolation(table@deathProbs, idx = idx, up = up, verbose = TRUE)
-        table@deathProbs = fit$data
+        table@deathProbs = capToRange(fit$data, valueRange(table))
         table@data$extrapolationData = c(
             table@data$extrapolationData,
             list(list(law = "Exp", idx = idx, up = up, fit = fit)))
@@ -586,7 +603,7 @@ mT.fitExtrapolationLaw = function(table, method = "LF2", law = "HP",
         list(list(law = law, method = method, fit = fit,
                   extrapolate = extrapolate, fadeIn = fadeIn, fadeOut = fadeOut,
                   result = fitted)))
-    table@deathProbs = fitted$probs
+    table@deathProbs = capToRange(fitted$probs, valueRange(table))
 
     table
 }
@@ -827,8 +844,9 @@ mT.switchover = function(table, to, at, weights = NULL) {
         stop(sprintf("The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight.",
                      paste(x[switched & is.na(toProbs)], collapse = ", ")))
     }
-    table@deathProbs[switched] = table@deathProbs[switched] * (1 - weights[switched]) +
-        toProbs[switched] * weights[switched]
+    table@deathProbs[switched] = capToRange(
+        table@deathProbs[switched] * (1 - weights[switched]) + toProbs[switched] * weights[switched],
+        valueRange(table))
     table
 }
 

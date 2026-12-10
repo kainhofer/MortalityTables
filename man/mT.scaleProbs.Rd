@@ -16,7 +16,8 @@ mT.scaleProbs(table, factor = 1, name.postfix = "scaled", name = NULL)
 \item{name}{New name, overwriting the existing name of the table (takes precedence over \code{name.postfix})}
 }
 \description{
-Scale all probabilities of the given \code{mortalityTable} object(s) by the given factor
+The scaled base table is capped to the valid range of the table (see
+\code{\link{valueRange}}), i.e. death probabilities to at most 1.
 }
 \examples{
 mortalityTables.load("Austria_Annuities")
