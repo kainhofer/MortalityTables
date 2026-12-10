@@ -36,6 +36,8 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
+- [MT-061](#mt-061) — Improvement factor matrix without age row names fails for cohorts *(Low, Improvement factors)*
+- [MT-062](#mt-062) — Warnings of probability methods are attributed to `pmax()` *(Low, Core API)*
 
 ### Deferred issues
 
@@ -1495,3 +1497,45 @@ capping of loading, backward trend and modification, uncapped `ageValues`, joint
 lives, pension `yx`, `mT.scaleProbs` and the `mT.translate` warning.
 The external AVÖ 2018-P package stores `yx` (the survivor's age) in a
 `mortalityTable.period` and needs `mortalityTable.ageValues` for it.
+
+**Update (2026-12-11):** The AVÖ 2018-P package now builds `yx` with
+`mortalityTable.ageValues` (range `[0, 120]`) and requires MortalityTables 2.0.6.
+Its table script no longer uses `dplyr::recode()` and `%>%` without loading dplyr.
+All 12 tables are valid, and their transition matrices have row sums 1.
+
+
+<a id="mt-061"></a>
+### MT-061 — Improvement factor matrix without age row names fails for cohorts [Open]
+
+**Severity:** Low · **Area:** Improvement factors · *Reproduced* (found while writing the MT-050 docs)
+
+**Location:** `R/mortalityTable.improvementFactors.R` (validity and `calculateImprovements`)
+
+The validity check requires column names (calendar years) for an improvement matrix,
+but not row names. The period path uses the rows by position, the cohort path looks
+them up by name (`object@improvement[as.character(a), ...]`). A matrix without row
+names (or with row names that are not the ages) is accepted and gives period
+probabilities, but cohorts fail with "subscript out of bounds" (reproduced with a
+3 × 2 matrix without row names) or, with wrong row names, are misaligned.
+
+**Suggested fix:** Look the rows up by position in the cohort path as well
+(`match(a, ages(object))`), and either require `rownames == ages` in the validity
+check or ignore the row names consistently. The help now states that the row names
+must be the ages.
+
+<a id="mt-062"></a>
+### MT-062 — Warnings of probability methods are attributed to `pmax()` [Open]
+
+**Severity:** Low · **Area:** Core API · *Reproduced* (found by `tests/invariants.R`)
+
+**Location:** `R/deathProbabilities.R:25`, `R/periodDeathProbabilities.R:26`
+
+The generics cap the result with `capToRange(standardGeneric(...), valueRange(object))`.
+Because of lazy evaluation, the method runs inside `pmax()`, so every warning of a
+method is reported as `In pmax(values, range[1]) : ...`, e.g. the nearest-year
+warning of observed tables. The message itself is correct, the call is misleading.
+
+**Suggested fix:** Force the result first:
+`values = standardGeneric("deathProbabilities"); capToRange(values, valueRange(object))`
+(same for `periodDeathProbabilities`), and add a regression test that checks
+`conditionCall()` of the observed-table warning.
