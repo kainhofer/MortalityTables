@@ -451,3 +451,15 @@ cleanMixed = mT.cleanup(mortalityTable.mixed(table1 = withData, table2 = withDat
 stopifnot(is.null(cleanMixed@table1@data$source), is.null(names(cleanMixed@table2@deathProbs)))
 cleanJoint = mT.cleanup(mortalityTable.jointLives(table = list(withData, withData)))
 stopifnot(is.null(cleanJoint@table[[1]]@data$source), is.null(cleanJoint@table[[2]]@data$source))
+
+# MT-041: the parameters of the parametric tables define the force of
+# mortality; q_x = 1 - exp(-integral of mu over the year of age)
+qFromMu = function(mu, x) 1 - exp(-integrate(mu, x, x + 1)$value)
+mg = mortalityTable.MakehamGompertz(A = 0.0002, B = 0.00001, c = 1.11)
+expectEqual(periodDeathProbabilities(mg, Period = 2020, ages = c(40, 80)),
+            sapply(c(40, 80), function(x) qFromMu(function(t) 0.0002 + 0.00001 * 1.11^t, x)))
+wbl = mortalityTable.Weibull(k = 1e-10, n = 4.8)
+expectEqual(periodDeathProbabilities(wbl, Period = 2020, ages = c(40, 80)),
+            sapply(c(40, 80), function(x) qFromMu(function(t) 1e-10 * t^4.8, x)))
+stopifnot(new("mortalityTable.Weibull")@k == 1, new("mortalityTable.Weibull")@n == 1,
+          getOmega(wbl) == 120, getOmega(mg) == 120)

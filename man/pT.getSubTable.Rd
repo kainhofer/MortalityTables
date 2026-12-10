@@ -7,9 +7,11 @@
 pT.getSubTable(table, subtable = "qx")
 }
 \arguments{
-\item{table}{a \code{pensionTable} object}
+\item{table}{a \code{pensionTable} object (or a list or array of pension tables)}
 
-\item{subtable}{the key describing the desired subtable (see above for the full list)}
+\item{subtable}{the key describing the desired subtable (see above for the
+full list). For several keys, a list of the sub-tables is
+returned.}
 }
 \description{
 This function \code{pT.getSubTable} allows access to the individual components
@@ -41,4 +43,11 @@ The corresponding transition probabilities are:
  The function \code{pT.getSubTable} extracts a single transition probability
  from the pension table, using the keys given above. The returned object is
  also a \code{mortalityTable} object.
+}
+\examples{
+pensionTables.load("USA_PensionPlan_RP2014")
+# Mortality of active males
+qx = pT.getSubTable(RP2014.male, "qx")
+periodDeathProbabilities(qx, Period = 2020, ages = 60:65)
+
 }

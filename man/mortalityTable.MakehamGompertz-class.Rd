@@ -6,23 +6,33 @@
 \alias{mortalityTable.MakehamGompertz}
 \title{Class mortalityTable.MakehamGompertz - Mortality table with Makeham-Gompertz's law}
 \description{
-A period life table following Makeham and Gompertz's law of a mortality rate
+A period life table following Makeham and Gompertz's law of a force of mortality
 \eqn{\mu} increasing exponentially with age \eqn{x} (\eqn{\mu_{x+t} = A + B c^{(x+t)}}).
 The only required slots are the parameters \eqn{A}, \eqn{B} and \eqn{c}, all probabilities
-are calculated from them, for technical reasons a maximum age of 120 is
-technically assumed.  Optionally, a name and loading can be passed
+are calculated from them. Optionally, a name and loading can be passed
 (inherited from \code{\link{mortalityTable}}).
+}
+\details{
+The parameters define the force of mortality \eqn{\mu} (not the annual
+death probability). The table stores the annual death probabilities
+\eqn{q_x = 1 - \exp(-\int_0^1 \mu_{x+t} dt) = 1 - \exp(-A - B c^x (c - 1) / \log(c))}
+(\eqn{1 - \exp(-A - B)} for \eqn{c = 1}) for the ages 0 to \code{omega}.
+The table is not closed at \code{omega} (\eqn{q_\omega < 1}, unlike
+\code{\link{mortalityTable.deMoivre}}); older ages are undefined (\code{NA}).
+With \eqn{A = 0} the table follows Gompertz's law. The default parameters
+(\eqn{B = 1}, \eqn{c = 1}) give a constant force of mortality 1 and are
+only a placeholder.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{A}}{Parameter A of the Makeham-Gompertz distribution}
+\item{\code{A}}{Parameter A of the Makeham-Gompertz distribution (default: 0)}
 
-\item{\code{B}}{Parameter B of the Makeham-Gompertz distribution}
+\item{\code{B}}{Parameter B of the Makeham-Gompertz distribution (default: 1)}
 
-\item{\code{c}}{Parameter c of the Makeham-Gompertz distribution}
+\item{\code{c}}{Parameter c of the Makeham-Gompertz distribution (default: 1)}
 
-\item{\code{omega}}{Maximum age (default: 150)}
+\item{\code{omega}}{Maximum age (default: 120)}
 }}
 
 \examples{

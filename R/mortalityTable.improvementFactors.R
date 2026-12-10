@@ -9,9 +9,19 @@ setClassUnion("vectorOrMatrix", c("numeric", "matrix"))
 #' A cohort life table, obtained by an improvement factor projection
 #' from a given base table (PODs for a given observation year).
 #'
+#' The death probability at age \eqn{x} in year \eqn{t > baseYear} is the base
+#' probability multiplied by \eqn{\prod_{s = baseYear}^{t-1} (1 - improvement_{x, s})}
+#' (and divided by the corresponding product for \eqn{t < baseYear}).
+#'
 #' @slot baseYear    The base year for the improvements (\code{baseTable}
 #'                   describes the death probabilities in this year)
-#' @slot improvement Yearly improvement factors per age
+#' @slot improvement Yearly improvement factors: either one value per age (or
+#'                   a single value for all ages), constant over time, or a
+#'                   matrix with one row per age (in the order of the ages,
+#'                   row names = ages, needed for the cohort probabilities) and one column per calendar year (column
+#'                   names = years). For years before the first or after the
+#'                   last column, the improvements of the first or last column
+#'                   are used.
 #'
 #' @examples
 #' mortalityTables.load("Austria_Annuities_AVOe2005R")
@@ -69,7 +79,13 @@ setValidity("mortalityTable.improvementFactors", function(object) {
 #' Calculate the improvement factors for the given birth-year and the
 #' \code{\linkS4class{mortalityTable.improvementFactors}} object
 #'
-#' @param object A pension table object (instance of a \code{\linkS4class{mortalityTable.improvementFactors}} class)
+#' Returns the factors by which the base table is multiplied, one per age:
+#' for the period \code{Period}, or along the cohort of birth year \code{YOB}
+#' (age \eqn{x} in calendar year \code{YOB} + \eqn{x}). Improvements given as a
+#' matrix (row names = ages, column names = calendar years) are looked up by
+#' age and year; years outside the columns use the first or last column.
+#'
+#' @param object A mortality table object (instance of a \code{\linkS4class{mortalityTable.improvementFactors}} class)
 #' @param ... Currently unused
 #' @param Period Observation period (either \code{Period} or \code{YOB} should be given)
 #' @param YOB Year of birth (either \code{Period} or \code{YOB} should be given)

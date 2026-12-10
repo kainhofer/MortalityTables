@@ -11,7 +11,7 @@ calculateImprovements(object, ...)
 \S4method{calculateImprovements}{mortalityTable.improvementFactors}(object, ..., Period = NULL, YOB = 1982)
 }
 \arguments{
-\item{object}{A pension table object (instance of a \code{\linkS4class{mortalityTable.improvementFactors}} class)}
+\item{object}{A mortality table object (instance of a \code{\linkS4class{mortalityTable.improvementFactors}} class)}
 
 \item{...}{Currently unused}
 
@@ -20,8 +20,11 @@ calculateImprovements(object, ...)
 \item{YOB}{Year of birth (either \code{Period} or \code{YOB} should be given)}
 }
 \description{
-Calculate the improvement factors for the given birth-year and the
-\code{\linkS4class{mortalityTable.improvementFactors}} object
+Returns the factors by which the base table is multiplied, one per age:
+for the period \code{Period}, or along the cohort of birth year \code{YOB}
+(age \eqn{x} in calendar year \code{YOB} + \eqn{x}). Improvements given as a
+matrix (row names = ages, column names = calendar years) are looked up by
+age and year; years outside the columns use the first or last column.
 }
 \section{Methods (by class)}{
 \itemize{

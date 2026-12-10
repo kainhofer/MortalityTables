@@ -9,13 +9,42 @@
 A cohort life table described by actual observations (data frame of PODs
 per year and age)
 }
+\details{
+The observations are given as a data frame \code{deathProbs} with one row
+per age (in the order of \code{ages}) and one column per observation year
+(in the order of \code{years}). Missing observations are \code{NA}.
+
+The period death probabilities of year \eqn{P} are the column of \eqn{P}, the
+cohort death probabilities of birth year \eqn{Y} are the diagonal (age
+\eqn{x} in year \eqn{Y + x}). If a requested year is not observed, the
+closest observation year is used instead and a warning is given.
+}
 \section{Slots}{
 
 \describe{
-\item{\code{deathProbs}}{The observed death probabilities (age-specific probability of dying within one year)}
+\item{\code{deathProbs}}{The observed death probabilities (age-specific probability
+of dying within one year): a data frame with one row per
+age and one column per year}
 
-\item{\code{years}}{The observation years}
+\item{\code{years}}{The observation years (columns of \code{deathProbs})}
 
-\item{\code{ages}}{The observation ages}
+\item{\code{ages}}{The observation ages (rows of \code{deathProbs})}
 }}
 
+\examples{
+obs = mortalityTable.observed(
+    name = "Observed mortality (DEMO)",
+    ages = 60:62, years = 2000:2002,
+    deathProbs = data.frame(
+        "2000" = c(0.010, 0.012, 0.014),
+        "2001" = c(0.009, 0.011, 0.013),
+        "2002" = c(0.008, 0.010, 0.012),
+        check.names = FALSE))
+# The column of year 2001:
+periodDeathProbabilities(obs, Period = 2001)
+# Birth year 1940: ages 60, 61, 62 in the years 2000, 2001, 2002 (diagonal)
+deathProbabilities(obs, YOB = 1940)
+# Year 2010 is not observed: the closest year 2002 is used (with a warning)
+suppressWarnings(periodDeathProbabilities(obs, Period = 2010))
+
+}

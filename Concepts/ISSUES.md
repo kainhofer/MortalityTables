@@ -36,10 +36,8 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
-- [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 - [MT-046](#mt-046) — No automated tests *(High, Process)*
-- [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 
 ### Deferred issues
 
@@ -88,12 +86,14 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
 - [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
+- [MT-041](#mt-041) — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict *(Low, Parametric tables)*
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
 - [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
 - [MT-047](#mt-047) — R CMD check WARNING: `agesJoint` undocumented, stale `age` parameter *(Low, Documentation)*
 - [MT-048](#mt-048) — R CMD check NOTE: LICENSE is the full MIT text instead of the DCF stub *(Low, Packaging)*
 - [MT-049](#mt-049) — R CMD check NOTE: untracked `International_Tables_List.Rmd` has no vignette engine *(Low, Packaging)*
+- [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
@@ -1051,7 +1051,7 @@ components, or correct the documentation.
 **Resolution (2026-12-11):** The observed method of `mT.cleanup()` keeps the column names (observation years) of the data frame and only resets the row names. New methods for `mortalityTable.mixed` (both components) and `mortalityTable.jointLives` (the tables of all lives). Regression tests in `tests/regressions.R`.
 
 <a id="mt-041"></a>
-### MT-041 — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict [Open]
+### MT-041 — Weibull/Makeham-Gompertz: constructor defaults differ from prototypes; docs contradict [Fixed]
 
 **Severity:** Low · **Area:** Parametric tables · *Code reading*
 
@@ -1068,6 +1068,8 @@ components, or correct the documentation.
 * Typo "dn" in the de Moivre description.
 
 **Suggested fix:** Align defaults and docs; document whether `q_ω` is closed.
+
+**Resolution (2026-12-11):** The Weibull prototype now matches the constructor defaults (`k = 1`, `n = 1`); the Makeham-Gompertz prototype already matched (its `B = 1`, `c = 1` default is documented as a placeholder with constant force 1). The `omega` docs say 120 for both. The class docs state that the parameters define the force of mortality and give the resulting `q_x = 1 - exp(-∫μ)`, and that the tables are not closed at `omega` (`q_ω < 1`), unlike de Moivre (`q_x = 1/(ω - x)`, closed). The typo in the de Moivre description is fixed. Regression test against a numerical integration of μ.
 
 <a id="mt-042"></a>
 ### MT-042 — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` [Open]
@@ -1233,7 +1235,7 @@ finished.
 **Resolution (2026-12-11):** `vignettes/International_Tables_List.Rmd` is an internal analysis document (overview of tables that could be included), not a vignette, so it and its rendered HTML are excluded from the build in `.Rbuildignore`. The file itself stays untracked.
 
 <a id="mt-050"></a>
-### MT-050 — Missing documentation and examples for several exported functions [Open]
+### MT-050 — Missing documentation and examples for several exported functions [Fixed]
 
 **Severity:** Low · **Area:** Documentation · *Code reading*
 
@@ -1251,6 +1253,8 @@ finished.
   each step.
 
 **Suggested fix:** Add short runnable examples and `@details` sections.
+
+**Resolution (2026-12-11):** Examples and details added: `mortalityTable.observed` (layout of `deathProbs`, period = column, cohort = diagonal, nearest-year rule with warning), `fitExpExtrapolation`, `pT.getSubTable`, `pT.calculateTotalMortality`/`pT.recalculateTotalMortality` (also: 100,000 starting actives, not 10,000), `mortalityTable.zeroes`/`once`/`onceAndFuture`, `mortalityTable.NA` (placeholder for missing tables). `mT.setTrend`/`mT.addTrend` already had an example (added with an earlier fix), and `deathProbabilitiesIndividual` already documents the sign convention of the age differences and the padding rules. The matrix form of the improvement factors (rows = ages with row names, columns named by calendar years, boundary columns reused) is documented in the class and in `calculateImprovements`. The parametric classes state that they model the force of mortality ([MT-041](#mt-041)), and `whittaker.mortalityTable` that it graduates `q_x` (or `log q_x`), not `m_x`. All new examples run.
 
 <a id="mt-051"></a>
 ### MT-051 — NEWS/DESCRIPTION not updated for changes after 2.0.6 [Fixed]

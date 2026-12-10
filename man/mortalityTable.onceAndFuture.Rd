@@ -18,5 +18,9 @@ mortalityTable.onceAndFuture(
 \item{ages}{The ages of the table}
 }
 \description{
-Generate a (deterministic) mortality table with all probabilities starting at a given age set to 1
+The probability is 0 below age \code{transitionAge} and 1 from that age on.
+}
+\examples{
+periodDeathProbabilities(mortalityTable.onceAndFuture(63, ages = 60:65), Period = 2020)
+
 }

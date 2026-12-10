@@ -12,6 +12,13 @@
 #' All ages with a death probability of \code{NA} will be
 #' interpolated in the Whittaker-Henderson method (see e.g. Lowrie)
 #'
+#' The graduation is applied directly to the annual death probabilities
+#' \eqn{q_x} stored in the table (or to their logarithms, if \code{log = TRUE}),
+#' not to central death rates \eqn{m_x} or forces of mortality. Convert
+#' central death rates to probabilities before graduating them (e.g.
+#' \eqn{q_x = 1 - \exp(-m_x)} under a constant force of mortality within each
+#' year of age). Smoothed values outside \eqn{[0, 1]} are capped.
+#'
 #' @param table Mortality table to be graduated. Must be an instance of
 #'              \code{mortalityTable.period} or a class derived from it
 #'              (or a list/array of such tables).

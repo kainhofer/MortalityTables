@@ -11,6 +11,16 @@ An object of class \code{mortalityTable.period} of length 1.
 mortalityTable.NA
 }
 \description{
-Empty mortality table indicating NA
+A placeholder for a missing table, e.g. to create an array of tables before
+the individual tables are assigned, or for a dimension (sex, collar, ...)
+without a published table. All its probabilities are \code{NA}.
+}
+\examples{
+tables = array(data = c(mortalityTable.NA), dim = 2,
+               dimnames = list(sex = c("m", "w")))
+tables[["m"]] = mortalityTable.deMoivre(100)
+# No table for women yet:
+periodDeathProbabilities(tables[["w"]], Period = 2020)
+
 }
 \keyword{datasets}

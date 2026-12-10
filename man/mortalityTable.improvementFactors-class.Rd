@@ -10,13 +10,24 @@ factors}
 A cohort life table, obtained by an improvement factor projection
 from a given base table (PODs for a given observation year).
 }
+\details{
+The death probability at age \eqn{x} in year \eqn{t > baseYear} is the base
+probability multiplied by \eqn{\prod_{s = baseYear}^{t-1} (1 - improvement_{x, s})}
+(and divided by the corresponding product for \eqn{t < baseYear}).
+}
 \section{Slots}{
 
 \describe{
 \item{\code{baseYear}}{The base year for the improvements (\code{baseTable}
 describes the death probabilities in this year)}
 
-\item{\code{improvement}}{Yearly improvement factors per age}
+\item{\code{improvement}}{Yearly improvement factors: either one value per age (or
+a single value for all ages), constant over time, or a
+matrix with one row per age (in the order of the ages,
+row names = ages, needed for the cohort probabilities) and one column per calendar year (column
+names = years). For years before the first or after the
+last column, the improvements of the first or last column
+are used.}
 }}
 
 \examples{

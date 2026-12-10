@@ -18,5 +18,11 @@ mortalityTable.once(
 \item{ages}{The ages of the table}
 }
 \description{
-Generate a (deterministic) mortality table with only one probability set to 1 (for the given age)
+The probability is 1 at age \code{transitionAge} and 0 at all other ages.
+Useful e.g. as the retirement probability of a pension table, where
+everyone still active retires at the same age.
+}
+\examples{
+periodDeathProbabilities(mortalityTable.once(63, ages = 60:65), Period = 2020)
+
 }

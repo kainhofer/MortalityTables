@@ -866,8 +866,16 @@ mT.setDimInfo = function(tbl, ..., append = TRUE) {
 #'  from the pension table, using the keys given above. The returned object is
 #'  also a \code{mortalityTable} object.
 #'
-#' @param table a \code{pensionTable} object
-#' @param subtable the key describing the desired subtable (see above for the full list)
+#' @param table a \code{pensionTable} object (or a list or array of pension tables)
+#' @param subtable the key describing the desired subtable (see above for the
+#'                 full list). For several keys, a list of the sub-tables is
+#'                 returned.
+#'
+#' @examples
+#' pensionTables.load("USA_PensionPlan_RP2014")
+#' # Mortality of active males
+#' qx = pT.getSubTable(RP2014.male, "qx")
+#' periodDeathProbabilities(qx, Period = 2020, ages = 60:65)
 #'
 #' @export
 pT.getSubTable = function(table, subtable = "qx") {
@@ -1173,7 +1181,7 @@ setMethod("mT.cleanup", "pensionTable",
 #' sub-populations of actives, disabled and old-age pensioners. The overall
 #' mortality is the mortality that results when one discards the additional information
 #' about the state and just observes deaths. Internally, the overall mortality
-#' is calculated by starting from 10,000 actives and applying the transition dynamics
+#' is calculated by starting from 100,000 actives and applying the transition dynamics
 #' of the pension table to the sub-populations.
 #'
 #' For a detailed description, see e.g. the documentation of the Austrian pension
@@ -1184,6 +1192,17 @@ setMethod("mT.cleanup", "pensionTable",
 #'
 #' @param object a \code{pensionTable} object
 #' @param ... (unused)
+#'
+#' @return \code{pT.calculateTotalMortality} returns the vector of the overall
+#'         death probabilities in the base year of the table, for the ages of
+#'         the active mortality \code{qx}.
+#'
+#' @examples
+#' pensionTables.load("USA_PensionPlan_RP2014")
+#' # RP2014 does not publish a total mortality (qgx is 0), so calculate it
+#' head(pT.calculateTotalMortality(RP2014.male))
+#' RP2014.male.qg = pT.recalculateTotalMortality(RP2014.male)
+#' periodDeathProbabilities(RP2014.male.qg@qgx, Period = 2014, ages = 60:65)
 #'
 #' @export
 pT.calculateTotalMortality = function(object, ...) {
@@ -1202,7 +1221,8 @@ pT.calculateTotalMortality = function(object, ...) {
 }
 
 #' @describeIn pT.calculateTotalMortality Calculate the total mortality of a
-#' pension table and assign it to the \code{qgx} slot of that table.
+#' pension table (or a list or array of pension tables) and assign it to the
+#' \code{qgx} slot of that table; returns the modified table.
 #'
 #' @export
 pT.recalculateTotalMortality = function(object, ...) {

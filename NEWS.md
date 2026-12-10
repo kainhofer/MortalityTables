@@ -125,6 +125,10 @@
     give clear errors.
   * `mT.cleanup()` keeps the observation years of observed tables and also
     cleans the components of mixed and joint-life tables.
+  * Documentation: parametric tables (force of mortality, not closed at
+    `omega`, consistent defaults), observed tables, improvement factor
+    matrices, Whittaker-Henderson graduation of `q_x`, and examples for
+    several functions.
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

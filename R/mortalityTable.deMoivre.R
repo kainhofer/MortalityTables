@@ -3,13 +3,15 @@ NULL
 
 #' Class mortalityTable.deMoivre - Mortality table with de Moivre's law
 #'
-#' A period life table with maximum age omega dn the time of death identically
-#' distributed on the interval [0, omega]. The only required slot is the maximum
+#' A period life table with maximum age omega and the time of death uniformly
+#' distributed on the interval [0, omega], i.e.
+#' \eqn{q_x = 1 / (\omega - x)}. The table is closed at \code{omega}
+#' (\eqn{q_\omega = 1}). The only required slot is the maximum
 #' age \code{omega}, all probabilities are calculated from it.
 #' Optionally, a name and loading can be passed (inherited from
 #' \code{\link{mortalityTable}}).
 #'
-#' @slot omega      Maximum age
+#' @slot omega      Maximum age (default: 100)
 #'
 #' @examples
 #' mm = mortalityTable.deMoivre(100)

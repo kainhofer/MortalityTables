@@ -12,5 +12,9 @@ mortalityTable.zeroes(name = "Zero mortality table", ages = 0:99)
 \item{ages}{The ages of the table}
 }
 \description{
-Generate a mortality table with all probabilities set to zero.
+Useful e.g. for a transition that does not occur in a pension table.
+}
+\examples{
+periodDeathProbabilities(mortalityTable.zeroes(ages = 60:65), Period = 2020)
+
 }

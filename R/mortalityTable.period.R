@@ -96,8 +96,13 @@ setValidity("mortalityTable.period", function(object) {
 
 #' Generate a mortality table with all probabilities set to zero.
 #'
+#' Useful e.g. for a transition that does not occur in a pension table.
+#'
 #' @param name The name of the table
 #' @param ages The ages of the table
+#'
+#' @examples
+#' periodDeathProbabilities(mortalityTable.zeroes(ages = 60:65), Period = 2020)
 #'
 #' @export
 mortalityTable.zeroes = function(name = "Zero mortality table", ages = 0:99) {
@@ -106,9 +111,16 @@ mortalityTable.zeroes = function(name = "Zero mortality table", ages = 0:99) {
 
 #' Generate a (deterministic) mortality table with only one probability set to 1 (for the given age)
 #'
+#' The probability is 1 at age \code{transitionAge} and 0 at all other ages.
+#' Useful e.g. as the retirement probability of a pension table, where
+#' everyone still active retires at the same age.
+#'
 #' @param transitionAge The age where the deterministic transition occurs
 #' @param name The name of the table
 #' @param ages The ages of the table
+#'
+#' @examples
+#' periodDeathProbabilities(mortalityTable.once(63, ages = 60:65), Period = 2020)
 #'
 #' @export
 mortalityTable.once = function(transitionAge, name = "Deterministic mortality table", ages = 0:99) {
@@ -121,9 +133,14 @@ mortalityTable.once = function(transitionAge, name = "Deterministic mortality ta
 
 #' Generate a (deterministic) mortality table with all probabilities starting at a given age set to 1
 #'
+#' The probability is 0 below age \code{transitionAge} and 1 from that age on.
+#'
 #' @param transitionAge The age where the deterministic transition occurs
 #' @param name The name of the table
 #' @param ages The ages of the table
+#'
+#' @examples
+#' periodDeathProbabilities(mortalityTable.onceAndFuture(63, ages = 60:65), Period = 2020)
 #'
 #' @export
 mortalityTable.onceAndFuture = function(transitionAge, name = "Deterministic mortality table", ages = 0:99) {
@@ -136,6 +153,21 @@ mortalityTable.onceAndFuture = function(transitionAge, name = "Deterministic mor
 
 
 #' Empty mortality table indicating NA
+#'
+#' A placeholder for a missing table, e.g. to create an array of tables before
+#' the individual tables are assigned, or for a dimension (sex, collar, ...)
+#' without a published table. All its probabilities are \code{NA}.
+#'
+#' @docType data
+#' @format An object of class \code{mortalityTable.period} of length 1.
+#' @keywords datasets
+#'
+#' @examples
+#' tables = array(data = c(mortalityTable.NA), dim = 2,
+#'                dimnames = list(sex = c("m", "w")))
+#' tables[["m"]] = mortalityTable.deMoivre(100)
+#' # No table for women yet:
+#' periodDeathProbabilities(tables[["w"]], Period = 2020)
 #'
 #' @export
 mortalityTable.NA = mortalityTable.period(name = NA_character_, ages = NA_integer_, deathProbs = NA_real_)
