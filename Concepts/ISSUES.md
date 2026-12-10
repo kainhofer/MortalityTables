@@ -35,7 +35,6 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
-- [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
 - [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
 - [MT-040](#mt-040) — `mT.cleanup` strips observed-table column names; docs promise a mixed-table method *(Low, Utilities)*
@@ -88,6 +87,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-034](#mt-034) — `fillAges` never sets names *(Low, Core helper)*
 - [MT-035](#mt-035) — `setModification` generic default is a number, not a function *(Low, Core API)*
 - [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
+- [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
 - [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
@@ -974,7 +974,7 @@ into a helper used by both methods. Document the convention.
 **Resolution (2026-12-11):** The retirement table is built by one internal helper `pensionRetirementTable()` used by the cohort and the period method; the duplicated validation is gone, so an invalid `retirement` gives one warning. The convention (retirement age r: transition with probability 1 at age r - 1, retired from the start of age r) is documented in both methods. Regression test.
 
 <a id="mt-037"></a>
-### MT-037 — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column [Open]
+### MT-037 — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column [Fixed]
 
 **Severity:** Low · **Area:** Age-shift tables · *Reproduced*
 
@@ -992,6 +992,8 @@ into a helper used by both methods. Document the convention.
 **Suggested fix:** Return a shift of 0 when no shifts are defined. Shift by age lookup
 with `fillAges`, padding with the boundary value. Accept either representation and
 document it. Validate that shifts are integers.
+
+**Resolution (2026-12-11):** `ageShift()` uses an internal `ageShiftTable()` that accepts both representations (birth years as row names, as created by `generateAgeShift`, or a column `YOB`; shifts in the column `shifts` or the first other column) and works as a step function (before the first birth year: first shift, after the last: last shift, in between: the previous given birth year). Without shifts (e.g. the prototype) the shift is 0. A validity check requires numeric, unique birth years and whole-number shifts; `NA` shifts stay allowed, because the DAV 2004-R 1st-order shifts are undefined for early birth years. `shiftedProbabilities()` pads below the first age with the first probability (previously 0), as above the last age. This changes 96 of 2270 bundled evaluations, all at the youngest ages (at most the first 13) of the age-shift tables (AVÖ 1996-R, AVÖ 2005-R, DAV 1994-R, DAV 2004-R, EROM/EROF G1950), where the value was 0 before. The slot documentation describes both representations; the broken roxygen line in the class description is fixed. Regression tests; the MT-013 test now expects the first probability below the table.
 
 <a id="mt-038"></a>
 ### MT-038 — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) [Open]

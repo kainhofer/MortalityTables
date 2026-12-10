@@ -138,12 +138,13 @@ expectEqual(transitions$api, 0)
 
 # MT-013: period probabilities of age-shift tables use the shift of each age's
 # birth year; they agree with the cohort probabilities on the diagonal.
-# In 2020, ages 60..64 (born 1960..1956) use the base table at 58, 60, 62, 64, 66.
+# In 2020, ages 60..64 (born 1960..1956) use the base table at 58, 60, 62, 64, 66
+# (outside the table: the first / last probability, see MT-037).
 shifted = mortalityTable.ageShift(ages = 60:64, deathProbs = (1:5) / 10,
     ageShifts = data.frame(shifts = c(2, 1, 0, -1, -2), row.names = 1956:1960))
-expectEqual(periodDeathProbabilities(shifted, Period = 2020), c(0, 0.1, 0.3, 0.5, 0.5))
+expectEqual(periodDeathProbabilities(shifted, Period = 2020), c(0.1, 0.1, 0.3, 0.5, 0.5))
 expectEqual(sapply(60:64, function(x) deathProbabilities(shifted, YOB = 2020 - x, ages = x)),
-            c(0, 0.1, 0.3, 0.5, 0.5))
+            c(0.1, 0.1, 0.3, 0.5, 0.5))
 expectEqual(periodDeathProbabilities(shifted, Period = 2020, ages = c(63, 65)), c(0.5, NA))
 
 # MT-014: Makeham-Gompertz with c = 1 has the constant force of mortality A + B
@@ -397,3 +398,24 @@ filledArray = mT.fillAges(array(list(p60, NA), dim = 2), newAges)
 stopifnot(identical(ages(filledArray[[1]]), newAges), is.na(filledArray[[2]]))
 setClass("unsupportedTable", contains = "mortalityTable")
 expectError(mT.fillAges(new("unsupportedTable"), newAges))
+
+# MT-037: age-shift tables without shifts use shift 0; shifts below the first
+# age use the first probability; birth years as a column or as row names
+noShifts = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3))
+stopifnot(ageShift(noShifts, YOB = 1980) == 0, ageShift(mortalityTable.ageShift(), YOB = 1980) == 0)
+expectEqual(deathProbabilities(noShifts, YOB = 1980), c(0.1, 0.2, 0.3))
+byColumn = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+    ageShifts = data.frame(YOB = c(1960, 1950), shifts = c(-1, 1)))
+expectEqual(vapply(c(1940, 1950, 1955, 1960, 1990), function(y) ageShift(byColumn, YOB = y), numeric(1)),
+            c(1, 1, 1, -1, -1))
+expectEqual(deathProbabilities(byColumn, YOB = 1960), c(0.1, 0.1, 0.2))
+expectEqual(deathProbabilities(byColumn, YOB = 1950), c(0.2, 0.3, 0.3))
+byRowNames = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+    ageShifts = generateAgeShift(initial = 1, YOBs = c(1950, 1960, 1970), step = -2))
+expectEqual(deathProbabilities(byRowNames, YOB = 1965), deathProbabilities(byColumn, YOB = 1965))
+# Shifts must be whole numbers (NA = no shift defined for that birth year)
+expectError(mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+    ageShifts = data.frame(YOB = 1960, shifts = 0.5)))
+undefinedCohort = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+    ageShifts = data.frame(YOB = c(1950, 1960), shifts = c(NA, 0)))
+stopifnot(all(is.na(deathProbabilities(undefinedCohort, YOB = 1950))))

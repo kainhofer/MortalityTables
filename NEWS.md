@@ -112,6 +112,13 @@
     factors were recycled against the new ages, observed tables were broken,
     and mixed/joint-life tables were returned unchanged. Unsupported classes
     give an error.
+  * Age-shift tables: below the first age of the base table, the probability
+    at the first age is used (previously 0; this changes the youngest ages of
+    the bundled age-shift tables, e.g. AVÖ 2005-R, DAV 2004-R, EROM/EROF G1950).
+    Tables without shifts use shift 0. The birth years can be given as row
+    names or as a column `YOB`; birth years between the given ones use the
+    shift of the previous one. Shifts must be whole numbers (`NA` = not
+    defined).
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality
