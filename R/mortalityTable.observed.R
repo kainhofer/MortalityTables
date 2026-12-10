@@ -92,21 +92,25 @@ setMethod("periodDeathProbabilities", "mortalityTable.observed",
 #'                                life table given the birth year (if needed)
 setMethod("deathProbabilities","mortalityTable.observed",
           function(object,  ..., ages = NULL, YOB = 1975) {
+              givenAges = ages(object)
               if (is.null(ages)) {
-                  ages = ages(object);
+                  ages = givenAges;
               }
-              years = YOB + ages;
+              # Determine the cohort probabilities for all ages of the table, so
+              # that loading and modification are applied to the full age vector.
+              # The requested ages are selected only at the end.
+              years = YOB + givenAges;
               yearcols = sapply(years, function(y) which.min(abs(object@years - y)))
-              agerows = match(ages, object@ages)
 
-              ## Check if all desired years are available
-              if (sum(abs(object@years[yearcols] - years)) > 0) {
-                  warning("deathProbabilities: Not all observation years ", findIntRuns(years),
+              ## Check if all desired years are available (only for the requested ages)
+              requested = givenAges %in% ages
+              if (any(object@years[yearcols[requested]] != years[requested])) {
+                  warning("deathProbabilities: Not all observation years ", findIntRuns(years[requested]),
                           " of observed mortalityTable are available, using closest observations.\nAvailable periods: ", findIntRuns(object@years))
               }
 
-              qx = object@deathProbs[cbind(agerows, yearcols)] * (1 + object@loading);
-              fillAges(object@modification(qx), givenAges = ages(object), neededAges = ages)
+              qx = object@deathProbs[cbind(seq_along(givenAges), yearcols)] * (1 + object@loading);
+              fillAges(object@modification(qx), givenAges = givenAges, neededAges = ages)
           })
 
 

@@ -13,10 +13,12 @@
 #' @export  fillAges
 fillAges = function(probs = c(), givenAges = c(), neededAges = NULL, fill = NA_real_) {
     if (!is.null(neededAges)) {
-        # initialize result with NA, then fill in all known ages from probs
+        # initialize result with the fill value, then fill in all known ages
+        # from probs (looked up per requested age, so duplicates are allowed)
         result = rep(fill, length(neededAges))
-        providedAges = intersect(neededAges, givenAges)
-        result[match(providedAges, neededAges)] = probs[match(providedAges, givenAges)]
+        idx = match(neededAges, givenAges)
+        found = !is.na(idx)
+        result[found] = probs[idx[found]]
         result
     } else {
         probs

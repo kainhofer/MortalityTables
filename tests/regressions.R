@@ -92,6 +92,18 @@ fixture = mortalityTable.trendProjection(ages = 60:62, baseYear = 2020,
     deathProbs = c(0.10, 0.12, 0.15), trend = rep(log(2), 3))
 expectEqual(mortalityImprovement(fixture, Period = 2021, ages = 61), log(2))
 
+# MT-007: observed tables return the requested ages (in the requested order),
+# and the modification function gets the full age vector
+observedQ = mortalityTable.observed(ages = 0:3, years = 2000:2001,
+    deathProbs = data.frame(`2000` = c(0.1, 0.2, 0.3, 0.4), `2001` = c(0.11, 0.21, 0.31, 0.41), check.names = FALSE))
+expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = c(3, 2, 9)), c(0.41, 0.3, NA))
+expectEqual(deathProbabilities(observedQ, YOB = 1998, ages = 2), periodDeathProbabilities(observedQ, Period = 2000, ages = 2))
+byPosition = setModification(observedQ, modification = function(qx) qx * seq_along(qx))
+expectEqual(deathProbabilities(byPosition, YOB = 1998, ages = 3), 0.41 * 4)
+# fillAges looks up each requested age, so duplicated ages are returned repeatedly
+expectEqual(suppressWarnings(deathProbabilities(observedQ, YOB = 1998, ages = c(2, 1, 2, 5))), c(0.3, 0.2, 0.3, NA))
+expectEqual(fillAges(c(0.1, 0.2), givenAges = 60:61, neededAges = c(61, 59, 61), fill = 0), c(0.2, 0, 0.2))
+
 # MT-035: setModification without a function removes the modification
 modified = setModification(p60, modification = function(qx) pmax(qx, 0.25))
 expectEqual(deathProbabilities(setModification(modified)), c(0.1, 0.2, 0.3))

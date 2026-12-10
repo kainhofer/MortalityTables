@@ -18,6 +18,10 @@
   * `mortalityImprovement()` and `lifeTable()` accept an `ages` argument,
     `mortalityComparisonTable()` an `na.rm` argument
   * `setModification()` without a function removes the modification
+  * Observed tables return the correct cohort probabilities for explicitly
+    requested `ages` (previously `NA`)
+  * `fillAges()` also returns ages that are requested more than once
+    (previously `NA` for the repetitions)
   * Austrian observed population tables load without the tidyverse
   * pracma, MortalityLaws and lifecontingencies are now suggested packages;
     pracma is no longer imported
