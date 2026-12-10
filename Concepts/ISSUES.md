@@ -34,10 +34,8 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
-- [MT-021](#mt-021) — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers *(Medium, Pension tables)*
 - [MT-023](#mt-023) — `mT.fillAges` misaligns improvement factors; no-op/garbage for other classes *(Medium, Utilities)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
-- [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-037](#mt-037) — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column *(Low, Age-shift tables)*
 - [MT-038](#mt-038) — `fitExpExtrapolation` edge cases (last index, first index, non-positive values) *(Low, Utilities)*
 - [MT-039](#mt-039) — Loader warnings are duplicated, garbled, or followed by an error *(Low, Loader)*
@@ -76,6 +74,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-018](#mt-018) — Loading `"*"` aborts when optional packages are missing *(Medium, Loader / data)*
 - [MT-019](#mt-019) — MP2014 CSV files actually contain Scale MP-2016 *(Medium, Data provenance)*
 - [MT-020](#mt-020) — `generateAgeShift` fails for equally spaced birth years *(Medium, Age-shift tables)*
+- [MT-021](#mt-021) — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers *(Medium, Pension tables)*
 - [MT-022](#mt-022) — `mT.switchover` combines tables positionally and ignores the target's projection *(Medium, Utilities)*
 - [MT-024](#mt-024) — `mT.extrapolateTrendExp` treats `idx` as a vector index, docs say age *(Medium, Utilities)*
 - [MT-025](#mt-025) — `mT.setTrend` defaults the base year to 0 and yields `NA` for uncovered ages *(Medium, Utilities)*
@@ -88,6 +87,7 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 - [MT-033](#mt-033) — `mortalityImprovement` fails when `ages` is passed *(Low, Trend helpers)*
 - [MT-034](#mt-034) — `fillAges` never sets names *(Low, Core helper)*
 - [MT-035](#mt-035) — `setModification` generic default is a number, not a function *(Low, Core API)*
+- [MT-036](#mt-036) — `transitionProbabilities` validates `retirement` twice and warns twice *(Low, Pension tables)*
 - [MT-043](#mt-043) — Whittaker example smooths the wrong table; obscure errors for unsupported classes *(Low, Smoothing)*
 - [MT-044](#mt-044) — Dependency declarations: unused `pracma`, `ggplot2` in Depends, optional packages under Enhances *(Low, Packaging)*
 - [MT-045](#mt-045) — Documentation errors and typos (slot names, missing `@examples`, wrong titles) *(Low, Documentation)*
@@ -671,7 +671,7 @@ work.
 **Resolution (2026-12-10):** `generateAgeShift()` uses `rep(…, times = lns)`. Regression test with equally spaced birth years.
 
 <a id="mt-021"></a>
-### MT-021 — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers [Open]
+### MT-021 — `pT.setDimInfo` stores dimensions in the wrong place; `yx` sub-table skipped by pension helpers [Fixed]
 
 **Severity:** Medium · **Area:** Pension tables · *Reproduced*
 
@@ -687,6 +687,8 @@ work.
 **Suggested fix:** Use `tbl@data$dim` as in `mT.setDimInfo`. Iterate over a single
 list of sub-table slot names (including `yx`) shared by all pension helpers. When
 rounding `yx`, remember that it holds an age difference, not a probability.
+
+**Resolution (2026-12-11):** All pension helpers loop over one internal list of sub-table slots (`pensionTableSubtables`, including `yx`): `pT.setDimInfo`, `mT.round` and `mT.cleanup`. `pT.setDimInfo` stores the dimensions of the pension table in `data$dim` and keeps its other `data` entries (also with `append = FALSE`). Rounding `yx` (a `mortalityTable.ageValues` since [MT-060](#mt-060)) rounds the ages to `digits` decimals, which is harmless. Regression test.
 
 <a id="mt-022"></a>
 ### MT-022 — `mT.switchover` combines tables positionally and ignores the target's projection [Fixed]
@@ -952,7 +954,7 @@ assigned to a `function` slot.
 **Resolution (2026-12-10):** Default is `identity`, documented as removing the modification. Regression test.
 
 <a id="mt-036"></a>
-### MT-036 — `transitionProbabilities` validates `retirement` twice and warns twice [Open]
+### MT-036 — `transitionProbabilities` validates `retirement` twice and warns twice [Fixed]
 
 **Severity:** Low · **Area:** Pension tables · *Reproduced*
 
@@ -966,6 +968,8 @@ the start of age `retirement`) is not documented.
 
 **Suggested fix:** Remove the second block. Factor the retirement table construction
 into a helper used by both methods. Document the convention.
+
+**Resolution (2026-12-11):** The retirement table is built by one internal helper `pensionRetirementTable()` used by the cohort and the period method; the duplicated validation is gone, so an invalid `retirement` gives one warning. The convention (retirement age r: transition with probability 1 at age r - 1, retired from the start of age r) is documented in both methods. Regression test.
 
 <a id="mt-037"></a>
 ### MT-037 — Age-shift edge cases: empty prototype, negative shift padding, docs describe a `YOB` column [Open]

@@ -616,7 +616,7 @@ mT.fitExtrapolationLaw = function(table, method = "LF2", law = "HP",
 #' risk, etc. These additional dimensions are stored in the \code{tbl@data} list
 #' and will be used by plotMortalityTables and similar functions.
 #' \code{pT.setDimInfo} works just like \code{mT.setDimInfo}, except that it sets
-#' the information for all sub-tables of the pension table at the same time.
+#' the information for the pension table and all its sub-tables at the same time.
 #'
 #' @param tbl The \code{pensionTable} object to assign dimensional information
 #' @param ... The dimensional information as named arguments. All names except tbl and append are allowed.
@@ -640,21 +640,16 @@ pT.setDimInfo = function(tbl, ..., append = TRUE) {
     if (!is(tbl, "pensionTable"))
         stop("First argument must be a pensionTable or a list of pensionTable objects.")
 
+    # The pension table itself stores the dimensions like all other tables (in
+    # tbl@data$dim, used by the plotting functions); other data is kept
     if (append) {
-        tbl@data[names(list(...))] = list(...)
+        tbl@data$dim[names(list(...))] = list(...)
     } else {
-        tbl@data = list(...)
+        tbl@data$dim = list(...)
     }
-
-    tbl@qx = mT.setDimInfo(tbl@qx, ..., append = append)
-    tbl@ix = mT.setDimInfo(tbl@ix, ..., append = append)
-    tbl@qix = mT.setDimInfo(tbl@qix, ..., append = append)
-    tbl@rx = mT.setDimInfo(tbl@rx, ..., append = append)
-    tbl@apx = mT.setDimInfo(tbl@apx, ..., append = append)
-    tbl@qpx = mT.setDimInfo(tbl@qpx, ..., append = append)
-    tbl@hx = mT.setDimInfo(tbl@hx, ..., append = append)
-    tbl@qwy = mT.setDimInfo(tbl@qwy, ..., append = append)
-    tbl@qgx = mT.setDimInfo(tbl@qgx, ..., append = append)
+    for (subtable in pensionTableSubtables) {
+        slot(tbl, subtable) = mT.setDimInfo(slot(tbl, subtable), ..., append = append)
+    }
     tbl
 }
 
@@ -924,15 +919,9 @@ setMethod("mT.round", "list",
 #' @describeIn mT.round Round all components of a pensionTable to a given number of digits
 setMethod("mT.round", "pensionTable",
           function(object, digits = 8) {
-              object@qx = mT.round(object@qx, digits = digits)
-              object@ix = mT.round(object@ix, digits = digits)
-              object@qix = mT.round(object@qix, digits = digits)
-              object@rx = mT.round(object@rx, digits = digits)
-              object@apx = mT.round(object@apx, digits = digits)
-              object@qpx = mT.round(object@qpx, digits = digits)
-              object@hx = mT.round(object@hx, digits = digits)
-              object@qwy = mT.round(object@qwy, digits = digits)
-              object@qgx = mT.round(object@qgx, digits = digits)
+              for (subtable in pensionTableSubtables) {
+                  slot(object, subtable) = mT.round(slot(object, subtable), digits = digits)
+              }
               object
           })
 
@@ -1011,19 +1000,13 @@ setMethod("mT.cleanup", "list",
               lapply(object, mT.cleanup)
           })
 
-#' @describeIn mT.cleanup Clean up and remove all non-essential data from the mortalityTable objects stored in the array
+#' @describeIn mT.cleanup Clean up and remove all non-essential data from the pension table and all its sub-tables
 setMethod("mT.cleanup", "pensionTable",
           function(object) {
               object = callNextMethod()
-              object@qx = mT.cleanup(object@qx)
-              object@ix = mT.cleanup(object@ix)
-              object@qix = mT.cleanup(object@qix)
-              object@rx = mT.cleanup(object@rx)
-              object@apx = mT.cleanup(object@apx)
-              object@qpx = mT.cleanup(object@qpx)
-              object@hx = mT.cleanup(object@hx)
-              object@qwy = mT.cleanup(object@qwy)
-              object@qgx = mT.cleanup(object@qgx)
+              for (subtable in pensionTableSubtables) {
+                  slot(object, subtable) = mT.cleanup(slot(object, subtable))
+              }
               object
           })
 

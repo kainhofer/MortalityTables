@@ -99,6 +99,12 @@
   * pracma, MortalityLaws and lifecontingencies are now suggested packages;
     pracma is no longer imported
   * Add regression tests, documentation fixes
+  * Pension tables: `pT.setDimInfo()` stores the dimensions in `data$dim` (as
+    `mT.setDimInfo()` and the plotting functions expect) and keeps the other
+    entries of `data`; `pT.setDimInfo()`, `mT.round()` and `mT.cleanup()` now
+    also handle the `yx` sub-table
+  * `transitionProbabilities()`: an invalid `retirement` argument gives one
+    warning instead of two; the meaning of a retirement age is documented
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

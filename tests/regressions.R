@@ -336,3 +336,28 @@ expectEqual(mT.scaleProbs(ageDifferences, 2)@deathProbs, c(-6, 4))
 translateWarning = tryCatch(mT.translate(backwards, 2010), warning = function(w) w)
 stopifnot(inherits(translateWarning, "warning"), grepl("61", conditionMessage(translateWarning)))
 validObject(suppressWarnings(mT.translate(backwards, 2010)))
+
+# MT-021: pT.setDimInfo stores the dimensions in data$dim (other data is kept),
+# and the pension helpers include the yx sub-table
+pensionDim = pensionYx
+pensionDim@data = list(source = "test")
+pensionDim = pT.setDimInfo(pensionDim, sex = "m")
+stopifnot(identical(pensionDim@data$dim$sex, "m"), identical(pensionDim@data$source, "test"),
+          identical(pensionDim@yx@data$dim$sex, "m"))
+pensionDim = pT.setDimInfo(pensionDim, collar = "all", append = FALSE)
+stopifnot(identical(pensionDim@data$dim, list(collar = "all")), identical(pensionDim@data$source, "test"),
+          identical(pensionDim@yx@data$dim, list(collar = "all")))
+pensionRound = pensionYx
+pensionRound@yx@deathProbs = c(57.123, 58.456, 59.789)
+pensionRound@yx@data$raw = 1
+expectEqual(mT.round(pensionRound, 1)@yx@deathProbs, c(57.1, 58.5, 59.8))
+stopifnot(is.null(mT.cleanup(pensionRound)@yx@data$raw))
+
+# MT-036: an invalid retirement argument gives a single warning; a retirement
+# age r means a transition at age r - 1 (retired from the start of age r on)
+nWarnings = 0
+withCallingHandlers(transitionProbabilities(pension60, YOB = 1960, retirement = "x"),
+                    warning = function(w) { nWarnings <<- nWarnings + 1; invokeRestart("muffleWarning") })
+stopifnot(nWarnings == 1)
+expectEqual(transitionProbabilities(pension60, YOB = 1960, retirement = 62)$ap, c(0, 1, 0))
+expectEqual(periodTransitionProbabilities(pension60, Period = 2020, retirement = 62)$ap, c(0, 1, 0))

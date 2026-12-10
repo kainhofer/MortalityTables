@@ -21,7 +21,7 @@ population, observation year, type of data (raw, smoothed), country, type of
 risk, etc. These additional dimensions are stored in the \code{tbl@data} list
 and will be used by plotMortalityTables and similar functions.
 \code{pT.setDimInfo} works just like \code{mT.setDimInfo}, except that it sets
-the information for all sub-tables of the pension table at the same time.
+the information for the pension table and all its sub-tables at the same time.
 }
 \examples{
 # For examples, please see the \code{mT.setDimInfo} function.

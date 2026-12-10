@@ -99,6 +99,32 @@ pensionTable = setClass(
     contains = "mortalityTable"
 )
 
+# The slots of a pension table that hold its sub-tables. Helpers that apply a
+# function to all sub-tables (pT.setDimInfo, mT.round, mT.cleanup, ...) use this
+# list, so that no sub-table is forgotten.
+pensionTableSubtables = c("qx", "ix", "qix", "rx", "apx", "qpx", "hx", "qwy", "yx", "qgx")
+
+# The retirement probabilities used for the transition probabilities: the table
+# of the pension table, or the override 'retirement' (a table or a single
+# retirement age r). A retirement age r means a transition with probability 1 at
+# age r - 1, so that the person is retired from the start of age r on.
+pensionRetirementTable = function(object, retirement, ages) {
+    if (is.null(retirement)) {
+        object@apx
+    } else if (is(retirement, "mortalityTable")) {
+        retirement
+    } else if (is.numeric(retirement) && length(retirement) == 1) {
+        mortalityTable.once(transitionAge = retirement - 1, ages = ages,
+                            name = paste0("Retirement at age ", retirement))
+    } else {
+        warning("transitionProbabilities: Invalid value for argument retirement. ",
+                "Allowed are only: numeric (retirement age) or mortalityTable ",
+                "(retirement probabilities). Given: ", paste(format(retirement), collapse = ", "),
+                call. = FALSE)
+        mortalityTable.zeroes(ages = ages)
+    }
+}
+
 #' Return all transition probabilities of the pension table (generational probabilities)
 #'
 #' @param object A pension table object (instance of a \code{\linkS4class{pensionTable}} class)
@@ -114,7 +140,10 @@ pensionTable = setClass(
 #'                      array containing transition matrices
 #' @param retirement Override the retirement transition probabilities of the
 #'                   pension table. Possible values are:\itemize{
-#'                     \item Single age (describing a deterministic retirement at the given age)
+#'                     \item Single age \eqn{r} (deterministic retirement at age \eqn{r}:
+#'                           the transition happens with probability 1 at age
+#'                           \eqn{r-1}, so the person is retired from the start
+#'                           of age \eqn{r} on)
 #'                     \item mortalityTable object: transition probabilities for retirement
 #'                   }
 #' @param invalids.retire Override the \code{\linkS4class{pensionTable}}'s
@@ -148,36 +177,8 @@ setMethod("transitionProbabilities", "pensionTable",
               i   = deathProbabilities(object@ix, ..., ages = ages, YOB = YOB);
               qi  = deathProbabilities(object@qix, ..., ages = ages, YOB = YOB);
               r   = deathProbabilities(object@rx, ..., ages = ages, YOB = YOB);
-              apTab = object@apx
-              if (!missing(retirement) && !is.null(retirement)) {
-                  if (inherits(retirement, "mortalityTable")) {
-                      apTab = retirement
-                  } else if (is.numeric(retirement) && length(retirement) == 1) {
-                      # Single retirement age given
-                      apTab = mortalityTable.once(
-                          transitionAge = retirement - 1, ages = x,
-                          name = paste("Retirement at age ", retirement))
-                  } else {
-                      warning("transitionProbabilities: Invalid value for ",
-                              "argument retirement. Allowed are only: numeric ",
-                              "(retirement age) or mortalityTable (retirement ",
-                              "probabilities). Given: ", retirement);
-                      apTab = mortalityTable.zeroes(ages = x)
-                  }
-              }
+              apTab = pensionRetirementTable(object, retirement, ages = x)
               ap  = deathProbabilities(apTab, ..., ages = ages, YOB = YOB);
-
-              if (!missing(retirement) && !is.null(retirement)) {
-                  if (inherits(retirement, "mortalityTable")) {
-                  } else if (is.numeric(retirement) && length(retirement) == 1) {
-                  } else {
-                      warning("transitionProbabilities: Invalid value for ",
-                              "argument retirement. Allowed are only: numeric ",
-                              "(retirement age) or mortalityTable (retirement ",
-                              "probabilities). Given: ", retirement);
-                      apTab = mortalityTable.zeroes(ages = x)
-                  }
-              }
               if (invalids.retire) {
                   api = ap
               } else {
@@ -202,9 +203,13 @@ setMethod("transitionProbabilities", "pensionTable",
 #' @param Period Observation year
 #' @param ... Currently unused
 #' @param ages Desired age range (if NULL, the probabilities of the age range provided by the table will be returned), missing ages will be filled with NA
-#' @param retirement Override the retirement transition probabilities of the pension table. Possible values are:\itemize{
-#'                   \item Single age (describing a deterministic retirement at the given age)
-#'                   \item mortalityTable object: transition probabilities for retirement
+#' @param retirement Override the retirement transition probabilities of the
+#'                   pension table. Possible values are:\itemize{
+#'                     \item Single age \eqn{r} (deterministic retirement at age \eqn{r}:
+#'                           the transition happens with probability 1 at age
+#'                           \eqn{r-1}, so the person is retired from the start
+#'                           of age \eqn{r} on)
+#'                     \item mortalityTable object: transition probabilities for retirement
 #'                   }
 #' @param invalids.retire Override the \code{\linkS4class{pensionTable}}'s
 #'                        \code{invalids.retire} flag, which indicates whether
@@ -234,23 +239,7 @@ setMethod("periodTransitionProbabilities", "pensionTable",
               i   = periodDeathProbabilities(object@ix, ..., ages = ages, Period = Period);
               qi  = periodDeathProbabilities(object@qix, ..., ages = ages, Period = Period);
               r   = periodDeathProbabilities(object@rx, ..., ages = ages, Period = Period);
-              apTab = object@apx
-              if (!missing(retirement) && !is.null(retirement)) {
-                  if (inherits(retirement, "mortalityTable")) {
-                      apTab = retirement
-                  } else if (is.numeric(retirement) && length(retirement) == 1) {
-                      # Single retirement age given
-                      apTab = mortalityTable.once(
-                          transitionAge = retirement - 1, ages = x,
-                          name = paste("Retirement at age ", retirement))
-                  } else {
-                      warning("transitionProbabilities: Invalid value for ",
-                              "argument retirement. Allowed are only: numeric ",
-                              "(retirement age) or mortalityTable (retirement ",
-                              "probabilities). Given: ", retirement);
-                      apTab = mortalityTable.zeroes(ages = x)
-                  }
-              }
+              apTab = pensionRetirementTable(object, retirement, ages = x)
               ap = periodDeathProbabilities(apTab, ..., ages = ages, Period = Period)
               if (invalids.retire) {
                   api = ap

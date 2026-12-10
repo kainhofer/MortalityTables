@@ -62,7 +62,7 @@ or mixed tables), all components are cleaned.
 
 \item \code{mT.cleanup(list)}: Clean up and remove all non-essential data from the mortalityTable objects stored in the list
 
-\item \code{mT.cleanup(pensionTable)}: Clean up and remove all non-essential data from the mortalityTable objects stored in the array
+\item \code{mT.cleanup(pensionTable)}: Clean up and remove all non-essential data from the pension table and all its sub-tables
 
 \item \code{mT.cleanup(mortalityTable.observed)}: Clean up the internal data of the mortality table
 
