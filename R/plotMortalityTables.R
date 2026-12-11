@@ -62,6 +62,8 @@ plotMortalityTables = function(
         data = data[data$x %in% ages,]
     }
 
+    # Ages without a value (e.g. outside a table's age range) would widen the age axis
+    data = data[!is.na(data$y), ]
     if (log) {
         data = subset(data, y > 0)
     }
@@ -94,6 +96,7 @@ plotMortalityTables = function(
     }
 
     pl = pl + scale_x_continuous(
+        breaks = ageBreaks,
         minor_breaks = function(limits) seq(max(round(min(limits)), 0), round(max(limits)), 1)
     ) +
         coord_cartesian(xlim = xlim, ylim = ylim) +
@@ -106,4 +109,10 @@ plotMortalityTables = function(
 }
 
 globalVariables(c("x", "y", ".x", "group"))
+
+# Breaks of the age axis: the default breaks of ggplot2, restricted to whole ages
+ageBreaks = function(limits) {
+    breaks = scales::extended_breaks()(limits)
+    breaks[breaks == round(breaks)]
+}
 #  plotMortalityTables(getCohortTable(AVOe2005R.male, YOB=1972), getCohortTable(AVOe2005R.male, YOB=2016), title="Comparison Austrian Tables")

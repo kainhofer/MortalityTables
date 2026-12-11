@@ -56,6 +56,8 @@ plotMortalityTrend = function(
     if (!is.null(ages)) {
         data = data[data$x %in% ages,]
     }
+    # Ages without a value (e.g. outside a table's age range) would widen the age axis
+    data = data[!is.na(data$y), ]
     if (missing(xlab)) xlab = "Alter";
     if (missing(ylab)) ylab = expression(paste("Sterblichkeitstrend ", lambda[x]));
 
@@ -84,13 +86,12 @@ plotMortalityTrend = function(
         ) +
         scale_x_continuous(
             name = xlab,
-            #breaks = function (limits) scales::trans_breaks('', function(x) 10^x),
-            breaks = function(limits) seq(max(min(limits), 0), max(limits), 5),
+            breaks = ageBreaks,
             minor_breaks = function(limits) seq(max(round(min(limits)), 0), round(max(limits)), 1)
             #labels = scales::trans_format('log10', scales::math_format(10^.x))
         ) +
         coord_cartesian(xlim = xlim, ylim = ylim) +
-        xlab("Alter") + labs(colour = legend.title);
+        labs(colour = legend.title);
     if (title != "") {
         pl = pl + ggtitle(title);
     }
@@ -123,6 +124,8 @@ makeMortalityTrendDataFrame = function(..., YOB = 1972, Period = NULL) {
 
     names(data) = NULL
     data <- as.data.frame(do.call("rbind_expand", data))
+    # Keep the tables in the given order in the plot legend (not sorted by name)
+    data$group = factor(data$group, levels = unique(data$group))
     data
 }
 

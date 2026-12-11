@@ -4,7 +4,10 @@
 #'
 #' @inheritParams plotMortalityTables
 #' @param ylab Y-axis label (default: "Sterbewahrscheinlichkeit q_x relativ zu" followed by the name of the reference table)
-#' @param reference The reference table that determines the 100\% values. If not given, the first argument of \code{data} is used as reference table.
+#' @param reference The reference table that determines the 100\% values. If
+#'        not given, the first table of \code{data} is used as reference table.
+#'        If \code{data} is a data frame (e.g. from \code{\link{makeQxDataFrame}}
+#'        with a \code{reference}), it is plotted as given.
 #'
 #' @examples
 #' # Load the Austrian census data
@@ -37,13 +40,11 @@ plotMortalityTableComparisons = function(
     legend.key.width = unit(25, "mm"),
     reference = NULL)
 {
-    # If no reference mortality table is given, use the first table (data if its a mortality table)
-    if (missing(reference)) {
-        if (inherits(data, "mortalityTable")) {
-            reference = data;
-        } else {
-            reference = NULL;# TODO;
-        }
+    # If no reference mortality table is given, use the first table (data
+    # itself, or the first entry of a list of tables). A data frame is
+    # plotted as given (it is assumed to hold relative values already).
+    if (missing(reference) && !is.data.frame(data)) {
+        reference = unlist(list(data))[[1]]
     }
     if (!is.data.frame(data)) {
         data = makeQxDataFrame(data, ..., reference = reference);
@@ -51,11 +52,17 @@ plotMortalityTableComparisons = function(
     if (!is.null(ages)) {
         data = data[data$x %in% ages,]
     }
+    # Ages without a value (e.g. outside a table's age range) would widen the age axis
+    data = data[!is.na(data$y), ]
     if (missing(xlab)) xlab = "Alter";
     if (missing(ylab)) {
-        ylab = substitute(paste("Sterbewahrscheinlichkeit  ", q[x],
-                                " relativ zu ", refname),
-                          env=list(refname=reference@name));
+        if (is.null(reference)) {
+            ylab = expression(paste("Sterbewahrscheinlichkeit ", q[x], " (relativ)"))
+        } else {
+            ylab = substitute(paste("Sterbewahrscheinlichkeit  ", q[x],
+                                    " relativ zu ", refname),
+                              env=list(refname=reference@name));
+        }
     }
 
     pl = ggplot(data, aes(x = x, y = y, color = group))
@@ -85,14 +92,12 @@ plotMortalityTableComparisons = function(
         ) +
         scale_x_continuous(
             name = xlab,
-            #breaks = function (limits) scales::trans_breaks('', function(x) 10^x),
-            # breaks = function (limits) seq(max(min(limits),0),max(limits),5),
+            breaks = ageBreaks,
             minor_breaks = function (limits) seq(max(round(min(limits)),0),round(max(limits)),1)#,
             #labels = scales::trans_format('log10', scales::math_format(10^.x))
 
         ) +
-        # annotation_logticks(sides="lr") +
-        xlab("Alter") + labs(colour = legend.title);
+        labs(colour = legend.title);
     if (title != "") {
         pl = pl + ggtitle(title);
     }

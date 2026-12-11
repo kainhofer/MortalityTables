@@ -148,6 +148,15 @@
     of the table give a validity error
   * Warnings of `deathProbabilities()` and `periodDeathProbabilities()` methods
     name the generic call instead of `pmax()`
+  * Plots: a user-supplied `xlab` is no longer replaced by "Alter" in
+    `plotMortalityTableComparisons()` and `plotMortalityTrend()`;
+    `plotMortalityTableComparisons()` works for a data frame and uses the
+    first table of a list as reference; the normalization warning lists the
+    missing ages readably
+  * Plots: ages without a value no longer widen the age axis; the age axis
+    only has breaks at whole ages
+  * Plot legends show the tables in the given order instead of sorted by name
+    (`makeQxDataFrame()` returns `group` as a factor)
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

@@ -519,3 +519,31 @@ stopifnot(inherits(periodWarning, "warning"), inherits(cohortWarning, "warning")
 # standardGeneric() would turn them into standard generics without capping)
 stopifnot(is(getGeneric("deathProbabilities"), "nonstandardGenericFunction"),
           is(getGeneric("periodDeathProbabilities"), "nonstandardGenericFunction"))
+
+# Name of an axis of a ggplot as it is drawn (after all scales and labels)
+axisName = function(plot, axis = "x") {
+    ggplot2::ggplot_build(plot)$layout$panel_params[[1]][[axis]]$name
+}
+plotZeta = mortalityTable.period(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3), name = "Zeta")
+plotAlpha = mortalityTable.period(ages = 60:64, deathProbs = (1:5) / 20, name = "Alpha")
+
+# MT-030: a user xlab is kept; the comparison plot works for a data frame and
+# for a list of tables; the normalization warning lists the ages readably
+stopifnot(identical(axisName(plotMortalityTableComparisons(plotAlpha, plotZeta, xlab = "Age")), "Age"),
+          identical(axisName(plotMortalityTrend(plotZeta, xlab = "Age")), "Age"),
+          identical(axisName(plotMortalityTableComparisons(plotAlpha, plotZeta)), "Alter"))
+relativeData = makeQxDataFrame(plotAlpha, plotZeta, reference = plotAlpha)
+invisible(ggplot2::ggplot_build(plotMortalityTableComparisons(relativeData)))
+stopifnot(grepl("Alpha", paste(deparse(axisName(plotMortalityTableComparisons(list(plotAlpha, plotZeta)), "y")), collapse = "")))
+normalizeWarning = tryCatch(makeQxDataFrame(plotAlpha, reference = plotZeta), warning = conditionMessage)
+stopifnot(grepl("ages 63,64 required", normalizeWarning))
+
+# MT-066: ages without values do not widen the age axis; age breaks are whole ages
+joinedPlot = mortalityTable.joined(tables = list(plotZeta, plotAlpha), switchYears = 2021)
+joinedRange = ggplot2::ggplot_build(plotMortalityTables(joinedPlot, Period = 2020, log = FALSE))$layout$panel_params[[1]]$x.range
+stopifnot(max(joinedRange) < 63)
+stopifnot(identical(MortalityTables:::ageBreaks(c(59.9, 62.1)), c(60, 61, 62)))
+
+# MT-067: the legend keeps the order of the tables as given
+stopifnot(identical(levels(makeQxDataFrame(plotZeta, plotAlpha)$group), c("Zeta", "Alpha")),
+          identical(levels(MortalityTables:::makeMortalityTrendDataFrame(plotZeta, plotAlpha)$group), c("Zeta", "Alpha")))

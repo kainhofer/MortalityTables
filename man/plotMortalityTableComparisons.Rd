@@ -48,7 +48,10 @@ plotMortalityTableComparisons(
 
 \item{legend.key.width}{The key width of the lines in the legend (default is \code{unit(25,"mm")})}
 
-\item{reference}{The reference table that determines the 100\% values. If not given, the first argument of \code{data} is used as reference table.}
+\item{reference}{The reference table that determines the 100\% values. If
+not given, the first table of \code{data} is used as reference table.
+If \code{data} is a data frame (e.g. from \code{\link{makeQxDataFrame}}
+with a \code{reference}), it is plotted as given.}
 }
 \description{
 \code{plotMortalityTableComparisons} prints multiple life tables (objects of child classes of \code{mortalityTable}) in one plot and scales each by the given reference table, so that the relative mortality can be easily seen. A legend is added showing the names of the tables.

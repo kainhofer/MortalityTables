@@ -63,6 +63,8 @@ makeQxDataFrame = function(..., YOB = 1972, Period = NA, reference = NULL) {
     names(data) = NULL
 
     data <- as.data.frame(do.call("rbind_expand", data))
+    # Keep the tables in the given order in the plot legend (not sorted by name)
+    data$group = factor(data$group, levels = unique(data$group))
     data
 }
 
@@ -80,7 +82,7 @@ normalize_deathProbabilities = function(data, reference = NULL, referenceAges = 
     missingrefs = setdiff(data[,"x"], referenceAges)
     if (length(missingrefs) > 0) {
         warning("Reference mortality table does not contain ages ",
-                missingrefs,
+                findIntRuns(sort(missingrefs)),
                 " required for normalization. These ages will not be normalized!")
     }
 

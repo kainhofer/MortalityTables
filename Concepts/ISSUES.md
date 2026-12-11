@@ -40,10 +40,7 @@ GitLab issues #1, #6 and #13 are not listed.
 
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)* · GitLab [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9)
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
-- [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
-- [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
-- [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
 
 ### Deferred issues
 
@@ -116,6 +113,9 @@ GitLab issues #1, #6 and #13 are not listed.
 - [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
 - [MT-061](#mt-061) — Improvement factor matrix without age row names fails for cohorts *(Low, Improvement factors)*
 - [MT-062](#mt-062) — Warnings of probability methods are attributed to `pmax()` *(Low, Core API)*
+- [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
+- [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
+- [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
 
 </details>
 
@@ -868,7 +868,7 @@ the first age, documented) or pass the age offset through. Append a single `1`. 
 **Resolution (2026-12-10):** `lifeTable()` takes an `ages` argument, pads ages below the first age with `q = 0`, appends a single `q = 1`, uses `isTRUE()` for the check and stops if lifecontingencies is missing. Regression test (run with lifecontingencies installed). lifecontingencies moved to Suggests ([MT-044](#mt-044)).
 
 <a id="mt-030"></a>
-### MT-030 — Plot functions ignore a user `xlab`; comparison plot fails for data frames [Open]
+### MT-030 — Plot functions ignore a user `xlab`; comparison plot fails for data frames [Fixed]
 
 **Severity:** Medium · **Area:** Plotting · *Reproduced*
 
@@ -885,6 +885,8 @@ the first age, documented) or pass the age offset through. Append a single `1`. 
 **Suggested fix:** Drop the trailing `xlab("Alter")`. Fall back to a generic y label
 when `reference` is `NULL`. Format the warning with `paste(range…)` or
 `findIntRuns()`.
+
+**Resolution (2026-12-11):** The trailing `xlab("Alter")` is removed from the comparison and trend plots, so a user `xlab` is kept; the default stays "Alter" (set by `if (missing(xlab))`). Without `reference`, the comparison plot uses the first table of `data` also for a list of tables (as documented); a data frame is plotted as given, with a generic y label. The normalization warning lists the ages with `findIntRuns()` ("63,64", "70-100"). Regression tests.
 
 <a id="mt-031"></a>
 ### MT-031 — Vignette joint-life examples claim equivalences that do not hold [Fixed]
@@ -1619,7 +1621,7 @@ selection year) argument has to be passed through to the probability methods.
 `deathProbabilities()`/`periodDeathProbabilities()`.
 
 <a id="mt-066"></a>
-### MT-066 — plotMortalityTables: age range includes ages without values; axis ticks [Open]
+### MT-066 — plotMortalityTables: age range includes ages without values; axis ticks [Fixed]
 
 **Severity:** Low · **Area:** Plotting · *From GitLab*
 
@@ -1635,8 +1637,10 @@ of 5); the current breaks are ggplot's defaults.
 `breaks = function(limits) scales::breaks_width(5)(limits)` (or `pretty()` rounded to
 integers) for the age axis.
 
+**Resolution (2026-12-11):** All three plot functions drop rows without a value before plotting, so ages outside a table's range no longer widen the age axis (also with `log = FALSE`). The age axis uses ggplot2's default breaks restricted to whole ages (internal `ageBreaks()`); the trend plot's fixed 5-year breaks, which started at the (non-integer) axis limit, are replaced by the same breaks. Wide age ranges keep the default steps (0, 25, 50, …). Regression tests with a joined table that has `NA` ages.
+
 <a id="mt-067"></a>
-### MT-067 — Plot legends sort the tables by name instead of the given order [Open]
+### MT-067 — Plot legends sort the tables by name instead of the given order [Fixed]
 
 **Severity:** Low · **Area:** Plotting · *From GitLab*
 
@@ -1647,6 +1651,8 @@ character column `group`, which ggplot sorts alphabetically in the legend.
 
 **Suggested fix:** Make `group` a factor with `levels = unique(group)` (the order of the arguments)
 at the end of both functions; the comparison plot needs the same.
+
+**Resolution (2026-12-11):** `makeQxDataFrame()` and `makeMortalityTrendDataFrame()` return `group` as a factor with the tables in the given order, which ggplot uses for the legend (also in the comparison plot). Regression test.
 
 <a id="mt-068"></a>
 ### MT-068 — German tables still missing [Deferred]
