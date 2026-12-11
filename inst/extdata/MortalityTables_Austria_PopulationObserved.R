@@ -26,7 +26,7 @@ mort.AT.observed.female = mortalityTable.observed(
     ages = as.integer(rownames(AT.pop.obs.F)),
     years = as.integer(colnames(AT.pop.obs.F)),
     data = list(
-        dim = list(sex = "f", collar = "Gesamtbevölkerung", type = "Beobachtung", data = "official", year = "1947-2022")
+        dim = list(sex = "w", collar = "Gesamtbevölkerung", type = "Beobachtung", data = "official", year = "1947-2022")
     )
 )
 mort.AT.observed.unisex = mortalityTable.observed(
@@ -62,7 +62,8 @@ for (sx in dimnames(mort.AT.observedGraduated)$Geschlecht) {
             deathProbs = qx$qx,
             ages = qx$Alter,
             data = list(
-                dim = list(sex = sx, collar = "Gesamtbevölkerung", type = "jährlich ausgeglichen", data = "official", year = y)
+                # Sex codes of the other tables (the array keeps the codes of the source data)
+                dim = list(sex = unname(c(M = "m", F = "w", U = "u")[sx]), collar = "Gesamtbevölkerung", type = "jährlich ausgeglichen", data = "official", year = y)
             )
         )
     }

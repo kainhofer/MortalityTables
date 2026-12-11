@@ -547,3 +547,10 @@ stopifnot(identical(MortalityTables:::ageBreaks(c(59.9, 62.1)), c(60, 61, 62)))
 # MT-067: the legend keeps the order of the tables as given
 stopifnot(identical(levels(makeQxDataFrame(plotZeta, plotAlpha)$group), c("Zeta", "Alpha")),
           identical(levels(MortalityTables:::makeMortalityTrendDataFrame(plotZeta, plotAlpha)$group), c("Zeta", "Alpha")))
+
+# MT-042: the RP2014 collar tables have their own names; Austrian observed
+# females use the sex code "w" like all other tables
+rpNames = c(rp$RP2014.male@name, rp$RP2014.male.whitecollar@name, rp$RP2014.male.bluecollar@name)
+stopifnot(!anyDuplicated(rpNames), identical(rp$RP2014.male.whitecollar@name, "RP2014 White Collar, male"))
+stopifnot(identical(obs$mort.AT.observed.female@data$dim$sex, "w"),
+          identical(obs$mort.AT.observedGraduated[["F", 1]]@data$dim$sex, "w"))

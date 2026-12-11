@@ -157,6 +157,11 @@
     only has breaks at whole ages
   * Plot legends show the tables in the given order instead of sorted by name
     (`makeQxDataFrame()` returns `group` as a factor)
+  * RP2014 pension tables: the white- and blue-collar tables have their own
+    names (e.g. "RP2014 White Collar, male")
+  * Sex code `"w"` for all bundled female tables in the dimensional information
+    (Austrian observed and yearly graduated population tables, VU-Gesamtbestand
+    used `"f"` or `"F"`); the array indices are unchanged
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

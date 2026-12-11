@@ -40,7 +40,6 @@ GitLab issues #1, #6 and #13 are not listed.
 
 - [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)* · GitLab [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9)
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
-- [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 
 ### Deferred issues
 
@@ -116,6 +115,7 @@ GitLab issues #1, #6 and #13 are not listed.
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
 - [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
+- [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 
 </details>
 
@@ -1097,7 +1097,7 @@ components, or correct the documentation.
 **Resolution (2026-12-11):** The Weibull prototype now matches the constructor defaults (`k = 1`, `n = 1`); the Makeham-Gompertz prototype already matched (its `B = 1`, `c = 1` default is documented as a placeholder with constant force 1). The `omega` docs say 120 for both. The class docs state that the parameters define the force of mortality and give the resulting `q_x = 1 - exp(-∫μ)`, and that the tables are not closed at `omega` (`q_ω < 1`), unlike de Moivre (`q_x = 1/(ω - x)`, closed). The typo in the de Moivre description is fixed. Regression test against a numerical integration of μ.
 
 <a id="mt-042"></a>
-### MT-042 — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` [Open]
+### MT-042 — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` [Fixed]
 
 **Severity:** Low · **Area:** Data · *Reproduced*
 
@@ -1111,6 +1111,10 @@ components, or correct the documentation.
 
 **Suggested fix:** Pass the collar into the table name. Use `"w"` consistently, or
 document the code list (cf. `data-raw/DimensionalInformation_Overview.xlsx`).
+
+**Resolution (2026-12-11):** The RP2014 pension tables carry the collar in their name ("RP2014 White Collar, male"); the sub-table names get the missing space ("RP2014 White Collar, qax, active males"). The sex code in the `dim` information is `"w"` for all bundled female tables: the Austrian observed table (was `"f"`), the yearly graduated Austrian tables (were `"M"`/`"F"`/`"U"`, now `"m"`/`"w"`/`"u"`) and VU-Gesamtbestand 2012-16 (was `"f"`). The array indices of the last two keep the codes of the source data (`mort.AT.observedGraduated[["F", …]]`, `VU.Gesamtbestand[["f"]]`), so existing code keeps working. Checked after a fresh installation: all loaded tables use `m`, `w`, `u` (or `"(all)"`). Regression test.
+
+*Note (maintainer, 2026-12-11):* In the long run, the sex codes should be English (e.g. `"m"`/`"f"`/`"u"`), together with the translation of labels ([MT-056](#mt-056)). That change needs a NEWS entry, as code that groups or filters by `dim$sex` depends on it.
 
 <a id="mt-043"></a>
 ### MT-043 — Whittaker example smooths the wrong table; obscure errors for unsupported classes [Fixed]

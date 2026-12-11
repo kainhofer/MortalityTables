@@ -136,7 +136,8 @@ VUBestandstafel.qx.load = function() {
             data = list(
                 raw = data$raw,
                 dim = list(
-                    sex = s,
+                    # Sex code of the other tables ("w"); the array keeps "f"
+                    sex = unname(c(m = "m", f = "w", u = "u")[s]),
                     year = "2014",
                     data = "smooth",
                     tarif = "(all)",
