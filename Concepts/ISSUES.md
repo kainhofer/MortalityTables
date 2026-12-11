@@ -26,25 +26,40 @@ plus the untracked files in the working tree, reviewed 2026-12-10.
 that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 (move the row to the fixed list below when it is closed).
 
+**GitLab**: Issues that are also tracked on
+[gitlab.open-tools.net](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues)
+carry the GitLab number in the overview and a **GitLab:** line in the details. All open
+GitLab issues (as of 2026-12-11) are in this register: #2–#5, #7–#12 and #14. The closed
+GitLab issues #1, #6 and #13 are not listed.
+
 ---
 
 ## Overview
 
 ### Open issues
 
-- [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)*
+- [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)* · GitLab [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9)
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
 - [MT-061](#mt-061) — Improvement factor matrix without age row names fails for cohorts *(Low, Improvement factors)*
 - [MT-062](#mt-062) — Warnings of probability methods are attributed to `pmax()` *(Low, Core API)*
+- [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
+- [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
 
 ### Deferred issues
 
-- [MT-053](#mt-053) — Inconsistent silent defaults for `YOB` / `Period` across generics *(Medium, API design)*
+- [MT-053](#mt-053) — Inconsistent silent defaults for `YOB` / `Period` across generics *(Medium, API design)* · GitLab [#14](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/14)
 - [MT-054](#mt-054) — Joint-life `ages()` / `getOmega()` describe only the first table *(Medium, Joint lives)*
 - [MT-055](#mt-055) — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) *(Medium, Pension tables)*
 - [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
+- [MT-063](#mt-063) — Select tables are not available on master *(Medium, Select tables)* · GitLab [#10](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/10)
+- [MT-064](#mt-064) — Select tables are not documented *(Low, Documentation)* · GitLab [#11](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/11)
+- [MT-065](#mt-065) — Plot functions cannot plot select tables for a given selection age *(Low, Plotting)* · GitLab [#12](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/12)
+- [MT-068](#mt-068) — German tables still missing *(Low, Data)* · GitLab [#5](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/5)
+- [MT-069](#mt-069) — US tables *(Low, Data)* · GitLab [#4](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/4)
+- [MT-070](#mt-070) — No interface to the Human Mortality Database *(Low, Data import)* · GitLab [#3](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/3)
+- [MT-071](#mt-071) — Collection of international tables *(Low, Data)* · GitLab [#2](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/2)
 
 <details>
 <summary><strong>Fixed issues</strong> (click to expand)</summary>
@@ -367,6 +382,8 @@ total and white-collar female tables correctly use `"qiy"`.
 ### MT-012 — Table scripts run in, and write to, the global environment; extension discovery is broad [Open]
 
 **Severity:** Medium · **Area:** Security / loader · *Code reading*
+
+**GitLab:** [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9) — "Move provided mortality tables to their own environment" (2018). The unmerged branches `origin/namespace-data` (2018) and `origin/DataNamespace` (2020) attach a `data:MortalityTables` environment; `origin/Data` (2021) provides 73 tables as lazy-loaded datasets.
 
 **Location:** `R/mortalityTables.load.R:22-62`, `R/mortalityTables.list.R:17-34`
 
@@ -1299,6 +1316,8 @@ pass `na.rm` through, fix the comment.
 
 **Severity:** Medium · **Area:** API design
 
+**GitLab:** [#14](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/14) — "lifeTable and direct access to deathProbs yield different qx" (2021): `lifeTable()` passes no `YOB`, so it silently uses the 1975 cohort, while `@deathProbs` is the base table. The answer on GitLab suggests documenting this in `lifeTable()`; that small documentation fix can be done before the API decision.
+
 Defaults: `deathProbabilities` YOB 1975, `periodDeathProbabilities` Period 1975,
 `transitionProbabilities` and `calculateImprovements` YOB 1982,
 `periodTransitionProbabilities` Period 2017, `makeQxDataFrame` and
@@ -1351,9 +1370,10 @@ Default axis labels ("Alter", "Sterbewahrscheinlichkeit", "Sterblichkeitstrend",
 documentation and the API are English. They can be overridden (after
 [MT-030](#mt-030) is fixed for `xlab`).
 
-**Way forward:** Switch to English defaults or a package option
-(`options(MortalityTables.lang = "de")`). This changes the default plots, so it
-needs a NEWS entry. A full design is in [Translation.md](Translation.md).
+**Way forward:** Translate the labels, the generated table names shown in plots, and
+the messages with R's gettext mechanism (`po/` files), following R's message language.
+This changes the default plots in non-German sessions, so it needs a NEWS entry. A
+full design is in [Translation.md](Translation.md).
 
 <a id="mt-057"></a>
 ### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Fixed]
@@ -1539,3 +1559,154 @@ warning of observed tables. The message itself is correct, the call is misleadin
 `values = standardGeneric("deathProbabilities"); capToRange(values, valueRange(object))`
 (same for `periodDeathProbabilities`), and add a regression test that checks
 `conditionCall()` of the observed-table warning.
+
+
+<a id="mt-063"></a>
+### MT-063 — Select tables are not available on master [Deferred]
+
+**Severity:** Medium · **Area:** Select tables · *From GitLab*
+
+**GitLab:** [#10](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/10) — "Implement selection tables" (2020; examples DAV 2004-R, CMI series).
+
+Select (and select-ultimate) tables, where the probability depends on the age at
+entry and the duration since selection, cannot be represented. The DAV 2004-R script
+reads the selection factors (`Germany_Annuities_DAV2004R_Select.csv` into
+`DAV2004R.data.select`) and removes them again unused.
+
+The unmerged branch `origin/Data` implements select tables (commits `2e5a935`,
+`705192a`, `b8a228d`, `5423917`): new slots `selectionFactors`, `selectInitialAge` and
+`tableBeforeSelection` on `mortalityTable.period`, and a generic `baseProbabilities()`
+that the probability methods use instead of `@deathProbs`. The US basic select-ultimate
+tables, VBT and CSO select tables on that branch use it. Per the GitLab comment,
+retrieving the base table for a given selection start is done; the table before the
+start of selection (e.g. the aggregate table before the annuity starts for DAV 2004-R
+Selekt) is still open.
+
+**Way forward:** Port the implementation from `origin/Data` onto the current master (it predates
+the MT fixes, e.g. the age-shift rework of MT-037 and the value range of MT-060), add
+invariant fixtures for select tables, and then wire up the DAV 2004-R selection
+factors.
+
+<a id="mt-064"></a>
+### MT-064 — Select tables are not documented [Deferred]
+
+**Severity:** Low · **Area:** Documentation · *From GitLab*
+
+**GitLab:** [#11](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/11) — "Document select tables" (2020).
+
+Depends on [MT-063](#mt-063): once select tables exist on master, the class help,
+the vignette and the slot documentation need a section on selection factors, the
+initial-age switch and the table before selection.
+
+**Way forward:** Document together with the port of [MT-063](#mt-063), with a runnable example
+(e.g. DAV 2004-R Selekt or a US select-ultimate table).
+
+<a id="mt-065"></a>
+### MT-065 — Plot functions cannot plot select tables for a given selection age [Deferred]
+
+**Severity:** Low · **Area:** Plotting · *From GitLab*
+
+**GitLab:** [#12](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/12) — "Use/allow selectionAge in plotMortalityTables & co." (2020).
+
+`makeQxDataFrame()`, `makeMortalityTrendDataFrame()` and the plot functions only pass
+`YOB`/`Period`. Once select tables exist ([MT-063](#mt-063)), a `selectionAge` (or
+selection year) argument has to be passed through to the probability methods.
+
+**Way forward:** Pass `...` (or an explicit `selectionAge`) from the plot functions to
+`deathProbabilities()`/`periodDeathProbabilities()`.
+
+<a id="mt-066"></a>
+### MT-066 — plotMortalityTables: age range includes ages without values; axis ticks [Open]
+
+**Severity:** Low · **Area:** Plotting · *From GitLab*
+
+**GitLab:** [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8) — "plotMortalityTables: Better auto-detection of age range" (2018).
+
+The x range comes from all ages of all tables. With `log = TRUE` (default),
+`subset(data, y > 0)` already drops `NA` values; with `log = FALSE` ages whose
+probability is `NA` (e.g. joined or mixed tables with unequal age ranges) still widen
+the axis. The GitLab issue also asks for ticks only at whole ages (ideally multiples
+of 5); the current breaks are ggplot's defaults.
+
+**Suggested fix:** Drop rows with `NA` values before plotting in all plot functions, and use
+`breaks = function(limits) scales::breaks_width(5)(limits)` (or `pretty()` rounded to
+integers) for the age axis.
+
+<a id="mt-067"></a>
+### MT-067 — Plot legends sort the tables by name instead of the given order [Open]
+
+**Severity:** Low · **Area:** Plotting · *From GitLab*
+
+**GitLab:** [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7) — "plotMortalityTables: Keep order of tables in the plot" (2018).
+
+`makeQxDataFrame()` and `makeMortalityTrendDataFrame()` store the table name as a
+character column `group`, which ggplot sorts alphabetically in the legend.
+
+**Suggested fix:** Make `group` a factor with `levels = unique(group)` (the order of the arguments)
+at the end of both functions; the comparison plot needs the same.
+
+<a id="mt-068"></a>
+### MT-068 — German tables still missing [Deferred]
+
+**Severity:** Low · **Area:** Data · *From GitLab*
+
+**GitLab:** [#5](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/5) — "Deutsche Tafeln (Zensus, Renten, Ableben)" (2016–2020, checklist).
+
+Master has the German census tables ADSt 1871/81 to 1986/88, DAV 1994-R, DAV 2004-R,
+DAV 1994-T, DAV 2008-T and ADSt 1924/26 (endowments). Still open
+from the GitLab checklist: Sterbetafel 1967 M/F, Sterbetafel der BRD 1981/83 M/F, the
+select tables of the Gothaer and M I / W I (need [MT-063](#mt-063)). The branch
+`origin/Data` additionally has German death risk tables, PKV tables (BaFin) and the MTPL
+tables DAV 1997 HUR and DAV 2006 HUR (ticked on GitLab, but not on master) as datasets.
+
+**Way forward:** Take the German additions from `origin/Data` when integrating it, then add the
+remaining census tables.
+
+<a id="mt-069"></a>
+### MT-069 — US tables [Deferred]
+
+**Severity:** Low · **Area:** Data · *From GitLab*
+
+**GitLab:** [#4](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/4) — "Implement US tables" (2016, no description).
+
+Master has the US annuity tables 1971 IAM, 1983a, 1994 GAR, 2012 IAM, Annuity 2000
+and the RP-2014 pension tables. The branch `origin/Data` adds CSO 1941/1958/1980/2001/
+2017 (with CET, preferred, smoker variants), VBT 2001/2008/2015, the basic
+select-ultimate tables, older annuity tables (1937, a-1949, 1951 GAM, 1963, 1966, 1973,
+1983 GAM, 1994 GAM, 1996 IAM, 2012 IAR, McClintock 1899, 1920), UP-1984, UP-94,
+RP-2000 and Pub-2010.
+
+**Way forward:** Port the US datasets from `origin/Data` (after [MT-063](#mt-063) for the select
+tables), then close GitLab #4 or turn it into a checklist of what is still missing.
+
+<a id="mt-070"></a>
+### MT-070 — No interface to the Human Mortality Database [Deferred]
+
+**Severity:** Low · **Area:** Data import · *From GitLab*
+
+**GitLab:** [#3](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/3) — "Add interface to the HMD" (2016, no description).
+
+There is no function to create tables from HMD data (or other national
+statistics). `Concepts/StochasticMortalityModels.md` mentions HMD data
+(HMDHFDplus, demography) as input for fitted models.
+
+**Way forward:** An optional import function (e.g. `mT.fromHMD()`, package `HMDHFDplus` in Suggests)
+that builds a `mortalityTable.observed` from HMD `qx` (or from `mx` with a stated
+conversion), with the dimensional information (country, sex, years) filled in.
+Credentials must be passed by the user, never stored.
+
+<a id="mt-071"></a>
+### MT-071 — Collection of international tables [Deferred]
+
+**Severity:** Low · **Area:** Data · *From GitLab*
+
+**GitLab:** [#2](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/2) — "Collect international life tables" (2016–2020, checklist of many countries and table types).
+
+Umbrella issue listing tables that could be added (CMI series, Swiss ERM/F and EVK,
+DAV 2005-G/2008-P, Heubeck, Canadian CPM/CIP, disability tables, ...). Some items are
+done but not ticked (e.g. RP-2014, the US annuity tables, AVÖ 2018-P in its own
+package). The internal overview `vignettes/International_Tables_List.Rmd` (untracked,
+excluded from the build, see [MT-049](#mt-049)) is the newer inventory.
+
+**Way forward:** Tick off what is done, keep the inventory in the internal overview, and either
+close GitLab #2 in favour of it or split it into one issue per country.
