@@ -42,8 +42,6 @@ GitLab issues #1, #6 and #13 are not listed.
 - [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 - [MT-030](#mt-030) — Plot functions ignore a user `xlab`; comparison plot fails for data frames *(Medium, Plotting)*
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
-- [MT-061](#mt-061) — Improvement factor matrix without age row names fails for cohorts *(Low, Improvement factors)*
-- [MT-062](#mt-062) — Warnings of probability methods are attributed to `pmax()` *(Low, Core API)*
 - [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
 - [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
 
@@ -116,6 +114,8 @@ GitLab issues #1, #6 and #13 are not listed.
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
 - [MT-060](#mt-060) — Probabilities can exceed 1 after loading, scaling or backward trend projection *(Medium, Core classes)*
+- [MT-061](#mt-061) — Improvement factor matrix without age row names fails for cohorts *(Low, Improvement factors)*
+- [MT-062](#mt-062) — Warnings of probability methods are attributed to `pmax()` *(Low, Core API)*
 
 </details>
 
@@ -1525,7 +1525,7 @@ All 12 tables are valid, and their transition matrices have row sums 1.
 
 
 <a id="mt-061"></a>
-### MT-061 — Improvement factor matrix without age row names fails for cohorts [Open]
+### MT-061 — Improvement factor matrix without age row names fails for cohorts [Fixed]
 
 **Severity:** Low · **Area:** Improvement factors · *Reproduced* (found while writing the MT-050 docs)
 
@@ -1543,8 +1543,10 @@ probabilities, but cohorts fail with "subscript out of bounds" (reproduced with 
 check or ignore the row names consistently. The help now states that the row names
 must be the ages.
 
+**Resolution (2026-12-11):** The cohort path uses the rows by position (row `i` = `i`-th age), like the period path, so a matrix without row names works. The validity check rejects row names that are not the ages of the table (a sign of a misaligned matrix); row names stay optional. The bundled RP-2014 tables are unchanged. Regression test with a 3 × 2 matrix without row names.
+
 <a id="mt-062"></a>
-### MT-062 — Warnings of probability methods are attributed to `pmax()` [Open]
+### MT-062 — Warnings of probability methods are attributed to `pmax()` [Fixed]
 
 **Severity:** Low · **Area:** Core API · *Reproduced* (found by `tests/invariants.R`)
 
@@ -1560,6 +1562,7 @@ warning of observed tables. The message itself is correct, the call is misleadin
 (same for `periodDeathProbabilities`), and add a regression test that checks
 `conditionCall()` of the observed-table warning.
 
+**Resolution (2026-12-11):** Both generics evaluate the method into a variable before capping it, so warnings name the generic call (e.g. `periodDeathProbabilities(obs, Period = 2010)`). The assignment has to use `<-`: `setGeneric()` searches the body for `standardGeneric()` but does not look into `=` assignments, so with `=` it silently created a standard generic without the capping of [MT-060](#mt-060) (caught by its regression tests). Regression tests check `conditionCall()` of the observed-table warnings and that both generics stay nonstandard.
 
 <a id="mt-063"></a>
 ### MT-063 — Select tables are not available on master [Deferred]

@@ -143,6 +143,11 @@
     future, or a change of the valuation table in a given year).
   * Vignette: the joint-life example with a 48-year age difference now has a
     younger second life (father and son).
+  * Improvement factor matrices are used by position for cohort probabilities
+    as well (row names are no longer needed); row names that are not the ages
+    of the table give a validity error
+  * Warnings of `deathProbabilities()` and `periodDeathProbabilities()` methods
+    name the generic call instead of `pmax()`
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

@@ -23,8 +23,9 @@ calculateImprovements(object, ...)
 Returns the factors by which the base table is multiplied, one per age:
 for the period \code{Period}, or along the cohort of birth year \code{YOB}
 (age \eqn{x} in calendar year \code{YOB} + \eqn{x}). Improvements given as a
-matrix (row names = ages, column names = calendar years) are looked up by
-age and year; years outside the columns use the first or last column.
+matrix (one row per age in the order of the ages, column names = calendar
+years) are looked up by age and year; years outside the columns use the
+first or last column.
 }
 \section{Methods (by class)}{
 \itemize{

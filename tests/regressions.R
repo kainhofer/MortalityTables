@@ -493,3 +493,29 @@ expectEqual(deathProbabilities(joinedTable, YOB = 1960), c(0.1, 0.02, 0.03, 0.04
 expectEqual(deathProbabilities(mT.setName(joinedTable, "x"), YOB = 1959, ages = 61:62), c(0.2, 0.03))
 expectError(mortalityTable.joined(tables = list(early, late), switchYears = c(2021, 2030)))
 expectError(mortalityTable.joined(tables = list(early, late, late), switchYears = c(2030, 2021)))
+
+# MT-061: improvement matrices are used by position for cohorts as well (no row
+# names needed); row names that are not the ages are rejected
+impMatrix = matrix(c(0.1, 0.2, 0.3, 0.1, 0.2, 0.3), nrow = 3, dimnames = list(NULL, c("2020", "2021")))
+impTable = mortalityTable.improvementFactors(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+                                             baseYear = 2020, improvement = impMatrix)
+# Born 1960: age 60 in 2020 (base), 61 in 2021 (0.2 * 0.8), 62 in 2022 (0.3 * 0.7 * 0.7)
+expectEqual(deathProbabilities(impTable, YOB = 1960), c(0.1, 0.16, 0.147))
+expectEqual(periodDeathProbabilities(impTable, Period = 2021, ages = 61), 0.16)
+rownames(impMatrix) = c("0", "1", "2")
+expectError(mortalityTable.improvementFactors(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
+                                              baseYear = 2020, improvement = impMatrix))
+
+# MT-062: warnings of a method name the generic call, not pmax()
+obsTable = mortalityTable.observed(
+    ages = 60:61, years = 2000:2001,
+    deathProbs = as.data.frame(matrix(c(0.1, 0.2, 0.11, 0.21), 2, dimnames = list(60:61, 2000:2001))))
+periodWarning = tryCatch(periodDeathProbabilities(obsTable, Period = 2010), warning = function(w) w)
+cohortWarning = tryCatch(deathProbabilities(obsTable, YOB = 1960), warning = function(w) w)
+stopifnot(inherits(periodWarning, "warning"), inherits(cohortWarning, "warning"),
+          identical(conditionCall(periodWarning)[[1]], as.name("periodDeathProbabilities")),
+          identical(conditionCall(cohortWarning)[[1]], as.name("deathProbabilities")))
+# ... and the generics still cap their results (a "=" assignment of
+# standardGeneric() would turn them into standard generics without capping)
+stopifnot(is(getGeneric("deathProbabilities"), "nonstandardGenericFunction"),
+          is(getGeneric("periodDeathProbabilities"), "nonstandardGenericFunction"))

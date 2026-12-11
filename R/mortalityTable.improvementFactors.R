@@ -17,9 +17,10 @@ setClassUnion("vectorOrMatrix", c("numeric", "matrix"))
 #'                   describes the death probabilities in this year)
 #' @slot improvement Yearly improvement factors: either one value per age (or
 #'                   a single value for all ages), constant over time, or a
-#'                   matrix with one row per age (in the order of the ages,
-#'                   row names = ages, needed for the cohort probabilities) and one column per calendar year (column
-#'                   names = years). For years before the first or after the
+#'                   matrix with one row per age (in the order of the ages;
+#'                   row names, if given, must be the ages) and one column per
+#'                   calendar year (column names = years). For years before
+#'                   the first or after the
 #'                   last column, the improvements of the first or last column
 #'                   are used.
 #'
@@ -56,7 +57,7 @@ mortalityTable.improvementFactors = setClass(
 
 # The improvement factors are either one value per age (or a single value for
 # all ages), or a matrix with one row per age and the calendar years as column
-# names (the years are looked up by name).
+# names (the years are looked up by name, the ages by position).
 setValidity("mortalityTable.improvementFactors", function(object) {
     n = length(object@ages)
     if (is.matrix(object@improvement)) {
@@ -66,6 +67,12 @@ setValidity("mortalityTable.improvementFactors", function(object) {
         }
         if (is.null(colnames(object@improvement))) {
             return("the columns of the improvement matrix must be named by the calendar years")
+        }
+        # The rows are used by position; row names that are not the ages
+        # would indicate a misaligned matrix
+        rn = rownames(object@improvement)
+        if (!is.null(rn) && !identical(rn, as.character(object@ages))) {
+            return("the row names of the improvement matrix must be the ages of the table (or be omitted)")
         }
     } else if (!(length(object@improvement) %in% c(1, n))) {
         return(sprintf("improvement has %d values, but the table has %d ages",
@@ -82,8 +89,9 @@ setValidity("mortalityTable.improvementFactors", function(object) {
 #' Returns the factors by which the base table is multiplied, one per age:
 #' for the period \code{Period}, or along the cohort of birth year \code{YOB}
 #' (age \eqn{x} in calendar year \code{YOB} + \eqn{x}). Improvements given as a
-#' matrix (row names = ages, column names = calendar years) are looked up by
-#' age and year; years outside the columns use the first or last column.
+#' matrix (one row per age in the order of the ages, column names = calendar
+#' years) are looked up by age and year; years outside the columns use the
+#' first or last column.
 #'
 #' @param object A mortality table object (instance of a \code{\linkS4class{mortalityTable.improvementFactors}} class)
 #' @param ... Currently unused
@@ -130,23 +138,24 @@ setMethod("calculateImprovements", "mortalityTable.improvementFactors",
             } else {
                 # Generational improvements
                 ags = ages(object)
-                # For each age, determine the year and the improvement factors
+                # For each age (row i of the matrix, rows are in the order of the
+                # ages), determine the year and the improvement factors
                 # until/from the base year and multiply them
-                improvements = sapply(ags, function(a) {
-                    yr = YOB + a
+                improvements = sapply(seq_along(ags), function(i) {
+                    yr = YOB + ags[i]
                     if (yr == object@baseYear) {
                         1
                     } else if (yr < object@baseYear) {
                         # Past mortalities
                         years = yr:(object@baseYear - 1)
                         years = sapply(years, function(x) { max(x, minObservation) } )
-                        imprY = 1 - object@improvement[as.character(a), as.character(years)]
+                        imprY = 1 - object@improvement[i, as.character(years)]
                         1 / prod(imprY)
                     } else {
                         # Projection into the future
                         years = object@baseYear:(yr - 1)
                         years = sapply(years, function(x) { min(x, maxObservation) } )
-                        imprY = 1 - object@improvement[as.character(a), as.character(years)]
+                        imprY = 1 - object@improvement[i, as.character(years)]
                         prod(imprY)
                     }
                 })

@@ -21,8 +21,14 @@ NULL
 #' @exportMethod deathProbabilities
 setGeneric("deathProbabilities", function(object, ..., ages = NULL, YOB = 1975) {
     # All methods return values capped to the valid range of the table (a loading
-    # or trend can e.g. push a death probability of 1 above 1), see valueRange()
-    capToRange(standardGeneric("deathProbabilities"), valueRange(object))
+    # or trend can e.g. push a death probability of 1 above 1), see valueRange().
+    # Evaluate the method first, so that its warnings are not reported as
+    # coming from capToRange() (lazy evaluation of the argument).
+    # The assignment must use "<-": setGeneric() does not look into "="
+    # assignments, would not find standardGeneric() and would silently drop
+    # the capping (the generic would become a standard generic).
+    values <- standardGeneric("deathProbabilities")
+    capToRange(values, valueRange(object))
 });
 
 #' @describeIn deathProbabilities Return the (cohort) death probabilities of the

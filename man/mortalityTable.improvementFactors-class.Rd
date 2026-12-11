@@ -23,9 +23,10 @@ describes the death probabilities in this year)}
 
 \item{\code{improvement}}{Yearly improvement factors: either one value per age (or
 a single value for all ages), constant over time, or a
-matrix with one row per age (in the order of the ages,
-row names = ages, needed for the cohort probabilities) and one column per calendar year (column
-names = years). For years before the first or after the
+matrix with one row per age (in the order of the ages;
+row names, if given, must be the ages) and one column per
+calendar year (column names = years). For years before
+the first or after the
 last column, the improvements of the first or last column
 are used.}
 }}
