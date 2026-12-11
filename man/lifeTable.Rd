@@ -34,6 +34,16 @@ close the table.}
 \description{
 Return the lifetable object (package lifecontingencies) for the cohort life table
 }
+\details{
+The life table holds the cohort death probabilities returned by
+\code{\link{deathProbabilities}}, so pass the birth year as \code{YOB}.
+Without \code{YOB}, the default birth year of \code{deathProbabilities}
+(1975) is used. For a table with a trend or improvement factors, the result
+then differs from the base table stored in the \code{deathProbs} slot,
+which describes the probabilities of the base year. For a period life table,
+convert the table with \code{\link{getPeriodTable}} first, e.g.
+\code{lifeTable(getPeriodTable(object, Period = 2020))}.
+}
 \section{Methods (by class)}{
 \itemize{
 \item \code{lifeTable(mortalityTable)}: Return the lifetable object (package lifecontingencies)

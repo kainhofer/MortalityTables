@@ -162,6 +162,9 @@
   * Sex code `"w"` for all bundled female tables in the dimensional information
     (Austrian observed and yearly graduated population tables, VU-Gesamtbestand
     used `"f"` or `"F"`); the array indices are unchanged
+  * Documentation: `lifeTable()` uses the cohort probabilities of the birth
+    year `YOB` (default 1975), which differ from the base table of a projected
+    table; use `getPeriodTable()` for a period life table
 
 # MortalityTables 2.0.5 (27.10.2023):
   * Fix incorrect ages in Austrian population mortality

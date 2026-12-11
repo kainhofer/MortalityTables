@@ -1335,6 +1335,12 @@ plausible-looking result for an arbitrary year (this is the root cause of
 for now but emit a one-time message when a projected table is queried without an
 explicit year. Make them required in a next major version.
 
+*Note (2026-12-11):* The documentation part of GitLab #14 is done for 2.0.6: the help of
+`lifeTable()` explains that it uses the cohort probabilities, that the birth year
+defaults to 1975, why this differs from `@deathProbs`, and how to get a period life
+table (`getPeriodTable()`). The API decision (message or required argument) is planned
+for 2.1.
+
 <a id="mt-054"></a>
 ### MT-054 — Joint-life `ages()` / `getOmega()` describe only the first table [Deferred]
 
