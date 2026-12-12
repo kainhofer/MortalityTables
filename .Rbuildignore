@@ -16,3 +16,5 @@ PossibleTables.txt
 ^LICENSE\.md$
 ^CRAN-SUBMISSION$
 ^vignettes/International_Tables_List\.(Rmd|html)$
+^Concepts$
+^AGENTS\.md$

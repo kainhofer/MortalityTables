@@ -1,4 +1,4 @@
-# MortalityTables 2.0.6 (not yet released)
+# MortalityTables 2.0.6 (12.12.2026):
   * Switch to MIT license (more permissive)
   * Fix mortality values for EROM G1950
   * New German table ADSt 1924/26 (male)

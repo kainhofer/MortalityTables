@@ -1,13 +1,13 @@
 Package: MortalityTables
 Type: Package
 Version: 2.0.6
-Date: 2025-12-27
+Date: 2026-12-12
 Title: A Framework for Various Types of Mortality / Life Tables
 Authors@R: c(person("Reinhold", "Kainhofer", role=c("aut", "cre", "cph"), email="reinhold@kainhofer.com"))
 Author: Reinhold Kainhofer [aut, cre, cph]
 Maintainer: Reinhold Kainhofer <reinhold@kainhofer.com>
 URL: https://gitlab.open-tools.net/R/r-mortality-tables
-BugReports: https://gitlab.open-tools.net/R/r-mortality-tables/-/issues
+BugReports: https://gitlab.open-tools.net/R/r-mortality-tables/-/work_items
 Encoding: UTF-8
 Depends:
     ggplot2,

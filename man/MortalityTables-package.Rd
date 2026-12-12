@@ -12,7 +12,7 @@ Classes to implement, analyze and plot cohort life tables for actuarial calculat
 Useful links:
 \itemize{
   \item \url{https://gitlab.open-tools.net/R/r-mortality-tables}
-  \item Report bugs at \url{https://gitlab.open-tools.net/R/r-mortality-tables/-/issues}
+  \item Report bugs at \url{https://gitlab.open-tools.net/R/r-mortality-tables/-/work_items}
 }
 
 }
