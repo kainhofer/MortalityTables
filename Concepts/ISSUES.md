@@ -29,8 +29,9 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 **GitLab**: Issues that are also tracked on
 [gitlab.open-tools.net](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues)
 carry the GitLab number in the overview and a **GitLab:** line in the details. All open
-GitLab issues (as of 2026-12-11) are in this register: #2–#5, #7–#12 and #14. The closed
-GitLab issues #1, #6 and #13 are not listed.
+GitLab issues (as of 2026-12-12) are in this register: #2–#5, #9–#12 and #14. #7 and #8
+were closed on 2026-12-12 with the fixes of [MT-067](#mt-067) and [MT-066](#mt-066). The
+GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 
 ---
 
@@ -1339,7 +1340,8 @@ explicit year. Make them required in a next major version.
 `lifeTable()` explains that it uses the cohort probabilities, that the birth year
 defaults to 1975, why this differs from `@deathProbs`, and how to get a period life
 table (`getPeriodTable()`). The API decision (message or required argument) is planned
-for 2.1.
+for 2.1. Answered on GitLab #14 on 2026-12-12 (with the `getPeriodTable()` example); the
+GitLab issue stays open until the API decision.
 
 <a id="mt-054"></a>
 ### MT-054 — Joint-life `ages()` / `getOmega()` describe only the first table [Deferred]
@@ -1635,7 +1637,7 @@ selection year) argument has to be passed through to the probability methods.
 
 **Severity:** Low · **Area:** Plotting · *From GitLab*
 
-**GitLab:** [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8) — "plotMortalityTables: Better auto-detection of age range" (2018).
+**GitLab:** [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8) — "plotMortalityTables: Better auto-detection of age range" (2018). Closed on 2026-12-12 with a comment on the fix.
 
 The x range comes from all ages of all tables. With `log = TRUE` (default),
 `subset(data, y > 0)` already drops `NA` values; with `log = FALSE` ages whose
@@ -1654,7 +1656,7 @@ integers) for the age axis.
 
 **Severity:** Low · **Area:** Plotting · *From GitLab*
 
-**GitLab:** [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7) — "plotMortalityTables: Keep order of tables in the plot" (2018).
+**GitLab:** [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7) — "plotMortalityTables: Keep order of tables in the plot" (2018). Closed on 2026-12-12 with a comment on the fix.
 
 `makeQxDataFrame()` and `makeMortalityTrendDataFrame()` store the table name as a
 character column `group`, which ggplot sorts alphabetically in the legend.
