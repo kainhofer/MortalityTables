@@ -19,6 +19,30 @@
     function, which R shows anyway.
   * The `legend.title` argument of the plot functions has no default value in
     the signature any more (the translated default is used if it is missing).
+  * Table loader: `mortalityTables.load()` and `pensionTables.load()` no longer
+    write to the global environment. Each table script runs in its own
+    environment, and only the tables it defines are kept, in the environment
+    `"MortalityTables:tables"` on the search path. It is created when the first
+    dataset is loaded and removed when the package is detached or unloaded.
+    **Loaded tables can still be used by name, but they no longer appear in
+    `ls()` and are not saved with the workspace.** An object of the same name
+    in the workspace masks a loaded table instead of being overwritten by it.
+  * The helper objects of the table scripts are no longer created, e.g.
+    `AVOe2005R.exakt.data`, `AVOe2005R.trend.damping`, `RP2014.improvement.male`,
+    the data frames `mort.AT.census.ALL.male` / `mort.DE.census.ALL.male` (use
+    `makeQxDataFrame()` on the census tables instead) or a variable `name`,
+    which overwrote a user variable of that name.
+  * Loading tables no longer attaches packages (MortalityTables itself,
+    tidyverse, reshape2, pracma, MortalityLaws) to the search path. The scripts
+    of the Austrian MCMC projection and the VU-Gesamtbestand tables need the
+    packages dplyr and tidyr instead of the whole tidyverse.
+  * Only installed packages provide datasets, not other directories with a
+    matching name in a library. Each loaded table records the providing
+    package, its version and the dataset in `table@data$source`.
+  * Extension packages: the table scripts are evaluated with the MortalityTables
+    namespace as the parent environment, so they can use its functions without
+    attaching the package. Only table objects (and lists or arrays of tables)
+    are kept.
 
 # MortalityTables 2.0.6 (12.12.2026):
   * Switch to MIT license (more permissive)

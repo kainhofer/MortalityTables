@@ -21,7 +21,8 @@ The names of the loaded datasets (invisibly), see
         \code{\link{mortalityTables.load}}.
 }
 \description{
-Load a named set of pension tables provided by the \link{MortalityTables} package
+The tables are loaded like those of \code{\link{mortalityTables.load}}, into
+the environment \code{"MortalityTables:tables"} on the search path.
 }
 \examples{
 pensionTables.list()

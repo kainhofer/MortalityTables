@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 ###############################################################################
 ### EROM/EROF 85 and G 1985 (period and age-shifted generation)
 ###############################################################################

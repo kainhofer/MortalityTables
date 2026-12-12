@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 
 ###############################################################################
 # DAV 2004R exact (Male, Female)

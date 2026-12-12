@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 #' ADSt 1924/26, 2 Lives, for (pure) endowments,  unloaded: ADSt2426.2Lives
 "Austria_Endowments_ADSt2426_2Lives"
 

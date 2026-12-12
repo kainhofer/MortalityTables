@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 ###############################################################################
 ### Annuity 2000 Basic (unloaded) and Mortality (loaded) Tables, PERIOD tables
 ###############################################################################

@@ -257,35 +257,80 @@ cmp = mortalityComparisonTable(p60, p0, years = 1960, ages = 59:62, binsize = 2)
 # bands 58-59 (age 59 missing in p60), 60-61 and 62-63
 expectEqual(cmp[["1960"]], c(NA, 0.3, 0.6))
 
-# MT-015, MT-018: the loader uses only the first copy of a package in .libPaths(),
-# and a dataset that fails to load is skipped with a warning while the other
-# datasets are still loaded. Two fake extension packages in temporary libraries:
-# (the first library sorts last alphabetically, so the order of .libPaths() matters)
+# MT-015, MT-018, MT-012, MT-016: the loader uses only the first copy of a
+# package in .libPaths() and ignores directories that are not packages; a
+# dataset that fails to load is skipped with a warning while the other
+# datasets are still loaded. Each script runs in its own environment: only its
+# tables are kept, in the search-path entry "MortalityTables:tables", with their
+# source recorded; the global environment is not changed.
+# Fake extension packages in temporary libraries (the first library sorts last
+# alphabetically, so the order of .libPaths() matters):
 fakeLibs = file.path(tempdir(), c("fakeLibB", "fakeLibA"))
+writeFakePackage = function(lib, pkg, version) {
+    dir.create(file.path(lib, pkg, "extdata"), recursive = TRUE, showWarnings = FALSE)
+    writeLines(c(paste("Package:", pkg), paste("Version:", version)),
+               file.path(lib, pkg, "DESCRIPTION"))
+    file.path(lib, pkg, "extdata")
+}
 for (i in 1:2) {
-    dir.create(file.path(fakeLibs[i], "MortalityTablesFakeExt", "extdata"), recursive = TRUE, showWarnings = FALSE)
-    writeLines(sprintf("fakeTableCopy = %d", i),
-               file.path(fakeLibs[i], "MortalityTablesFakeExt", "extdata", "MortalityTables_FakeCopy.R"))
+    extdata = writeFakePackage(fakeLibs[i], "MortalityTablesFakeExt", paste0("1.0.", i))
+    writeLines(c('name = "helper of the script"',
+                 sprintf('fakeTableCopy = mortalityTable.period(name = "copy %d", ages = 0:1, deathProbs = c(0.1, 0.2))', i)),
+               file.path(extdata, "MortalityTables_FakeCopy.R"))
 }
 fakeExtdata = file.path(fakeLibs[1], "MortalityTablesFakeExt", "extdata")
 writeLines('stop("This dataset needs the package(s) notInstalled, which are not installed.")',
            file.path(fakeExtdata, "MortalityTables_FakeBroken.R"))
-writeLines("fakeTableOK = TRUE", file.path(fakeExtdata, "MortalityTables_FakeOK.R"))
+writeLines(c("fakeHelper = data.frame(age = 0:1, q = c(0.3, 0.4))",
+             "fakeTableOK = mortalityTable.period(name = 'OK', ages = fakeHelper$age, deathProbs = fakeHelper$q)",
+             "fakeTableList = list(a = fakeTableOK, b = mortalityTable.NA)",
+             "fakeTableMatrix = array(c(mortalityTable.NA), dim = c(2, 2), dimnames = list(sex = c('m', 'w'), year = 1:2))",
+             "fakeTableMatrix[['w', 2]] = fakeTableOK"),
+           file.path(fakeExtdata, "MortalityTables_FakeOK.R"))
+# A directory with a matching name that is not a package (no DESCRIPTION file)
+dir.create(file.path(fakeLibs[1], "MortalityTablesFakeNoPackage", "extdata"), recursive = TRUE, showWarnings = FALSE)
+writeLines("fakeTableIgnored = mortalityTable.period(ages = 0, deathProbs = 0.5)",
+           file.path(fakeLibs[1], "MortalityTablesFakeNoPackage", "extdata", "MortalityTables_FakeIgnored.R"))
 oldLibPaths = .libPaths()
 .libPaths(c(fakeLibs, oldLibPaths))
 stopifnot(identical(sort(mortalityTables.list("Fake*", package = "^MortalityTablesFake")),
                     c("FakeBroken", "FakeCopy", "FakeOK")))
+name = "user value"
 loaderWarnings = character()
-withCallingHandlers(
+loadedSets = NULL
+globalsBefore = ls(globalenv())
+loadedSets = withCallingHandlers(
     mortalityTables.load("Fake*", package = "^MortalityTablesFake"),
     warning = function(w) {
         loaderWarnings <<- c(loaderWarnings, conditionMessage(w))
         invokeRestart("muffleWarning")
     })
 .libPaths(oldLibPaths)
-stopifnot(fakeTableCopy == 1, isTRUE(fakeTableOK),
+stopifnot(identical(sort(loadedSets), c("FakeCopy", "FakeOK")),
           length(loaderWarnings) == 1, grepl("notInstalled", loaderWarnings))
-rm(fakeTableCopy, fakeTableOK)
+# Tables are visible by name, come from the first library, and know their source
+stopifnot(identical(fakeTableCopy@name, "copy 1"),
+          identical(fakeTableCopy@data$source,
+                    c(package = "MortalityTablesFakeExt", version = "1.0.1", dataset = "FakeCopy")),
+          is(fakeTableList$a, "mortalityTable"),
+          identical(fakeTableList$a@data$source[["dataset"]], "FakeOK"),
+          identical(dimnames(fakeTableMatrix), list(sex = c("m", "w"), year = c("1", "2"))),
+          identical(fakeTableMatrix[["w", 2]]@data$source[["dataset"]], "FakeOK"),
+          !exists("fakeTableIgnored"))
+# ... but they live in their own search-path entry, not in the workspace;
+# helper objects are not kept and user objects are not overwritten
+fakeTablesEnv = as.environment("MortalityTables:tables")
+stopifnot(all(c("fakeTableCopy", "fakeTableOK", "fakeTableList", "fakeTableMatrix") %in% ls(fakeTablesEnv)),
+          !any(c("fakeHelper", "name") %in% ls(fakeTablesEnv)),
+          # (only the test's own variables are new)
+          length(setdiff(ls(globalenv()), c(globalsBefore, "globalsBefore", "fakeTablesEnv"))) == 0,
+          identical(name, "user value"), !exists("fakeHelper"))
+# A user object masks a loaded table of the same name without replacing it
+fakeTableOK = "user object"
+stopifnot(identical(fakeTableOK, "user object"), is(get("fakeTableOK", envir = fakeTablesEnv), "mortalityTable"))
+rm(fakeTableOK, name, globalsBefore, loadedSets)
+stopifnot(is(fakeTableOK, "mortalityTable"))
+rm(list = c("fakeTableCopy", "fakeTableOK", "fakeTableList", "fakeTableMatrix"), envir = fakeTablesEnv)
 unlink(fakeLibs, recursive = TRUE)
 
 # MT-028: structural validity checks; the class prototypes are consistent

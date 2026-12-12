@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 #' German Life Tables for (pure) endowments, loaded and unloaded
 #'   - ADSt 1924/26: German population mortality tables
 "Germany_Endowments"

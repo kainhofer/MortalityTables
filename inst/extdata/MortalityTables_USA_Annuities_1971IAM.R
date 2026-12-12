@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 
 ###############################################################################
 ### 1971 IAM individual annuity table; with optional projection scale B_x

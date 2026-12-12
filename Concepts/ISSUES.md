@@ -39,8 +39,7 @@ GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 
 ### Open issues
 
-- [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)* · GitLab [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9)
-- [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
+None.
 
 ### Deferred issues
 
@@ -117,6 +116,8 @@ GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 - [MT-066](#mt-066) — plotMortalityTables: age range includes ages without values; axis ticks *(Low, Plotting)* · GitLab [#8](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/8)
 - [MT-067](#mt-067) — Plot legends sort the tables by name instead of the given order *(Low, Plotting)* · GitLab [#7](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/7)
 - [MT-042](#mt-042) — RP2014 collar tables share one name; inconsistent sex code `"f"` vs `"w"` *(Low, Data)*
+- [MT-012](#mt-012) — Table scripts run in, and write to, the global environment; extension discovery is broad *(Medium, Security / loader)* · GitLab [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9)
+- [MT-016](#mt-016) — Table definition scripts leave helper objects in, and attach packages to, the user session *(Medium, Loader / data)*
 
 </details>
 
@@ -380,7 +381,7 @@ total and white-collar female tables correctly use `"qiy"`.
 **Resolution (2026-12-10):** Blue-collar female disabled mortality uses column `qiy`. Checked after loading: age 60 gives 0.016999 (female) instead of 0.026604 (male). Regression test.
 
 <a id="mt-012"></a>
-### MT-012 — Table scripts run in, and write to, the global environment; extension discovery is broad [Open]
+### MT-012 — Table scripts run in, and write to, the global environment; extension discovery is broad [Fixed]
 
 **Severity:** Medium · **Area:** Security / loader · *Code reading*
 
@@ -539,6 +540,8 @@ Points to watch:
 global environment or in `ls()`, `rm(AVOe2005R.male)` no longer removes a loaded
 table, and helper objects created by the scripts are no longer available.
 
+**Resolution (2026-12-12, Part B, for 2.1.0):** Implemented as sketched. `loadTableScript()` evaluates each script in its own environment and copies only table objects (and lists/arrays of tables, `NA` entries allowed) to the attached environment `MortalityTables:tables`, created on first load; `.onDetach()` and `.onUnload()` detach it (the second covers `MortalityTables::mortalityTables.load()` without attaching the package, as in LifeInsureR's examples). Deviation from the sketch: the script environment's parent is the MortalityTables **namespace**, not the global environment, so scripts use the package's functions without `require(MortalityTables)` and without attaching it. Discovery (`findTablePackages()`, shared by load and list) uses `find.package()` with `lib.loc = .libPaths()`: the first copy of a package along `.libPaths()` wins (MT-015), directories that are not packages are skipped, and a package loaded by `devtools::load_all()` is still read from its installed copy. Each table records `@data$source = c(package, version, dataset)`. The loader's warnings are unchanged (no new messages to translate). Checked with a fresh install: all 27 datasets load; the 161 tables give the same cohort (YOB 1950, 1990) and period (2000, 2030) probabilities as the HEAD scripts evaluated with `sys.source()`; only the helper objects listed in MT-016 are gone; nothing is written to the global environment; user objects mask tables; unload and detach remove the environment; MortalityTablesPKBestandAustria and the current PensionTables-AVOe2018P source load with their source recorded. No script relies on another script's helper objects (5 aggregator scripts call the loader themselves, 5 more only in comments). Regression tests with fake extension packages in two libraries and a directory that is not a package. Part A (lazy-loaded bundled data) is deferred to 3.0.0, together with the origin/Data port.
+
 <a id="mt-013"></a>
 ### MT-013 — Age-shift tables ignore the shift in period probabilities [Fixed]
 
@@ -599,7 +602,7 @@ before testing table definitions (as `AGENTS.md` already recommends).
 **Resolution (2026-12-10):** The loader and `mortalityTables.list()` keep only the first copy of each package along `.libPaths()` (`packs[!duplicated(basename(packs))]`), like `library()`; the list is deduplicated. The help page documents the rule and the `load_all()` caveat. Regression test with the same fake extension package in two temporary libraries.
 
 <a id="mt-016"></a>
-### MT-016 — Table definition scripts leave helper objects in, and attach packages to, the user session [Open]
+### MT-016 — Table definition scripts leave helper objects in, and attach packages to, the user session [Fixed]
 
 **Severity:** Medium · **Area:** Loader / data · *Reproduced*
 
@@ -616,6 +619,8 @@ packages (`MortalityTables`, and for some scripts `tidyverse`, `reshape2`, `prac
 **Suggested fix:** Solved structurally by evaluating in a private environment
 ([MT-012](#mt-012)). Until then, wrap helpers in `local({ … })` and use
 `requireNamespace()` + `pkg::fun` instead of `require()`.
+
+**Resolution (2026-12-12, for 2.1.0):** Helper objects stay in the script's private environment ([MT-012](#mt-012)); damping functions stored in tables keep it as their enclosure. All 27 bundled scripts drop `stopifnot(require(methods), require(utils), require(MortalityTables))`. The MCMC and VU-Gesamtbestand scripts check `dplyr`, `tidyr`, `reshape2` (and `pracma`, `MortalityLaws`) with `requireNamespace()` and call them as `pkg::fun`; the `%>%` pipes became intermediate variables (no change of the R requirement). Loading no longer attaches any package. The census data frames `mort.AT.census.ALL.*` / `mort.DE.census.ALL.*` are no longer exported (no use in either package's code, docs or tests).
 
 <a id="mt-017"></a>
 ### MT-017 — Austrian observed population script needs dplyr but does not load it [Fixed]

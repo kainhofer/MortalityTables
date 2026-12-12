@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 ###############################################################################
 ### 1994 GAR/GAM group annuity tables, with improvement factors AA_x
 ###############################################################################

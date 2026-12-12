@@ -1,7 +1,6 @@
 #' @import MortalityTables
 NULL
 
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
 
 my.natrim <- function(v, ...) {
     # Add a NA at the beginning and end, so the first and last entry of the rle

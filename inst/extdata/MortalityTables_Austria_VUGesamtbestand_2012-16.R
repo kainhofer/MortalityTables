@@ -5,14 +5,13 @@ NULL
 # stop with a clear message, so that mortalityTables.load() skips the dataset
 # with a warning (and still loads all other datasets).
 local({
-    neededPackages = c("tidyverse", "reshape2")
-    missingPackages = neededPackages[!vapply(neededPackages, requireNamespace, logical(1), quietly = TRUE)]
+    neededPackages = c("dplyr", "tidyr", "reshape2")
+    missingPackages = neededPackages[!vapply(neededPackages, requireNamespace, FALSE, quietly = TRUE)]
     if (length(missingPackages) > 0) {
         stop("This dataset needs the package(s) ", paste(missingPackages, collapse = ", "),
              ", which are not installed.", call. = FALSE)
     }
 })
-stopifnot(require(methods), require(utils), require(MortalityTables), require(tidyverse), require(reshape2))
 
 ############################################################################### #
 # Bestandssterbetafel der Versucherungsunternehmen Österreichs, 2012-6       ----
@@ -26,9 +25,9 @@ VUBestandstafel.Detail.load = function() {
         header = TRUE
     )
 
-    basedata.array = basedata %>% as_tibble %>%
-        gather(Variable, Value, smooth, raw, Exposure) %>%
-        acast(tariff ~ sex ~ premium ~ probability ~ age ~ Variable, value.var = "Value")
+    # Long format (one row per value), then an array over all dimensions
+    basedata.long = tidyr::gather(basedata, Variable, Value, smooth, raw, Exposure)
+    basedata.array = reshape2::acast(basedata.long, tariff ~ sex ~ premium ~ probability ~ age ~ Variable, value.var = "Value")
 
 
     VU.Gesamtbestand.Detail = array(
@@ -124,11 +123,11 @@ VUBestandstafel.qx.load = function() {
     )
 
     for (s in sex) {
-        data = filter(basedata, sex == s)
+        data = dplyr::filter(basedata, sex == s)
         data = data[order(data$age),]
 
         VU.Gesamtbestand[[s]] = mortalityTable.period(
-            name = paste0("VU-Gesamtbestand 2012-2016, ", recode(s, "m" = "Männer", "f" = "Frauen", "u" = "Unisex")),
+            name = paste0("VU-Gesamtbestand 2012-2016, ", dplyr::recode(s, "m" = "Männer", "f" = "Frauen", "u" = "Unisex")),
             ages = data$age,
             deathProbs = data$smooth,
             baseYear = 2014,
@@ -169,7 +168,7 @@ VUBestandstafel.Storno.load = function() {
     )
 
     for (t in tarif) {
-        data = filter(basedata, tarif == t)
+        data = dplyr::filter(basedata, tarif == t)
         data = data[order(data$age),]
 
         VU.Gesamtbestand[[t]] = mortalityTable.period(

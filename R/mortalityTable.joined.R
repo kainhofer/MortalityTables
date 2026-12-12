@@ -61,7 +61,7 @@ setValidity("mortalityTable.joined", function(object) {
     if (n == 0) {
         return(gettext("at least one table is needed"))
     }
-    if (!all(vapply(object@tables, is, logical(1), "mortalityTable"))) {
+    if (!all(vapply(object@tables, is, FALSE, "mortalityTable"))) {
         return(gettext("all tables must be mortalityTable objects"))
     }
     if (length(object@switchYears) != n - 1) {

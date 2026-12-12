@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 ###############################################################################
 ### 1983 Table "a" (individual) and GAM (group annuities), period tables
 ###############################################################################

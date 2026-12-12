@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 
 ###############################################################################
 # AVÖ 1996R exact (Male, Female), 1st-order only

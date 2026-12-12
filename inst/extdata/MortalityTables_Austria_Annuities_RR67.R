@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 
 ###############################################################################
 ### RR67 Rententafel für Männer, 3%

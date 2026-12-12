@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables)) # MortalityTable classes; new; Excel reader
-
 #' German Life Tables for (pure) endowments, loaded and unloaded
 #'   - DAV2008T: General German risk life table published by the DAV 2008
 #'               Available objects:

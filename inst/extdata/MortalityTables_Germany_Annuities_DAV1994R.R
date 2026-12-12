@@ -1,5 +1,3 @@
-stopifnot(require(methods), require(utils), require(MortalityTables))
-
 ###############################################################################
 # DAV 1994R exact (Male, Female), 1st-order only
 ###############################################################################

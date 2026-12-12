@@ -27,18 +27,33 @@ dataset needs its proving package loaded, it can do so explicitly.}
 \value{
 The names of the loaded datasets (invisibly), e.g.
         \code{"Austria_Annuities_AVOe2005R"} for the tables of the AVOe 2005-R.
-        The tables themselves are created in the global environment.
 }
 \description{
 Load a named set of mortality tables provided by the \link{MortalityTables} package
 }
 \details{
 The datasets are R scripts \code{extdata/[prefix]_[dataset].R} of all
-installed packages matching \code{package}. If a package is installed in
-several libraries, only the first copy in \code{\link{.libPaths}()} is used,
-like \code{\link{library}} does. (With \code{devtools::load_all()}, the
-scripts therefore come from the installed copy of the package, so changed
-table definitions need to be installed before they can be tested.)
+installed packages whose name matches \code{package}. Loading a dataset
+therefore runs R code shipped by these packages. Other directories with a
+matching name in a library are ignored. If a
+package is installed in several libraries, only the first copy in
+\code{\link{.libPaths}()} is used, like \code{\link{library}} does. (With
+\code{devtools::load_all()}, the scripts therefore come from the installed
+copy of the package, so changed table definitions need to be installed
+before they can be tested.)
+
+Each script is evaluated in its own environment. Only the tables it defines
+(table objects, and lists or arrays of tables) are kept, in the environment
+\code{"MortalityTables:tables"} on the search path (see \code{\link{search}()}),
+which is created when the first dataset is loaded. Helper objects of the
+scripts are not kept, and the user's workspace (the global environment) is
+not changed. The tables can be used by name, but they are not listed by
+\code{ls()} and not saved with the workspace. An object of the same name in
+the workspace takes precedence over (masks) a loaded table.
+The environment is removed when the package is detached or unloaded.
+
+Each loaded table records its origin in \code{table@data$source}: the
+providing package, its version and the dataset.
 
 If a dataset cannot be loaded (e.g. because it needs a package that is not
 installed) or is not found, it is skipped with a warning and the remaining
@@ -49,6 +64,9 @@ mortalityTables.list()
 mortalityTables.load("Austria_Annuities_*")
 mortalityTables.load("Austria_Annuities_AVOe2005R")
 mortalityTables.load("*Annuities")
+# The tables are in their own environment on the search path, not in the workspace:
+head(ls("MortalityTables:tables"))
+AVOe2005R.male@data$source
 \dontrun{mortalityTables.load("MyCustomTable", package = c("MyCustomPackage"))}
 
 }
