@@ -47,7 +47,7 @@ setMethod("periodDeathProbabilities", "mortalityTable.period",
 setMethod("periodDeathProbabilities", "mortalityTable.ageShift",
           function (object,  ..., ages = NULL, Period = 1975) {
               x = ages(object)
-              shifts = vapply(Period - x, function(yob) ageShift(object, YOB = yob), numeric(1))
+              shifts = vapply(Period - x, function(yob) ageShift(object, YOB = yob), 0)
               fillAges(shiftedProbabilities(object, shifts), givenAges = x, neededAges = ages)
           })
 

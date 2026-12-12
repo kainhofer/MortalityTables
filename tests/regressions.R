@@ -96,7 +96,7 @@ switchTrends = mortalityTable.trendProjection(
 expected = 0.1 * exp(-c(0.01, 0.04, 0.04) * c(1, 3, 6))
 expectEqual(deathProbabilities(switchTrends, YOB = 1961), expected)
 expectEqual(vapply(c(60, 62, 65), function(age)
-                periodDeathProbabilities(switchTrends, Period = 1961 + age, ages = age), numeric(1)),
+                periodDeathProbabilities(switchTrends, Period = 1961 + age, ages = age), 0),
             expected)
 
 # MT-006: mixed tables combine the components by age, not by position
@@ -451,7 +451,7 @@ stopifnot(ageShift(noShifts, YOB = 1980) == 0, ageShift(mortalityTable.ageShift(
 expectEqual(deathProbabilities(noShifts, YOB = 1980), c(0.1, 0.2, 0.3))
 byColumn = mortalityTable.ageShift(ages = 60:62, deathProbs = c(0.1, 0.2, 0.3),
     ageShifts = data.frame(YOB = c(1960, 1950), shifts = c(-1, 1)))
-expectEqual(vapply(c(1940, 1950, 1955, 1960, 1990), function(y) ageShift(byColumn, YOB = y), numeric(1)),
+expectEqual(vapply(c(1940, 1950, 1955, 1960, 1990), function(y) ageShift(byColumn, YOB = y), 0),
             c(1, 1, 1, -1, -1))
 expectEqual(deathProbabilities(byColumn, YOB = 1960), c(0.1, 0.1, 0.2))
 expectEqual(deathProbabilities(byColumn, YOB = 1950), c(0.2, 0.3, 0.3))

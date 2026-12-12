@@ -112,7 +112,7 @@ for (nm in names(singleLifeTables)) {
     }
     for (P in testPeriods) {
         period = periodQ(tbl, Period = P, ages = testAges)
-        cohort = vapply(testAges, function(x) cohortQ(tbl, YOB = P - x, ages = x), numeric(1))
+        cohort = vapply(testAges, function(x) cohortQ(tbl, YOB = P - x, ages = x), 0)
         expectEqual(period, cohort, sprintf("%s: period %d equals the cohort diagonal", nm, P))
     }
 }
@@ -205,7 +205,7 @@ YOB1 = 1958
 for (x in 61:62) {
     lifeAges = x + c(0, jointDifferences)
     lifeYOBs = YOB1 - c(0, jointDifferences)
-    qLives = vapply(1:3, function(i) deathProbabilities(lifeTables[[i]], YOB = lifeYOBs[i], ages = lifeAges[i]), numeric(1))
+    qLives = vapply(1:3, function(i) deathProbabilities(lifeTables[[i]], YOB = lifeYOBs[i], ages = lifeAges[i]), 0)
     expected = 1 - prod(1 - qLives)
     expectEqual(deathProbabilities(jointLives, YOB = YOB1, ageDifferences = jointDifferences, ages = x), expected,
                 sprintf("joint lives (age differences), age %d", x))
