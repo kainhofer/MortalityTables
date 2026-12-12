@@ -29,8 +29,9 @@ that needs a decision or a larger redesign; not scheduled yet. *Fixed*: resolved
 **GitLab**: Issues that are also tracked on
 [gitlab.open-tools.net](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues)
 carry the GitLab number in the overview and a **GitLab:** line in the details. All open
-GitLab issues (as of 2026-12-12) are in this register: #2–#5, #9–#12 and #14. #7 and #8
-were closed on 2026-12-12 with the fixes of [MT-067](#mt-067) and [MT-066](#mt-066). The
+GitLab issues (as of 2026-12-12) are in this register: #2–#5, #10–#12 and #14. #7 and #8
+were closed on 2026-12-12 with the fixes of [MT-067](#mt-067) and [MT-066](#mt-066), #9
+with the fix of [MT-012](#mt-012). The
 GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 
 ---
@@ -385,7 +386,7 @@ total and white-collar female tables correctly use `"qiy"`.
 
 **Severity:** Medium · **Area:** Security / loader · *Code reading*
 
-**GitLab:** [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9) — "Move provided mortality tables to their own environment" (2018). The unmerged branches `origin/namespace-data` (2018) and `origin/DataNamespace` (2020) attach a `data:MortalityTables` environment; `origin/Data` (2021) provides 73 tables as lazy-loaded datasets.
+**GitLab:** [#9](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/9) — "Move provided mortality tables to their own environment" (2018). The unmerged branches `origin/namespace-data` (2018) and `origin/DataNamespace` (2020) attach a `data:MortalityTables` environment; `origin/Data` (2021) provides 73 tables as lazy-loaded datasets. Closed on 2026-12-12 with a comment on the fix (Part B).
 
 **Location:** `R/mortalityTables.load.R:22-62`, `R/mortalityTables.list.R:17-34`
 
