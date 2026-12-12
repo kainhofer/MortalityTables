@@ -1,11 +1,7 @@
 ## R CMD check results
 
 * Local: Windows 11, R 4.5.3, `R CMD check --as-cran`: 0 errors | 0 warnings | 0 notes
-* win-builder (R-devel): 0 errors | 0 warnings | 1 note. The NOTE was the
-  BugReports URL: since GitLab 19, the issue list `/-/issues` returns 404 to
-  clients that do not request HTML. BugReports now points to the equivalent
-  `/-/work_items` page, and the local check above confirms that the URL check
-  passes.
+* win-builder (R-devel): 0 errors | 0 warnings | 0 notes
 
 ## Changes in this version
 
