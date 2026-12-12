@@ -65,14 +65,14 @@ ageShiftTable = function(ageShifts) {
 setValidity("mortalityTable.ageShift", function(object) {
     shifts = ageShiftTable(object@ageShifts)
     if (anyNA(shifts$YOB)) {
-        return("the birth years of the age shifts (column YOB or row names) must be numbers")
+        return(gettext("the birth years of the age shifts (column YOB or row names) must be numbers"))
     }
     if (anyDuplicated(shifts$YOB)) {
-        return("the birth years of the age shifts must be unique")
+        return(gettext("the birth years of the age shifts must be unique"))
     }
     # Missing shifts are allowed (no shift defined for these birth years, giving NA)
     if (!is.numeric(shifts$shifts) || any(shifts$shifts != round(shifts$shifts), na.rm = TRUE)) {
-        return("the age shifts must be whole numbers")
+        return(gettext("the age shifts must be whole numbers"))
     }
     TRUE
 })

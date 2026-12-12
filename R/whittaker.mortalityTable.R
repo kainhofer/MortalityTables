@@ -89,7 +89,10 @@ whittaker.mortalityTable = function(table, lambda = 10, d = 2, name.postfix = ",
         stop("Table object must be an instance (or list of instances) of mortalityTable.period (or a derived class) in whittaker.mortalityTable.")
     }
     # append the postfix to the table name to distinguish it from the original (raw) table
-    if (!is.null(name.postfix)) {
+    if (identical(name.postfix, ", smoothed")) {
+        # The default postfix is translated in plots (see tableLabel())
+        table = addNamePart(table, table, "smoothed", text = ", smoothed")
+    } else if (!is.null(name.postfix)) {
         table@name = paste0(table@name, name.postfix)
     }
 
@@ -112,7 +115,8 @@ whittaker.mortalityTable = function(table, lambda = 10, d = 2, name.postfix = ",
     }
     weights[is.na(weights)] = 0
     if (sum(probs > 0, na.rm = TRUE) < d) {
-        warning("Table '", table@name, "' does not have at least ", d, " finite, non-zero probabilities. Unable to graduate. The original probabilities will be retained.")
+        warning(gettextf("The table %s does not have at least %d finite, non-zero probabilities. It cannot be graduated, the original probabilities are kept.",
+                         sQuote(table@name), d), domain = NA)
         return(table)
     }
 

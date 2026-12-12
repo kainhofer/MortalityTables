@@ -18,8 +18,9 @@
 #'                  \item{\code{xlim,ylim}}{Axes limitation (as a
 #'                          two-element vectors)}
 #'                  \item{\code{xlab,ylab}}{Axes labels (default for
-#'                          x-axis: "Alter", default for y-axis:
-#'                          "Sterbewahrscheinlichkeit q_x")}
+#'                          x-axis: "Age", default for y-axis:
+#'                          "Death probability q_x", both translated,
+#'                          see \code{\link{MortalityTables-package}})}
 #'                  \item{\code{title}}{The plot title}
 #'                  \item{\code{legend.position}}{The position of
 #'                          the legend (default is \code{c(0.9,0.1)})}

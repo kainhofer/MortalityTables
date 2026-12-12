@@ -529,14 +529,15 @@ plotAlpha = mortalityTable.period(ages = 60:64, deathProbs = (1:5) / 20, name = 
 
 # MT-030: a user xlab is kept; the comparison plot works for a data frame and
 # for a list of tables; the normalization warning lists the ages readably
-stopifnot(identical(axisName(plotMortalityTableComparisons(plotAlpha, plotZeta, xlab = "Age")), "Age"),
-          identical(axisName(plotMortalityTrend(plotZeta, xlab = "Age")), "Age"),
-          identical(axisName(plotMortalityTableComparisons(plotAlpha, plotZeta)), "Alter"))
+stopifnot(identical(axisName(plotMortalityTableComparisons(plotAlpha, plotZeta, xlab = "Custom")), "Custom"),
+          identical(axisName(plotMortalityTrend(plotZeta, xlab = "Custom")), "Custom"),
+          identical(plotMortalityTables(plotZeta, xlab = "Custom")$labels$x, "Custom"))
 relativeData = makeQxDataFrame(plotAlpha, plotZeta, reference = plotAlpha)
 invisible(ggplot2::ggplot_build(plotMortalityTableComparisons(relativeData)))
 stopifnot(grepl("Alpha", paste(deparse(axisName(plotMortalityTableComparisons(list(plotAlpha, plotZeta)), "y")), collapse = "")))
+# The message is translated: check only the values
 normalizeWarning = tryCatch(makeQxDataFrame(plotAlpha, reference = plotZeta), warning = conditionMessage)
-stopifnot(grepl("ages 63,64 required", normalizeWarning))
+stopifnot(grepl("63,64", normalizeWarning))
 
 # MT-066: ages without values do not widen the age axis; age breaks are whole ages
 joinedPlot = mortalityTable.joined(tables = list(plotZeta, plotAlpha), switchYears = 2021)
@@ -554,3 +555,59 @@ rpNames = c(rp$RP2014.male@name, rp$RP2014.male.whitecollar@name, rp$RP2014.male
 stopifnot(!anyDuplicated(rpNames), identical(rp$RP2014.male.whitecollar@name, "RP2014 White Collar, male"))
 stopifnot(identical(obs$mort.AT.observed.female@data$dim$sex, "w"),
           identical(obs$mort.AT.observedGraduated[["F", 1]]@data$dim$sex, "w"))
+
+
+# MT-056: plot labels and generated table names in the output language
+# (option MortalityTables.lang), messages in the session language.
+# The stored name stays English in every language.
+scaledCohort = getCohortTable(mT.scaleProbs(plotZeta, 1.1), YOB = 1960)
+stopifnot(identical(scaledCohort@name, "Zeta scaled, YOB 1960"),
+          identical(getPeriodTable(plotZeta, Period = 2020)@name, "Zeta, Period 2020"),
+          identical(mT.scaleProbs(plotZeta, 2, name.postfix = "doubled")@name, "Zeta doubled"))
+# Switching the language within a session needs R >= 4.2.0, and no
+# translation is possible in a C locale
+if (getRversion() >= "4.2.0" && !(Sys.getlocale("LC_CTYPE") %in% c("C", "POSIX"))) {
+    languageBefore = Sys.getenv("LANGUAGE", unset = NA)
+    old = options(MortalityTables.lang = "en")
+    stopifnot(identical(plotMortalityTables(plotZeta)$labels$x, "Age"),
+              identical(plotMortalityTables(plotZeta)$labels$colour, "Mortality table"),
+              identical(levels(makeQxDataFrame(scaledCohort)$group), "Zeta scaled, YOB 1960"))
+    options(MortalityTables.lang = "de")
+    # Created in German, the plot stays German when it is drawn in English
+    germanPlot = plotMortalityTableComparisons(plotZeta, scaledCohort, reference = scaledCohort)
+    options(MortalityTables.lang = "en")
+    stopifnot(identical(axisName(germanPlot), "Alter"),
+              identical(germanPlot$labels$colour, "Sterbetafel"),
+              identical(levels(germanPlot$data$group), c("Zeta", "Zeta skaliert, Geburtsjahr 1960")),
+              grepl("relativ zu Zeta skaliert, Geburtsjahr 1960",
+                    paste(deparse(axisName(germanPlot, "y")), collapse = "")))
+    options(MortalityTables.lang = "de")
+    stopifnot(
+        identical(axisName(plotMortalityTrend(plotZeta)), "Alter"),
+        # Generated names of parametric tables and of whittaker.mortalityTable()
+        identical(levels(makeQxDataFrame(mortalityTable.Weibull(k = 0.0001, n = 2))$group),
+                  "Sterblichkeit nach Weibull, k=1e-04, n=2"),
+        identical(levels(makeQxDataFrame(whittaker.mortalityTable(plotAlpha))$group), "Alpha, gegl\u00e4ttet"),
+        # A user's custom postfix is not translated
+        identical(levels(makeQxDataFrame(mT.scaleProbs(plotZeta, 2, name.postfix = "doubled"))$group),
+                  "Zeta doubled"))
+    # A name changed by the user: appended text is kept, a replaced name is used as is
+    appended = scaledCohort
+    appended@name = paste(appended@name, "(adjusted)")
+    replaced = scaledCohort
+    replaced@name = "Other"
+    stopifnot(identical(levels(makeQxDataFrame(appended, replaced)$group),
+                        c("Zeta skaliert, Geburtsjahr 1960 (adjusted)", "Other")))
+    # mT.cleanup() keeps the parts of a generated name
+    stopifnot(identical(levels(makeQxDataFrame(mT.cleanup(scaledCohort))$group),
+                        "Zeta skaliert, Geburtsjahr 1960"))
+    # Messages stay in the session language, not the output language
+    options(MortalityTables.lang = NULL)
+    sessionMessage = tryCatch(mT.extrapolateProbsExp(plotZeta, age = 99), error = conditionMessage)
+    options(MortalityTables.lang = if (startsWith(sessionMessage, "Age")) "de" else "en")
+    stopifnot(identical(tryCatch(mT.extrapolateProbsExp(plotZeta, age = 99), error = conditionMessage),
+                        sessionMessage))
+    options(old)
+    # The session language is restored exactly (an unset LANGUAGE stays unset)
+    stopifnot(identical(Sys.getenv("LANGUAGE", unset = NA), languageBefore))
+}

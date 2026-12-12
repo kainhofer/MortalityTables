@@ -44,11 +44,17 @@ mortalityTable.Weibull = setClass(
 )
 
 setMethod("initialize", "mortalityTable.Weibull", function(.Object, k = 1, n = 1, omega = 120, name = NULL, ...) {
-    if (missing(name) || is.null(name)) {
+    generateName = missing(name) || is.null(name)
+    if (generateName) {
         name = paste("Weibull mortality, k=", k, ", n=", n, collapse = "")
     }
     ages = 0:omega
     deathProbs = 1 - exp(-k / (n + 1) * ((ages + 1)^(n + 1) - ages^(n + 1)))
-    callNextMethod(.Object, k = k, n = n, omega = omega, name = name, ages = ages, deathProbs = deathProbs, ...)
+    .Object = callNextMethod(.Object, k = k, n = n, omega = omega, name = name, ages = ages, deathProbs = deathProbs, ...)
+    if (generateName) {
+        # The generated name is translated in plots (see tableLabel())
+        .Object = addNamePart(.Object, NULL, "Weibull", c(k, n), sep = "", text = name)
+    }
+    .Object
 })
 

@@ -33,11 +33,12 @@ setMethod("getCohortTable","mortalityTable",
               }
               # Use the same ages for both slots, so the table is consistent.
               # Keep the value range (e.g. ages of mortalityTable.ageValues).
-              mortalityTable.period(
-                  name = paste0(object@name, ", YOB ", YOB),
+              tbl = mortalityTable.period(
                   baseYear = YOB,
                   ages = ages,
                   range = valueRange(object),
                   deathProbs = deathProbabilities(object, ..., ages = ages, YOB = YOB)
-              );
+              )
+              # Name ", YOB 1970" (translated in plots, see tableLabel())
+              addNamePart(tbl, object, "YOB", YOB, text = paste0(", YOB ", YOB))
           })

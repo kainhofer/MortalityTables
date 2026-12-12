@@ -9,7 +9,7 @@ plotMortalityTables(
   ...,
   aes = NULL,
   ages = NULL,
-  legend.title = "Sterbetafel",
+  legend.title,
   xlim = NULL,
   ylim = NULL,
   xlab = NULL,
@@ -30,15 +30,18 @@ plotMortalityTables(
 
 \item{ages}{Plot only the given ages}
 
-\item{legend.title}{Title of the legend (\code{NULL} to hide)}
+\item{legend.title}{Title of the legend (default: "Mortality table";
+\code{NULL} to hide)}
 
 \item{xlim}{X-axis limitation (as a two-element vector)}
 
 \item{ylim}{Y-axis limitation (as a two-element vector)}
 
-\item{xlab}{X-axis label (default: "Alter")}
+\item{xlab}{X-axis label (default: "Age"; \code{NULL} to hide). The default
+labels are translated, see the section "Language of plots" in
+\code{\link{MortalityTables-package}}.}
 
-\item{ylab}{Y-axis label (default: "Sterbewahrscheinlichkeit q_x")}
+\item{ylab}{Y-axis label (default: "Death probability q_x"; \code{NULL} to hide)}
 
 \item{title}{The plot title}
 

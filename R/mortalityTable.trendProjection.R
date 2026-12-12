@@ -85,11 +85,11 @@ setValidity("mortalityTable.trendProjection", function(object) {
     errors = character()
     n = length(object@ages)
     if (!(length(object@trend) %in% c(1, n))) {
-        errors = c(errors, sprintf("trend has %d values, but the table has %d ages",
+        errors = c(errors, gettextf("trend has %d values, but the table has %d ages",
                                    length(object@trend), n))
     }
     if (length(object@trend2) > 1 && length(object@trend2) != n) {
-        errors = c(errors, sprintf("trend2 has %d values, but the table has %d ages",
+        errors = c(errors, gettextf("trend2 has %d values, but the table has %d ages",
                                    length(object@trend2), n))
     }
     if (length(errors) == 0) TRUE else errors

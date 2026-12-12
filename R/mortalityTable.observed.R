@@ -58,11 +58,11 @@ mortalityTable.observed = setClass(
 setValidity("mortalityTable.observed", function(object) {
     errors = character()
     if (nrow(object@deathProbs) != length(object@ages)) {
-        errors = c(errors, sprintf("deathProbs has %d rows, but the table has %d ages",
+        errors = c(errors, gettextf("deathProbs has %d rows, but the table has %d ages",
                                    nrow(object@deathProbs), length(object@ages)))
     }
     if (ncol(object@deathProbs) != length(object@years)) {
-        errors = c(errors, sprintf("deathProbs has %d columns, but the table has %d years",
+        errors = c(errors, gettextf("deathProbs has %d columns, but the table has %d years",
                                    ncol(object@deathProbs), length(object@years)))
     }
     # Observed probabilities must lie in [0, 1] (missing observations are NA)
@@ -121,9 +121,9 @@ setMethod("periodDeathProbabilities", "mortalityTable.observed",
               }
               col = which.min(abs(object@years - Period))
               if (object@years[col] != Period) {
-                  warning("periodDeathProbabilities: Desired Period ", Period,
-                          " of observed mortalityTable not available, using closest period ",
-                          object@years[[col]], ".\nAvailable periods: ", findIntRuns(object@years))
+                  warning(gettextf("The period %s is not available in the observed table, using the closest period %s. Available periods: %s",
+                                   Period, object@years[[col]], findIntRuns(object@years)),
+                          domain = NA)
               }
 
 
@@ -152,8 +152,9 @@ setMethod("deathProbabilities","mortalityTable.observed",
               ## Check if all desired years are available (only for the requested ages)
               requested = givenAges %in% ages
               if (any(object@years[yearcols[requested]] != years[requested])) {
-                  warning("deathProbabilities: Not all observation years ", findIntRuns(years[requested]),
-                          " of observed mortalityTable are available, using closest observations.\nAvailable periods: ", findIntRuns(object@years))
+                  warning(gettextf("Not all observation years %s are available in the observed table, using the closest observations. Available periods: %s",
+                                   findIntRuns(years[requested]), findIntRuns(object@years)),
+                          domain = NA)
               }
 
               qx = object@deathProbs[cbind(seq_along(givenAges), yearcols)] * (1 + object@loading);

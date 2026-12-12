@@ -62,8 +62,9 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
         files = Sys.glob(file.path(packs, "extdata", paste(prefix, "_", set, ".R", sep = "")))
 
         if (length(files) == 0) {
-            warning(sprintf("Unable to locate dataset '%s' provided by the package(s) %s!", set, paste(package, collapse = " or ")),
-                    call. = FALSE)
+            warning(gettextf("Unable to locate the dataset %s in the package(s) %s.",
+                             sQuote(set), paste(sQuote(package), collapse = ", ")),
+                    call. = FALSE, domain = NA)
         }
 
         for (filename in files) {
@@ -80,8 +81,9 @@ mortalityTables.load = function(dataset, package = c("^MortalityTables", "^Pensi
                     eval(exprs[i], envir = globalenv())
                 TRUE
             }, error = function(e) {
-                warning(sprintf("Skipping the tables in '%s', which could not be loaded:\n%s",
-                                filename, conditionMessage(e)), call. = FALSE)
+                warning(gettextf("Skipping the tables in %s, which could not be loaded: %s",
+                                 sQuote(filename), conditionMessage(e)),
+                        call. = FALSE, domain = NA)
                 FALSE
             })
             if (loaded) {

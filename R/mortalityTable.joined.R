@@ -59,17 +59,17 @@ mortalityTable.joined = setClass(
 setValidity("mortalityTable.joined", function(object) {
     n = length(object@tables)
     if (n == 0) {
-        return("at least one table is needed")
+        return(gettext("at least one table is needed"))
     }
     if (!all(vapply(object@tables, is, logical(1), "mortalityTable"))) {
-        return("all tables must be mortalityTable objects")
+        return(gettext("all tables must be mortalityTable objects"))
     }
     if (length(object@switchYears) != n - 1) {
-        return(sprintf("%d tables need %d switch years, but %d are given",
+        return(gettextf("%d tables need %d switch years, but %d are given",
                        n, n - 1, length(object@switchYears)))
     }
     if (any(!is.finite(object@switchYears)) || any(diff(object@switchYears) <= 0)) {
-        return("the switch years must be finite and increasing")
+        return(gettext("the switch years must be finite and increasing"))
     }
     TRUE
 })

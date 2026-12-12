@@ -7,13 +7,16 @@
 #' @param aes Optional aesthetics to append or override the default. The default aesthetics will always be applied first and provide defaults for x, y and color. This argument can be used to override the defaults or append other aesthetics.
 #' @param xlim X-axis limitation (as a two-element vector)
 #' @param ylim Y-axis limitation (as a two-element vector)
-#' @param xlab X-axis label (default: "Alter")
-#' @param ylab Y-axis label (default: "Sterbewahrscheinlichkeit q_x")
+#' @param xlab X-axis label (default: "Age"; \code{NULL} to hide). The default
+#'        labels are translated, see the section "Language of plots" in
+#'        \code{\link{MortalityTables-package}}.
+#' @param ylab Y-axis label (default: "Death probability q_x"; \code{NULL} to hide)
 #' @param title The plot title
 #' @param legend.position The position of the legend (default is \code{c(0.9,0.1)})
 #' @param legend.justification The justification of the legend (default is \code{c(1, 0)})
 #' @param legend.key.width The key width of the lines in the legend (default is \code{unit(25,"mm")})
-#' @param legend.title Title of the legend (\code{NULL} to hide)
+#' @param legend.title Title of the legend (default: "Mortality table";
+#'        \code{NULL} to hide)
 #' @param ages Plot only the given ages
 #' @param log Display y axes in logarithmic scale (default: TRUE)
 #'
@@ -44,7 +47,7 @@ plotMortalityTables = function(
     data, ...,
     aes = NULL,
     ages = NULL,
-    legend.title = "Sterbetafel",
+    legend.title,
     xlim=NULL, ylim=NULL,
     xlab=NULL, ylab=NULL,
     title = "",
@@ -55,8 +58,10 @@ plotMortalityTables = function(
     if (!is.data.frame(data)) {
         data = makeQxDataFrame(data, ...);
     }
-    if (missing(xlab)) xlab = "Alter";
-    if (missing(ylab)) ylab = expression(paste("Sterbewahrscheinlichkeit ", q[x]));
+    # Default labels in the output language (option MortalityTables.lang)
+    if (missing(legend.title)) legend.title = withOutputLanguage(gettext("Mortality table"))
+    if (missing(xlab)) xlab = withOutputLanguage(gettext("Age"))
+    if (missing(ylab)) ylab = withOutputLanguage(bquote(.(gettext("Death probability")) ~ q[x]))
 
     if (!is.null(ages)) {
         data = data[data$x %in% ages,]

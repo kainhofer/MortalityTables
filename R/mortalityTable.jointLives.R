@@ -150,10 +150,10 @@ periodDeathProbabilitiesIndividual = function(tables, period, ageDifferences = N
 jointLivesTables = function(tables, n) {
     tables = c(tables)
     if (length(tables) > n) {
-        stop("The joint-life table has ", length(tables), " tables, but age information ",
-             "was given for only ", n, if (n == 1) " life" else " lives",
-             ". Please provide ageDifferences, agesJoint or a vector of birth ",
-             "years (YOB) for all lives.")
+        stop(sprintf(ngettext(n,
+            "The joint-life table has %d tables, but age information was given for only %d life. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives.",
+            "The joint-life table has %d tables, but age information was given for only %d lives. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives."),
+            length(tables), n), domain = NA)
     }
     padLast(tables, n)
 }

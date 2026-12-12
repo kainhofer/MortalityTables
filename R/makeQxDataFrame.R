@@ -13,6 +13,13 @@
 #'        probabilities (i.e. the q_x for all ages are divided by the
 #'        corresponding probabilities of the reference table)
 #'
+#' @return A data frame with the columns \code{x} (age), \code{y} (death
+#'         probability) and \code{group} (the name of the table as shown in the
+#'         plot legend), plus the dimensional information of the tables. In
+#'         \code{group}, generated parts of a table name (e.g. ", YOB 1970" of
+#'         \code{\link{getCohortTable}}) are translated into the output
+#'         language, see \code{\link{MortalityTables-package}}.
+#'
 #' @examples
 #' mortalityTables.load("Austria_Annuities")
 #' makeQxDataFrame(AVOe2005R.male, AVOe2005R.female, YOB = 1975)
@@ -25,7 +32,9 @@ makeQxDataFrame = function(..., YOB = 1972, Period = NA, reference = NULL) {
     if (is.null(data)) return(data.frame(x = double(), y = double(), group = character()))
 
     reference_ages = NULL;
-    # browser()
+    # The names of the tables as shown in the plot legend: generated name parts
+    # (e.g. ", YOB 1970") in the output language (option MortalityTables.lang)
+    labels = withOutputLanguage(vapply(data, tableLabel, ""))
 
     if (missing(Period)) {
         # If reference is given, normalize all probabilities by that table!
@@ -33,31 +42,31 @@ makeQxDataFrame = function(..., YOB = 1972, Period = NA, reference = NULL) {
             reference_ages = ages(reference);
             reference = deathProbabilities(reference, YOB = YOB);
         }
-        data = lapply(data, function(t) {
+        data = Map(function(t, label) {
             normalize_deathProbabilities(
                 if (is.data.frame(t@data$dim) || is.list(t@data$dim)) {
-                       data.frame(x = ages(t), y = `names<-`(deathProbabilities(t, YOB = YOB), NULL), group = t@name, as.data.frame(t@data$dim))
+                       data.frame(x = ages(t), y = `names<-`(deathProbabilities(t, YOB = YOB), NULL), group = label, as.data.frame(t@data$dim))
                 } else {
-                       data.frame(x = ages(t), y = `names<-`(deathProbabilities(t, YOB = YOB), NULL), group = t@name)
+                       data.frame(x = ages(t), y = `names<-`(deathProbabilities(t, YOB = YOB), NULL), group = label)
                 },
                 reference = reference,
                 referenceAges = reference_ages)
-        });
+        }, data, labels);
     } else {
         if (!missing(reference) && !is.null(reference)) {
             reference_ages = ages(reference);
             reference = periodDeathProbabilities(reference, Period = Period);
         }
-        data = lapply(data, function(t) {
+        data = Map(function(t, label) {
             normalize_deathProbabilities(
                 if (is.data.frame(t@data$dim) || is.list(t@data$dim)) {
-                    data.frame(x = ages(t), y = `names<-`(periodDeathProbabilities(t, Period = Period), NULL), group = t@name, as.data.frame(t@data$dim))
+                    data.frame(x = ages(t), y = `names<-`(periodDeathProbabilities(t, Period = Period), NULL), group = label, as.data.frame(t@data$dim))
                 } else {
-                    data.frame(x = ages(t), y = `names<-`(periodDeathProbabilities(t, Period = Period), NULL), group = t@name)
+                    data.frame(x = ages(t), y = `names<-`(periodDeathProbabilities(t, Period = Period), NULL), group = label)
                 },
                 reference = reference,
                 referenceAges = reference_ages)
-        });
+        }, data, labels);
     }
 
     names(data) = NULL
@@ -81,9 +90,9 @@ normalize_deathProbabilities = function(data, reference = NULL, referenceAges = 
     # Print a warning!
     missingrefs = setdiff(data[,"x"], referenceAges)
     if (length(missingrefs) > 0) {
-        warning("Reference mortality table does not contain ages ",
-                findIntRuns(sort(missingrefs)),
-                " required for normalization. These ages will not be normalized!")
+        warning(gettextf("The reference table does not contain the ages %s required for normalization. These ages are not normalized.",
+                         findIntRuns(sort(missingrefs))),
+                call. = FALSE, domain = NA)
     }
 
     # Now divide the data by the corresponding entries from the reference list

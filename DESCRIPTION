@@ -72,6 +72,7 @@ Collate:
     'plotMortalityTrend.R'
     'setLoading.R'
     'setModification.R'
+    'translation.R'
     'undampenTrend.R'
     'whittaker.mortalityTable.R'
 VignetteBuilder: knitr

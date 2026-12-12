@@ -9,13 +9,16 @@
 #' @param aes Optional aesthetics to append or override the default. The default aesthetics will always be applied first and provide defaults for x, y and color. This argument can be used to override the defaults or append other aesthetics.
 #' @param xlim X-axis limitation (as a two-element vector)
 #' @param ylim Y-axis limitation (as a two-element vector)
-#' @param xlab X-axis label (default: "Alter")
-#' @param ylab Y-axis label (default: "Sterblichkeitstrend lambda_x")
+#' @param xlab X-axis label (default: "Age"; \code{NULL} to hide). The default
+#'        labels are translated, see the section "Language of plots" in
+#'        \code{\link{MortalityTables-package}}.
+#' @param ylab Y-axis label (default: "Mortality trend lambda_x"; \code{NULL} to hide)
 #' @param title The plot title
 #' @param legend.position The position of the legend (default is \code{c(0.9,0.9)})
 #' @param legend.justification The justification of the legend (default is \code{c(1, 1)})
 #' @param legend.key.width The key width of the lines in the legend (default is \code{unit(25,"mm")})
-#' @param legend.title Title of the legend (\code{NULL} to hide)
+#' @param legend.title Title of the legend (default: "Mortality table";
+#'        \code{NULL} to hide)
 #' @param ages Plot only the given ages
 #'
 #' @examples
@@ -46,7 +49,7 @@ plotMortalityTrend = function(
     xlim=NULL, ylim=NULL,
     xlab=NULL, ylab=NULL,
     title = "",
-    legend.position=c(0.9, 0.9), legend.justification = c(1, 1), legend.title = "Sterbetafel",
+    legend.position=c(0.9, 0.9), legend.justification = c(1, 1), legend.title,
     legend.key.width = unit(25, "mm")
 ) {
 
@@ -58,8 +61,10 @@ plotMortalityTrend = function(
     }
     # Ages without a value (e.g. outside a table's age range) would widen the age axis
     data = data[!is.na(data$y), ]
-    if (missing(xlab)) xlab = "Alter";
-    if (missing(ylab)) ylab = expression(paste("Sterblichkeitstrend ", lambda[x]));
+    # Default labels in the output language (option MortalityTables.lang)
+    if (missing(legend.title)) legend.title = withOutputLanguage(gettext("Mortality table"))
+    if (missing(xlab)) xlab = withOutputLanguage(gettext("Age"))
+    if (missing(ylab)) ylab = withOutputLanguage(bquote(.(gettext("Mortality trend")) ~ lambda[x]))
 
     pl = ggplot(data, aes(x = x, y = y, color = group))
     if (!is.null(aes)) {
@@ -102,24 +107,25 @@ makeMortalityTrendDataFrame = function(..., YOB = 1972, Period = NULL) {
     # If reference is given, normalize all probabilities by that table!
     data = unlist(list(...));
     if (is.null(data)) return(data.frame(x = double(), y = double(), group = character()))
-    # names(data) = lapply(data, function(t) t@name);
+    # The names of the tables as shown in the plot legend, in the output language
+    labels = withOutputLanguage(vapply(data, tableLabel, ""))
 
     if (missing(Period) || is.null(Period)) {
-        data = lapply(data, function(t) {
+        data = Map(function(t, label) {
             if (is.data.frame(t@data$dim) || is.list(t@data$dim)) {
-                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, YOB = YOB), NULL), group = t@name, as.data.frame(t@data$dim))
+                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, YOB = YOB), NULL), group = label, as.data.frame(t@data$dim))
             } else {
-                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, YOB = YOB), NULL), group = t@name)
+                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, YOB = YOB), NULL), group = label)
             }
-        });
+        }, data, labels);
     } else {
-        data = lapply(data, function(t) {
+        data = Map(function(t, label) {
             if (is.data.frame(t@data$dim) || is.list(t@data$dim)) {
-                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, Period = Period), NULL), group = t@name, as.data.frame(t@data$dim))
+                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, Period = Period), NULL), group = label, as.data.frame(t@data$dim))
             } else {
-                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, Period = Period), NULL), group = t@name)
+                data.frame(x = ages(t), y = `names<-`(mortalityImprovement(t, Period = Period), NULL), group = label)
             }
-        });
+        }, data, labels);
     }
 
     names(data) = NULL

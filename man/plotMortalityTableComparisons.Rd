@@ -16,7 +16,7 @@ plotMortalityTableComparisons(
   title = "",
   legend.position = c(0.9, 0.1),
   legend.justification = c(1, 0),
-  legend.title = "Sterbetafel",
+  legend.title,
   legend.key.width = unit(25, "mm"),
   reference = NULL
 )
@@ -34,9 +34,12 @@ plotMortalityTableComparisons(
 
 \item{ylim}{Y-axis limitation (as a two-element vector)}
 
-\item{xlab}{X-axis label (default: "Alter")}
+\item{xlab}{X-axis label (default: "Age"; \code{NULL} to hide). The default
+labels are translated, see the section "Language of plots" in
+\code{\link{MortalityTables-package}}.}
 
-\item{ylab}{Y-axis label (default: "Sterbewahrscheinlichkeit q_x relativ zu" followed by the name of the reference table)}
+\item{ylab}{Y-axis label (default: "Death probability q_x relative to"
+followed by the name of the reference table; \code{NULL} to hide)}
 
 \item{title}{The plot title}
 
@@ -44,7 +47,8 @@ plotMortalityTableComparisons(
 
 \item{legend.justification}{The justification of the legend (default is \code{c(1, 0)})}
 
-\item{legend.title}{Title of the legend (\code{NULL} to hide)}
+\item{legend.title}{Title of the legend (default: "Mortality table";
+\code{NULL} to hide)}
 
 \item{legend.key.width}{The key width of the lines in the legend (default is \code{unit(25,"mm")})}
 

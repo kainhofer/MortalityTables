@@ -62,20 +62,20 @@ setValidity("mortalityTable.improvementFactors", function(object) {
     n = length(object@ages)
     if (is.matrix(object@improvement)) {
         if (nrow(object@improvement) != n) {
-            return(sprintf("the improvement matrix has %d rows, but the table has %d ages",
+            return(gettextf("the improvement matrix has %d rows, but the table has %d ages",
                            nrow(object@improvement), n))
         }
         if (is.null(colnames(object@improvement))) {
-            return("the columns of the improvement matrix must be named by the calendar years")
+            return(gettext("the columns of the improvement matrix must be named by the calendar years"))
         }
         # The rows are used by position; row names that are not the ages
         # would indicate a misaligned matrix
         rn = rownames(object@improvement)
         if (!is.null(rn) && !identical(rn, as.character(object@ages))) {
-            return("the row names of the improvement matrix must be the ages of the table (or be omitted)")
+            return(gettext("the row names of the improvement matrix must be the ages of the table (or be omitted)"))
         }
     } else if (!(length(object@improvement) %in% c(1, n))) {
-        return(sprintf("improvement has %d values, but the table has %d ages",
+        return(gettextf("improvement has %d values, but the table has %d ages",
                        length(object@improvement), n))
     }
     TRUE

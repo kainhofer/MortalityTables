@@ -117,10 +117,9 @@ pensionRetirementTable = function(object, retirement, ages) {
         mortalityTable.once(transitionAge = retirement - 1, ages = ages,
                             name = paste0("Retirement at age ", retirement))
     } else {
-        warning("transitionProbabilities: Invalid value for argument retirement. ",
-                "Allowed are only: numeric (retirement age) or mortalityTable ",
-                "(retirement probabilities). Given: ", paste(format(retirement), collapse = ", "),
-                call. = FALSE)
+        warning(gettextf("Invalid value for the argument retirement of transitionProbabilities(). Allowed are a retirement age (numeric) or a mortalityTable with the retirement probabilities. Given: %s",
+                         paste(format(retirement), collapse = ", ")),
+                call. = FALSE, domain = NA)
         mortalityTable.zeroes(ages = ages)
     }
 }

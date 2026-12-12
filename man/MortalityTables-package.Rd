@@ -8,6 +8,41 @@
 \description{
 Classes to implement, analyze and plot cohort life tables for actuarial calculations. Birth-year dependent cohort mortality tables using a yearly trend to extrapolate from a base year are implemented, as well as period life table, cohort life tables using an age shift, and merged life tables. Additionally, several data sets from various countries are included to provide widely-used tables out of the box.
 }
+\section{Language of plots}{
+
+The default axis labels and legend titles of the plot functions
+(\code{\link{plotMortalityTables}}, \code{\link{plotMortalityTableComparisons}},
+\code{\link{plotMortalityTrend}}) are translated, as are the parts of table
+names that the package generates (e.g. ", YOB 1970" of
+\code{\link{getCohortTable}}, ", Period 2020" of \code{\link{getPeriodTable}}
+or " scaled" of \code{\link{mT.scaleProbs}}) when they are shown in a plot.
+The stored table name (slot \code{name}) always stays English. Labels and
+names given by the user are never translated.
+
+The output language is
+\itemize{
+  \item the option \code{MortalityTables.lang} (a language code such as
+        \code{"de"} or \code{"en"}), if it is set, e.g. to produce German
+        charts in an English R session. It needs R >= 4.2.0; older versions
+        use the session language.
+  \item otherwise the language in which R prints its messages (see
+        \code{\link[base]{Sys.setLanguage}}).
+}
+Errors, warnings and notices always use R's message language. A plot keeps
+the language in which it was created, even if it is printed after the option
+has changed. Currently, the package provides English and German texts.
+}
+
+\examples{
+mortalityTables.load("Austria_Annuities")
+# Create the same chart in German and in English
+for (lang in c("de", "en")) {
+    old = options(MortalityTables.lang = lang)
+    print(plot(AVOe2005R.male, getCohortTable(AVOe2005R.male, YOB = 1970)))
+    options(old)
+}
+
+}
 \seealso{
 Useful links:
 \itemize{
@@ -18,5 +53,10 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Reinhold Kainhofer \email{reinhold@kainhofer.com} [copyright holder]
+
+Authors:
+\itemize{
+  \item Reinhold Kainhofer \email{reinhold@kainhofer.com} [copyright holder]
+}
 
 }

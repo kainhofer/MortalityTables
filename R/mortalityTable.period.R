@@ -76,18 +76,18 @@ setMethod("valueRange", "mortalityTable.period", function(object) {
 setValidity("mortalityTable.period", function(object) {
     errors = character()
     if (length(object@deathProbs) != length(object@ages)) {
-        errors = c(errors, sprintf("deathProbs has %d values, but the table has %d ages",
+        errors = c(errors, gettextf("deathProbs has %d values, but the table has %d ages",
                                    length(object@deathProbs), length(object@ages)))
     }
     if (anyDuplicated(object@ages)) {
-        errors = c(errors, "ages must be unique")
+        errors = c(errors, gettext("ages must be unique"))
     }
     if (!is.null(object@exposures) && length(object@exposures) != length(object@ages)) {
-        errors = c(errors, sprintf("exposures has %d values, but the table has %d ages",
+        errors = c(errors, gettextf("exposures has %d values, but the table has %d ages",
                                    length(object@exposures), length(object@ages)))
     }
     if (length(object@range) != 2 || anyNA(object@range) || object@range[1] > object@range[2]) {
-        errors = c(errors, "range must consist of a lower and an upper bound")
+        errors = c(errors, gettext("range must consist of a lower and an upper bound"))
     } else {
         errors = c(errors, checkValueRange(object, object@deathProbs, object@ages))
     }

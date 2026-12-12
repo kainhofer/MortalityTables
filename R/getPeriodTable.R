@@ -40,11 +40,12 @@ setMethod("getPeriodTable","mortalityTable",
               }
               # Use the same ages for both slots, so the table is consistent.
               # Keep the value range (e.g. ages of mortalityTable.ageValues).
-              mortalityTable.period(
-                  name = paste0(object@name, ", Period ", Period),
+              tbl = mortalityTable.period(
                   baseYear = Period,
                   ages = ages,
                   range = valueRange(object),
                   deathProbs = periodDeathProbabilities(object, ..., ages = ages, Period = Period)
               )
+              # Name ", Period 2020" (translated in plots, see tableLabel())
+              addNamePart(tbl, object, "Period", Period, text = paste0(", Period ", Period))
           })

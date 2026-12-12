@@ -54,13 +54,22 @@ mortalityTable.MakehamGompertz = setClass(
 )
 
 setMethod("initialize", "mortalityTable.MakehamGompertz", function(.Object, A = 0, B = 1, c = 1, omega = 120, name = NULL, ...) {
-    if (missing(name) || is.null(name)) {
+    generateName = missing(name) || is.null(name)
+    if (generateName) {
+        # The key and values of the generated name, to translate it in plots
+        # (see tableLabel())
         if (A == 0) {
             name = paste("Gompertz mortality, B=", B, ", c=", c, collapse = "")
+            nameKey = "Gompertz"
+            nameValue = c(B, c)
         } else if (B == 0 || c == 1) {
             name = paste("Exponential mortality, mu=", A + B * c, collapse = "")
+            nameKey = "exponential"
+            nameValue = A + B * c
         } else {
             name = paste("Makeham-Gompertz mortality, A=", A, ", B=", B, ", c=", c, collapse = "")
+            nameKey = "MakehamGompertz"
+            nameValue = c(A, B, c)
         }
     }
     ages = 0:omega
@@ -73,6 +82,10 @@ setMethod("initialize", "mortalityTable.MakehamGompertz", function(.Object, A = 
     } else {
         deathProbs = 1 - exp(-A) * exp(B/log(c) * (c^ages - c^(ages + 1)))
     }
-    callNextMethod(.Object, A = A, B = B, c = c, omega = omega, name = name, ages = ages, deathProbs = deathProbs, ...)
+    .Object = callNextMethod(.Object, A = A, B = B, c = c, omega = omega, name = name, ages = ages, deathProbs = deathProbs, ...)
+    if (generateName) {
+        .Object = addNamePart(.Object, NULL, nameKey, nameValue, sep = "", text = name)
+    }
+    .Object
 })
 

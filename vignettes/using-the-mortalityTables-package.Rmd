@@ -157,6 +157,27 @@ plot(AVOe1996R.male, AVOe2005R.male, Period = 2020, title = "Comparison for obse
 
 ```
 
+### Language of the plots
+
+The default axis labels and legend titles are translated (currently into
+English and German), as are the parts of table names that the package
+generates, such as ", YOB 1977" of `getCohortTable()`. By default, the plots
+use the language in which R prints its messages. The option
+`MortalityTables.lang` chooses the language of the plots independently
+(R 4.2.0 or newer), e.g. to create the charts for a German and an English
+publication from the same script:
+
+```{r}
+# German labels, whatever the language of the R session
+options(MortalityTables.lang = "de")
+plot(AVOe2005R.male, getCohortTable(AVOe2005R.male, YOB = 1977), YOB = 1977)
+# Back to the language of the R session
+options(MortalityTables.lang = NULL)
+```
+
+The stored table names stay English, and labels or names given by the user
+are never translated. Errors and warnings always use R's message language.
+
 ## Obtaining period and cohort death probabilities
 
 To obtain death probabilities from all the different types of tables, there are two functions:

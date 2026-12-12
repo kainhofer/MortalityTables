@@ -19,6 +19,14 @@ makeQxDataFrame(..., YOB = 1972, Period = NA, reference = NULL)
 probabilities (i.e. the q_x for all ages are divided by the
 corresponding probabilities of the reference table)}
 }
+\value{
+A data frame with the columns \code{x} (age), \code{y} (death
+        probability) and \code{group} (the name of the table as shown in the
+        plot legend), plus the dimensional information of the tables. In
+        \code{group}, generated parts of a table name (e.g. ", YOB 1970" of
+        \code{\link{getCohortTable}}) are translated into the output
+        language, see \code{\link{MortalityTables-package}}.
+}
 \description{
 It is not required to call this function manually, \code{plotMortalityTables}
 will automatically do it if object derived from class \code{mortalityTable}

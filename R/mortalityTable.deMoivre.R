@@ -33,10 +33,16 @@ mortalityTable.deMoivre = setClass(
 )
 
 setMethod("initialize", "mortalityTable.deMoivre", function(.Object, omega = 100, name = NULL, ...) {
-    if (missing(name) || is.null(name)) {
+    generateName = missing(name) || is.null(name)
+    if (generateName) {
         name = paste("de Moivre mortality, omega=", omega)
     }
-    callNextMethod(.Object, omega = omega, name = name, ages = 0:omega, deathProbs = c(1 / (omega - 0:(omega - 1)), 1), ...)
+    .Object = callNextMethod(.Object, omega = omega, name = name, ages = 0:omega, deathProbs = c(1 / (omega - 0:(omega - 1)), 1), ...)
+    if (generateName) {
+        # The generated name is translated in plots (see tableLabel())
+        .Object = addNamePart(.Object, NULL, "deMoivre", omega, sep = "", text = name)
+    }
+    .Object
 })
 
 

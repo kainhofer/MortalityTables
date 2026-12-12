@@ -47,7 +47,6 @@ GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 - [MT-053](#mt-053) — Inconsistent silent defaults for `YOB` / `Period` across generics *(Medium, API design)* · GitLab [#14](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/14)
 - [MT-054](#mt-054) — Joint-life `ages()` / `getOmega()` describe only the first table *(Medium, Joint lives)*
 - [MT-055](#mt-055) — `pT.calculateTotalMortality` model scope (no pensioners, no reactivation, base year only) *(Medium, Pension tables)*
-- [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
 - [MT-063](#mt-063) — Select tables are not available on master *(Medium, Select tables)* · GitLab [#10](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/10)
 - [MT-064](#mt-064) — Select tables are not documented *(Low, Documentation)* · GitLab [#11](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/11)
 - [MT-065](#mt-065) — Plot functions cannot plot select tables for a given selection age *(Low, Plotting)* · GitLab [#12](https://gitlab.open-tools.net/R/r-mortality-tables/-/issues/12)
@@ -107,6 +106,7 @@ GitLab issues #1, #6 and #13 were closed earlier and are not listed.
 - [MT-050](#mt-050) — Missing documentation and examples for several exported functions *(Low, Documentation)*
 - [MT-051](#mt-051) — NEWS/DESCRIPTION not updated for changes after 2.0.6 *(Low, Packaging)*
 - [MT-052](#mt-052) — `mortalityComparisonTable`: misleading comment, unused `...`, no `NA` handling *(Low, Utilities)*
+- [MT-056](#mt-056) — Hard-coded German plot labels and legend titles *(Low, Plotting)*
 - [MT-057](#mt-057) — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks *(Low, Maintenance)*
 - [MT-058](#mt-058) — Two-trend `dampingFunction` documented as the weight of the wrong trend; vignette example inverted *(Medium, Documentation)*
 - [MT-059](#mt-059) — `deathProbabilitiesIndividual`: age differences from a `YOB` vector are relative to the previous life and have the wrong sign *(High, Joint lives)*
@@ -1375,7 +1375,7 @@ Heubeck derivation, or extend the recursion to the full state space. Decide whet
 the result should replace a base table or create a new period table.
 
 <a id="mt-056"></a>
-### MT-056 — Hard-coded German plot labels and legend titles [Deferred]
+### MT-056 — Hard-coded German plot labels and legend titles [Fixed]
 
 **Severity:** Low · **Area:** Plotting
 
@@ -1385,9 +1385,20 @@ documentation and the API are English. They can be overridden (after
 [MT-030](#mt-030) is fixed for `xlab`).
 
 **Way forward:** Translate the labels, the generated table names shown in plots, and
-the messages with R's gettext mechanism (`po/` files), following R's message language.
+the messages with R's gettext mechanism (`po/` files). Messages follow R's message
+language. Plots follow the option `MortalityTables.lang` if it is set, and otherwise
+R's message language.
 This changes the default plots in non-German sessions, so it needs a NEWS entry. A
 full design is in [Translation.md](Translation.md).
+
+**Resolution (2026-12-12, after 2.0.6):** Plot labels, generated table names
+(", YOB …", ", Period …", " scaled", ", smoothed", parametric default names) and all
+errors, warnings and validity messages are translatable through `po/R-de.po`
+(compiled to `inst/po/de/`). The default labels are English, or German in a German
+session; the option `MortalityTables.lang` (R ≥ 4.2.0) sets the language of plots
+independently of the session. The stored `@name` stays English, and the plots show
+the translated name built from `@data$nameParts` (`R/translation.R`). Regression tests
+for both languages, the restored session language, and the English `@name`.
 
 <a id="mt-057"></a>
 ### MT-057 — Dead code: commented-out `mortalityTable.joined`, `if (FALSE)` scratch blocks [Fixed]

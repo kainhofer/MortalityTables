@@ -1,3 +1,25 @@
+# MortalityTables (development version):
+  * Translated plots: the default axis labels and legend titles of
+    `plotMortalityTables()`, `plotMortalityTableComparisons()` and
+    `plotMortalityTrend()` are English, or German in a German R session
+    (previously always German). The option `MortalityTables.lang` (R >= 4.2.0)
+    sets the language of plots independently of the session language, e.g.
+    `options(MortalityTables.lang = "de")` to keep the German labels or to
+    create German and English charts from one script. See the section
+    "Language of plots" in `?MortalityTables`.
+  * Generated parts of table names (", YOB 1970" of `getCohortTable()`,
+    ", Period 2020" of `getPeriodTable()`, " scaled" of `mT.scaleProbs()`,
+    ", smoothed" of `whittaker.mortalityTable()` and the default names of
+    parametric tables) are shown in the plot language. The stored name (slot
+    `name`) is unchanged and stays English. In the `group` column of
+    `makeQxDataFrame()`, these parts are translated as well.
+  * Errors, warnings and validity messages are translatable (German
+    translation included) and follow R's message language. Several messages
+    were reworded as whole sentences; they no longer start with the name of the
+    function, which R shows anyway.
+  * The `legend.title` argument of the plot functions has no default value in
+    the signature any more (the translated default is used if it is missing).
+
 # MortalityTables 2.0.6 (12.12.2026):
   * Switch to MIT license (more permissive)
   * Fix mortality values for EROM G1950

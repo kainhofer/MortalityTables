@@ -1,0 +1,218 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MortalityTables 2.0.6\n"
+"POT-Creation-Date: 2026-12-12 14:08\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "The MortalityTables::lifeTable function requires the lifecontingencies package to be installed. Please install it, if you intend to use the lifeTable function."
+msgstr ""
+
+msgid "The reference table does not contain the ages %s required for normalization. These ages are not normalized."
+msgstr ""
+
+msgid "the birth years of the age shifts (column YOB or row names) must be numbers"
+msgstr ""
+
+msgid "the birth years of the age shifts must be unique"
+msgstr ""
+
+msgid "the age shifts must be whole numbers"
+msgstr ""
+
+msgid "the improvement matrix has %d rows, but the table has %d ages"
+msgstr ""
+
+msgid "the columns of the improvement matrix must be named by the calendar years"
+msgstr ""
+
+msgid "the row names of the improvement matrix must be the ages of the table (or be omitted)"
+msgstr ""
+
+msgid "improvement has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "at least one table is needed"
+msgstr ""
+
+msgid "all tables must be mortalityTable objects"
+msgstr ""
+
+msgid "%d tables need %d switch years, but %d are given"
+msgstr ""
+
+msgid "the switch years must be finite and increasing"
+msgstr ""
+
+msgid "the weights must be finite numbers"
+msgstr ""
+
+msgid "the sum of the weights must not be zero"
+msgstr ""
+
+msgid "deathProbs has %d rows, but the table has %d ages"
+msgstr ""
+
+msgid "deathProbs has %d columns, but the table has %d years"
+msgstr ""
+
+msgid "The period %s is not available in the observed table, using the closest period %s. Available periods: %s"
+msgstr ""
+
+msgid "Not all observation years %s are available in the observed table, using the closest observations. Available periods: %s"
+msgstr ""
+
+msgid "deathProbs has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "ages must be unique"
+msgstr ""
+
+msgid "exposures has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "range must consist of a lower and an upper bound"
+msgstr ""
+
+msgid "trend has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "trend2 has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "No datasets given to load the tables. Please list at least one dataset (or a corresponding pattern)."
+msgstr ""
+
+msgid "Unable to locate the dataset %s in the package(s) %s."
+msgstr ""
+
+msgid "Skipping the tables in %s, which could not be loaded: %s"
+msgstr ""
+
+msgid "Invalid value for the argument retirement of transitionProbabilities(). Allowed are a retirement age (numeric) or a mortalityTable with the retirement probabilities. Given: %s"
+msgstr ""
+
+msgid "Mortality table"
+msgstr ""
+
+msgid "Age"
+msgstr ""
+
+msgid "Death probability"
+msgstr ""
+
+msgid "(relative)"
+msgstr ""
+
+msgid "relative to %s"
+msgstr ""
+
+msgid "Mortality trend"
+msgstr ""
+
+msgid "The option MortalityTables.lang needs R >= 4.2.0. The session language is used."
+msgstr ""
+
+msgid "YOB %s"
+msgstr ""
+
+msgid "Period %s"
+msgstr ""
+
+msgid "scaled"
+msgstr ""
+
+msgid "smoothed"
+msgstr ""
+
+msgid "de Moivre mortality, omega=%s"
+msgstr ""
+
+msgid "Gompertz mortality, B=%s, c=%s"
+msgstr ""
+
+msgid "Exponential mortality, mu=%s"
+msgstr ""
+
+msgid "Makeham-Gompertz mortality, A=%s, B=%s, c=%s"
+msgstr ""
+
+msgid "Weibull mortality, k=%s, n=%s"
+msgstr ""
+
+msgid "idx must be a position between 1 and %d."
+msgstr ""
+
+msgid "The fit needs the value next to idx on the other side of the extrapolation."
+msgstr ""
+
+msgid "The values at idx and its neighbour must not be NA."
+msgstr ""
+
+msgid "An exponential function cannot be fitted to the value 0 with a non-zero slope."
+msgstr ""
+
+msgid "First argument must be a mortalityTable or a list of mortalityTable objects."
+msgstr ""
+
+msgid "Tables of class %s are not supported."
+msgstr ""
+
+msgid "Please provide the base year of the trend projection (argument baseYear). The table %s does not define one."
+msgstr ""
+
+msgid "The argument idx (position in the trend vector) is deprecated, please use age instead."
+msgstr ""
+
+msgid "Please provide the age where the trend should be extrapolated."
+msgstr ""
+
+msgid "Age %s is not an age of the table %s."
+msgstr ""
+
+msgid "The base table of %s projected to %s lies outside [0, 1] at the age(s) %s. It is capped there, so the translated table can give different probabilities at these ages."
+msgstr ""
+
+msgid "First argument must be a mortalityTable."
+msgstr ""
+
+msgid "The package MortalityLaws is required for mT.fitExtrapolationLaw(). The table is returned unchanged."
+msgstr ""
+
+msgid "First argument must be a pensionTable or a list of pensionTable objects."
+msgstr ""
+
+msgid "mT.switchover needs a table with a base table (slot deathProbs), e.g. a period or trend projection table."
+msgstr ""
+
+msgid "weights has %d values, but the table has %d ages"
+msgstr ""
+
+msgid "The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight."
+msgstr ""
+
+msgid "The qgx table of the pension table must store its death probabilities in a deathProbs slot (e.g. a mortalityTable.period)."
+msgstr ""
+
+msgid "deathProbs has values outside the valid range [%g, %g] at the age(s) %s"
+msgstr ""
+
+msgid "deathProbs has values outside the valid range [%g, %g]"
+msgstr ""
+
+msgid "Table object must be an instance (or list of instances) of mortalityTable.period (or a derived class) in whittaker.mortalityTable."
+msgstr ""
+
+msgid "The table %s does not have at least %d finite, non-zero probabilities. It cannot be graduated, the original probabilities are kept."
+msgstr ""
+
+msgid        "The joint-life table has %d tables, but age information was given for only %d life. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives."
+msgid_plural "The joint-life table has %d tables, but age information was given for only %d lives. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives."
+msgstr[0]    ""
+msgstr[1]    ""

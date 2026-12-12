@@ -84,7 +84,7 @@ fitExtrapolationLaw = function(data, ages, data.ages = ages, Dx = NULL, Ex = NUL
 fitExpExtrapolation = function(data, idx, up = TRUE, verbose = FALSE) {
     n = length(data)
     if (length(idx) != 1 || is.na(idx) || idx < 1 || idx > n) {
-        stop(sprintf("fitExpExtrapolation: idx must be a position between 1 and %d.", n))
+        stop(gettextf("idx must be a position between 1 and %d.", n), domain = NA)
     }
     # Positions replaced by the extrapolation, and the neighbour giving the slope
     if (up) {
@@ -99,15 +99,15 @@ fitExpExtrapolation = function(data, idx, up = TRUE, verbose = FALSE) {
     newdata = data
     if (length(targets) > 0) {
         if (neighbour < 1 || neighbour > n) {
-            stop("fitExpExtrapolation: the fit needs the value next to idx on the other side of the extrapolation.")
+            stop("The fit needs the value next to idx on the other side of the extrapolation.")
         }
         # Slope at the anchor (per position, in the direction of increasing x)
         slope = if (up) f0 - data[[neighbour]] else data[[neighbour]] - f0
         if (is.na(f0) || is.na(slope)) {
-            stop("fitExpExtrapolation: the values at idx and its neighbour must not be NA.")
+            stop("The values at idx and its neighbour must not be NA.")
         }
         if (f0 == 0 && slope != 0) {
-            stop("fitExpExtrapolation: an exponential function cannot be fitted to the value 0 with a non-zero slope.")
+            stop("An exponential function cannot be fitted to the value 0 with a non-zero slope.")
         }
         # Relative slope (decay rate); a value of 0 with slope 0 stays constant at 0
         A = if (f0 == 0) 0 else -slope / f0
@@ -183,7 +183,7 @@ setGeneric("mT.fillAges", function(table, neededAges, fill = 0) standardGeneric(
 #' @describeIn mT.fillAges Tables without age-dependent slots cannot be filled (error)
 setMethod("mT.fillAges", "mortalityTable",
           function(table, neededAges, fill = 0) {
-              stop(sprintf("mT.fillAges does not support tables of class '%s'.", class(table)[1]))
+              stop(gettextf("Tables of class %s are not supported.", sQuote(class(table)[1])), domain = NA)
           })
 
 #' @describeIn mT.fillAges Fill the base table, exposures, loadings and raw data of a period table
@@ -317,13 +317,15 @@ mT.scaleProbs = function(table, factor = 1.0, name.postfix = "scaled", name = NU
 
     # The scaled base table must stay a valid table (e.g. probabilities <= 1)
     table@deathProbs = capToRange(factor * table@deathProbs, valueRange(table))
-    if (is.null(name)) {
-        if (!is.null(name.postfix)) {
-            name = paste(table@name, name.postfix)
-        }
-    }
     if (!is.null(name)) {
         table@name = name
+    } else if (identical(name.postfix, "scaled")) {
+        # The default postfix is translated in plots (see tableLabel()). Compare
+        # the value instead of using missing(), because the function calls itself
+        # for lists and passes name.postfix on.
+        table = addNamePart(table, table, "scaled", sep = " ", text = " scaled")
+    } else if (!is.null(name.postfix)) {
+        table@name = paste(table@name, name.postfix)
     }
     table
 }
@@ -373,8 +375,8 @@ mT.setTrend = function(table, trend, trendages = NULL, baseYear = NULL, dampingF
     }
     # The class prototype uses baseYear 0, i.e. no base year was set
     if (length(baseYear) != 1 || is.na(baseYear) || baseYear == 0) {
-        stop("mT.setTrend: Please provide the base year of the trend projection ",
-             "(argument baseYear), the table '", table@name, "' does not define one.")
+        stop(gettextf("Please provide the base year of the trend projection (argument baseYear). The table %s does not define one.",
+                      sQuote(table@name)), domain = NA)
     }
     if (is.null(trendages)) {
         trendages = ages(table)
@@ -431,13 +433,13 @@ mT.extrapolateTrendExp = function(table, age = NULL, up = TRUE, idx = NULL) {
     # The fit works on positions in the trend vector, so convert the age.
     # The deprecated idx argument is such a position (kept for old code).
     if (!is.null(idx)) {
-        warning("mT.extrapolateTrendExp: The argument idx (position in the trend vector) is deprecated, please use age instead.")
+        warning("The argument idx (position in the trend vector) is deprecated, please use age instead.")
     } else if (is.null(age)) {
-        stop("mT.extrapolateTrendExp: Please provide the age where the trend should be extrapolated.")
+        stop("Please provide the age where the trend should be extrapolated.")
     } else {
         idx = match(age, ages(table))
         if (is.na(idx)) {
-            stop("mT.extrapolateTrendExp: Age ", age, " is not an age of the table ", table@name, ".")
+            stop(gettextf("Age %s is not an age of the table %s.", age, sQuote(table@name)), domain = NA)
         }
     }
 
@@ -554,10 +556,9 @@ mT.translate = function(table, baseYear, name = NULL) {
     newBase = as.numeric(projectBase(raw, Period = baseYear))
     outside = newBase != capToRange(newBase, valueRange(table))
     if (any(outside, na.rm = TRUE)) {
-        warning(sprintf(paste0(
-            "The base table of '%s' projected to %s lies outside [0, 1] at the age(s) %s. ",
-            "It is capped there, so the translated table can give different probabilities at these ages."),
-            table@name, baseYear, paste(ages(table)[which(outside)], collapse = ", ")), call. = FALSE)
+        warning(gettextf("The base table of %s projected to %s lies outside [0, 1] at the age(s) %s. It is capped there, so the translated table can give different probabilities at these ages.",
+                         sQuote(table@name), baseYear, paste(ages(table)[which(outside)], collapse = ", ")),
+                call. = FALSE, domain = NA)
     }
     table@deathProbs = capToRange(newBase, valueRange(table))
     if (is(table, "mortalityTable.trendProjection")) {
@@ -640,7 +641,7 @@ mT.extrapolateProbsExp = function(table, age, up = TRUE) {
     if (.hasSlot(table, "deathProbs")) {
         idx = match(age, ages(table))
         if (is.na(idx)) {
-            stop("mT.extrapolateProbsExp: Age ", age, " is not an age of the table ", table@name, ".")
+            stop(gettextf("Age %s is not an age of the table %s.", age, sQuote(table@name)), domain = NA)
         }
         fit = fitExpExtrapolation(table@deathProbs, idx = idx, up = up, verbose = TRUE)
         table@deathProbs = capToRange(fit$data, valueRange(table))
@@ -693,9 +694,9 @@ mT.fitExtrapolationLaw = function(table, method = "LF2", law = "HP",
                                   fit = 75:99, extrapolate = 80:120,
                                   fadeIn = 80:90, fadeOut = NULL, raw = NULL) {
     if (!is(table, "mortalityTable"))
-        stop("mT.fitExtrapolationLaw: First argument must be a mortalityTable.")
+        stop("First argument must be a mortalityTable.")
     if (!requireNamespace("MortalityLaws", quietly = TRUE)) {
-        warning("mT.fitExtrapolationLaw: The package `MortalityLaws` is required for this function. Please install it to be able to use mT.fitExtrapolationLaw. Unmodified table will be returned.")
+        warning("The package MortalityLaws is required for mT.fitExtrapolationLaw(). The table is returned unchanged.")
         return(table)
     }
     ages = ages(table)
@@ -968,15 +969,15 @@ mT.switchover = function(table, to, at, weights = NULL) {
         weights = 1 * (x >= at)
     }
     if (length(weights) != length(x)) {
-        stop(sprintf("weights has %d values, but the table has %d ages", length(weights), length(x)))
+        stop(gettextf("weights has %d values, but the table has %d ages", length(weights), length(x)), domain = NA)
     }
     # Probabilities of the target table aligned with the ages of the table (NA for
     # ages that 'to' does not cover)
     toProbs = periodDeathProbabilities(to, Period = baseYear(table), ages = x)
     switched = weights != 0
     if (any(is.na(toProbs[switched]))) {
-        stop(sprintf("The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight.",
-                     paste(x[switched & is.na(toProbs)], collapse = ", ")))
+        stop(gettextf("The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight.",
+                      paste(x[switched & is.na(toProbs)], collapse = ", ")), domain = NA)
     }
     table@deathProbs[switched] = capToRange(
         table@deathProbs[switched] * (1 - weights[switched]) + toProbs[switched] * weights[switched],
@@ -1107,7 +1108,11 @@ setGeneric("mT.cleanup", function(object) standardGeneric("mT.cleanup"));
 #' @describeIn mT.cleanup Clean up and remove all non-essential data from the mortalityTable object
 setMethod("mT.cleanup", "mortalityTable",
           function(object) {
+              nameParts = object@data$nameParts
               object@data = list(dim = object@data$dim)
+              # Keep the parts of a generated name, so that plots can still show
+              # it translated (see tableLabel()); nothing is added if there are none
+              object@data$nameParts = nameParts
               object
           })
 #' @describeIn mT.cleanup Clean up and remove all non-essential data from the mortalityTable.period object
@@ -1239,7 +1244,7 @@ pT.recalculateTotalMortality = function(object, ...) {
     if (!is(object, "pensionTable"))
         stop("First argument must be a pensionTable or a list of pensionTable objects.")
     if (!.hasSlot(object@qgx, "deathProbs"))
-        stop("pT.recalculateTotalMortality: The qgx table of the pension table must store its death probabilities in a deathProbs slot (e.g. a mortalityTable.period).")
+        stop("The qgx table of the pension table must store its death probabilities in a deathProbs slot (e.g. a mortalityTable.period).")
 
     qg = pT.calculateTotalMortality(object)
     # qg is given for the ages of the active mortality qx, align it with the ages of qgx

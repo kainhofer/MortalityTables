@@ -1,0 +1,218 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MortalityTables 2.0.6\n"
+"POT-Creation-Date: 2026-12-12 14:08\n"
+"PO-Revision-Date: 2026-12-12 14:30+0100\n"
+"Last-Translator: Reinhold Kainhofer\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The MortalityTables::lifeTable function requires the lifecontingencies package to be installed. Please install it, if you intend to use the lifeTable function."
+msgstr "Die Funktion MortalityTables::lifeTable benötigt das Paket lifecontingencies. Bitte installieren Sie es, wenn Sie die Funktion lifeTable verwenden möchten."
+
+msgid "The reference table does not contain the ages %s required for normalization. These ages are not normalized."
+msgstr "Die Referenztafel enthält die für die Normierung benötigten Alter %s nicht. Diese Alter werden nicht normiert."
+
+msgid "the birth years of the age shifts (column YOB or row names) must be numbers"
+msgstr "die Geburtsjahre der Altersverschiebungen (Spalte YOB oder Zeilennamen) müssen Zahlen sein"
+
+msgid "the birth years of the age shifts must be unique"
+msgstr "die Geburtsjahre der Altersverschiebungen müssen eindeutig sein"
+
+msgid "the age shifts must be whole numbers"
+msgstr "die Altersverschiebungen müssen ganze Zahlen sein"
+
+msgid "the improvement matrix has %d rows, but the table has %d ages"
+msgstr "die Matrix der Verbesserungsfaktoren hat %d Zeilen, die Tafel aber %d Alter"
+
+msgid "the columns of the improvement matrix must be named by the calendar years"
+msgstr "die Spalten der Matrix der Verbesserungsfaktoren müssen mit den Kalenderjahren benannt sein"
+
+msgid "the row names of the improvement matrix must be the ages of the table (or be omitted)"
+msgstr "die Zeilennamen der Matrix der Verbesserungsfaktoren müssen die Alter der Tafel sein (oder fehlen)"
+
+msgid "improvement has %d values, but the table has %d ages"
+msgstr "improvement hat %d Werte, die Tafel aber %d Alter"
+
+msgid "at least one table is needed"
+msgstr "mindestens eine Tafel ist nötig"
+
+msgid "all tables must be mortalityTable objects"
+msgstr "alle Tafeln müssen mortalityTable-Objekte sein"
+
+msgid "%d tables need %d switch years, but %d are given"
+msgstr "%d Tafeln benötigen %d Umstiegsjahre, angegeben sind aber %d"
+
+msgid "the switch years must be finite and increasing"
+msgstr "die Umstiegsjahre müssen endlich und aufsteigend sein"
+
+msgid "the weights must be finite numbers"
+msgstr "die Gewichte müssen endliche Zahlen sein"
+
+msgid "the sum of the weights must not be zero"
+msgstr "die Summe der Gewichte darf nicht null sein"
+
+msgid "deathProbs has %d rows, but the table has %d ages"
+msgstr "deathProbs hat %d Zeilen, die Tafel aber %d Alter"
+
+msgid "deathProbs has %d columns, but the table has %d years"
+msgstr "deathProbs hat %d Spalten, die Tafel aber %d Jahre"
+
+msgid "The period %s is not available in the observed table, using the closest period %s. Available periods: %s"
+msgstr "Das Kalenderjahr %s ist in der beobachteten Tafel nicht verfügbar, das nächstgelegene Jahr %s wird verwendet. Verfügbare Jahre: %s"
+
+msgid "Not all observation years %s are available in the observed table, using the closest observations. Available periods: %s"
+msgstr "Nicht alle Beobachtungsjahre %s sind in der beobachteten Tafel verfügbar, die nächstgelegenen Beobachtungen werden verwendet. Verfügbare Jahre: %s"
+
+msgid "deathProbs has %d values, but the table has %d ages"
+msgstr "deathProbs hat %d Werte, die Tafel aber %d Alter"
+
+msgid "ages must be unique"
+msgstr "die Alter müssen eindeutig sein"
+
+msgid "exposures has %d values, but the table has %d ages"
+msgstr "exposures hat %d Werte, die Tafel aber %d Alter"
+
+msgid "range must consist of a lower and an upper bound"
+msgstr "range muss aus einer unteren und einer oberen Schranke bestehen"
+
+msgid "trend has %d values, but the table has %d ages"
+msgstr "trend hat %d Werte, die Tafel aber %d Alter"
+
+msgid "trend2 has %d values, but the table has %d ages"
+msgstr "trend2 hat %d Werte, die Tafel aber %d Alter"
+
+msgid "No datasets given to load the tables. Please list at least one dataset (or a corresponding pattern)."
+msgstr "Keine Datensätze zum Laden der Tafeln angegeben. Bitte geben Sie mindestens einen Datensatz (oder ein passendes Muster) an."
+
+msgid "Unable to locate the dataset %s in the package(s) %s."
+msgstr "Der Datensatz %s wurde in folgenden Paketen nicht gefunden: %s."
+
+msgid "Skipping the tables in %s, which could not be loaded: %s"
+msgstr "Die Tafeln in %s werden übersprungen, da sie nicht geladen werden konnten: %s"
+
+msgid "Invalid value for the argument retirement of transitionProbabilities(). Allowed are a retirement age (numeric) or a mortalityTable with the retirement probabilities. Given: %s"
+msgstr "Ungültiger Wert für das Argument retirement von transitionProbabilities(). Erlaubt sind ein Pensionsantrittsalter (numerisch) oder eine mortalityTable mit den Pensionierungswahrscheinlichkeiten. Angegeben: %s"
+
+msgid "Mortality table"
+msgstr "Sterbetafel"
+
+msgid "Age"
+msgstr "Alter"
+
+msgid "Death probability"
+msgstr "Sterbewahrscheinlichkeit"
+
+msgid "(relative)"
+msgstr "(relativ)"
+
+msgid "relative to %s"
+msgstr "relativ zu %s"
+
+msgid "Mortality trend"
+msgstr "Sterblichkeitstrend"
+
+msgid "The option MortalityTables.lang needs R >= 4.2.0. The session language is used."
+msgstr "Die Option MortalityTables.lang benötigt R >= 4.2.0. Es wird die Sprache der Sitzung verwendet."
+
+msgid "YOB %s"
+msgstr "Geburtsjahr %s"
+
+msgid "Period %s"
+msgstr "Kalenderjahr %s"
+
+msgid "scaled"
+msgstr "skaliert"
+
+msgid "smoothed"
+msgstr "geglättet"
+
+msgid "de Moivre mortality, omega=%s"
+msgstr "Sterblichkeit nach de Moivre, omega=%s"
+
+msgid "Gompertz mortality, B=%s, c=%s"
+msgstr "Sterblichkeit nach Gompertz, B=%s, c=%s"
+
+msgid "Exponential mortality, mu=%s"
+msgstr "Exponentielle Sterblichkeit, mu=%s"
+
+msgid "Makeham-Gompertz mortality, A=%s, B=%s, c=%s"
+msgstr "Sterblichkeit nach Makeham-Gompertz, A=%s, B=%s, c=%s"
+
+msgid "Weibull mortality, k=%s, n=%s"
+msgstr "Sterblichkeit nach Weibull, k=%s, n=%s"
+
+msgid "idx must be a position between 1 and %d."
+msgstr "idx muss eine Position zwischen 1 und %d sein."
+
+msgid "The fit needs the value next to idx on the other side of the extrapolation."
+msgstr "Die Anpassung benötigt den Wert neben idx auf der anderen Seite der Extrapolation."
+
+msgid "The values at idx and its neighbour must not be NA."
+msgstr "Die Werte an der Position idx und ihrem Nachbarn dürfen nicht NA sein."
+
+msgid "An exponential function cannot be fitted to the value 0 with a non-zero slope."
+msgstr "An den Wert 0 mit einer Steigung ungleich null kann keine Exponentialfunktion angepasst werden."
+
+msgid "First argument must be a mortalityTable or a list of mortalityTable objects."
+msgstr "Das erste Argument muss eine mortalityTable oder eine Liste von mortalityTable-Objekten sein."
+
+msgid "Tables of class %s are not supported."
+msgstr "Tafeln der Klasse %s werden nicht unterstützt."
+
+msgid "Please provide the base year of the trend projection (argument baseYear). The table %s does not define one."
+msgstr "Bitte geben Sie das Basisjahr der Trendprojektion an (Argument baseYear). Die Tafel %s definiert keines."
+
+msgid "The argument idx (position in the trend vector) is deprecated, please use age instead."
+msgstr "Das Argument idx (Position im Trendvektor) ist veraltet, bitte verwenden Sie stattdessen age."
+
+msgid "Please provide the age where the trend should be extrapolated."
+msgstr "Bitte geben Sie das Alter an, an dem der Trend extrapoliert werden soll."
+
+msgid "Age %s is not an age of the table %s."
+msgstr "Das Alter %s ist kein Alter der Tafel %s."
+
+msgid "The base table of %s projected to %s lies outside [0, 1] at the age(s) %s. It is capped there, so the translated table can give different probabilities at these ages."
+msgstr "Die Basistafel von %s, projiziert auf %s, liegt bei den Altern %s außerhalb von [0, 1]. Sie wird dort begrenzt, daher kann die verschobene Tafel bei diesen Altern andere Wahrscheinlichkeiten ergeben."
+
+msgid "First argument must be a mortalityTable."
+msgstr "Das erste Argument muss eine mortalityTable sein."
+
+msgid "The package MortalityLaws is required for mT.fitExtrapolationLaw(). The table is returned unchanged."
+msgstr "Das Paket MortalityLaws wird für mT.fitExtrapolationLaw() benötigt. Die Tafel wird unverändert zurückgegeben."
+
+msgid "First argument must be a pensionTable or a list of pensionTable objects."
+msgstr "Das erste Argument muss eine pensionTable oder eine Liste von pensionTable-Objekten sein."
+
+msgid "mT.switchover needs a table with a base table (slot deathProbs), e.g. a period or trend projection table."
+msgstr "mT.switchover benötigt eine Tafel mit einer Basistafel (Slot deathProbs), z.B. eine Periodentafel oder eine Tafel mit Trendprojektion."
+
+msgid "weights has %d values, but the table has %d ages"
+msgstr "weights hat %d Werte, die Tafel aber %d Alter"
+
+msgid "The table 'to' has no probabilities for the age(s) %s, which have a non-zero weight."
+msgstr "Die Tafel 'to' hat keine Wahrscheinlichkeiten für die Alter %s, die ein Gewicht ungleich null haben."
+
+msgid "The qgx table of the pension table must store its death probabilities in a deathProbs slot (e.g. a mortalityTable.period)."
+msgstr "Die Tafel qgx der Pensionstafel muss ihre Sterbewahrscheinlichkeiten im Slot deathProbs speichern (z.B. eine mortalityTable.period)."
+
+msgid "deathProbs has values outside the valid range [%g, %g] at the age(s) %s"
+msgstr "deathProbs hat Werte außerhalb des gültigen Bereichs [%g, %g] bei den Altern %s"
+
+msgid "deathProbs has values outside the valid range [%g, %g]"
+msgstr "deathProbs hat Werte außerhalb des gültigen Bereichs [%g, %g]"
+
+msgid "Table object must be an instance (or list of instances) of mortalityTable.period (or a derived class) in whittaker.mortalityTable."
+msgstr "whittaker.mortalityTable benötigt eine Instanz (oder eine Liste von Instanzen) von mortalityTable.period (oder einer abgeleiteten Klasse)."
+
+msgid "The table %s does not have at least %d finite, non-zero probabilities. It cannot be graduated, the original probabilities are kept."
+msgstr "Die Tafel %s hat nicht mindestens %d endliche Wahrscheinlichkeiten ungleich null. Sie kann nicht ausgeglichen werden, die ursprünglichen Wahrscheinlichkeiten bleiben erhalten."
+
+msgid        "The joint-life table has %d tables, but age information was given for only %d life. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives."
+msgid_plural "The joint-life table has %d tables, but age information was given for only %d lives. Please provide ageDifferences, agesJoint or a vector of birth years (YOB) for all lives."
+msgstr[0]    "Die Tafel für verbundene Leben hat %d Tafeln, Altersangaben gibt es aber nur für %d Leben. Bitte geben Sie ageDifferences, agesJoint oder einen Vektor von Geburtsjahren (YOB) für alle Leben an."
+msgstr[1]    "Die Tafel für verbundene Leben hat %d Tafeln, Altersangaben gibt es aber nur für %d Leben. Bitte geben Sie ageDifferences, agesJoint oder einen Vektor von Geburtsjahren (YOB) für alle Leben an."

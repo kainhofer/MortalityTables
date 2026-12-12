@@ -56,11 +56,10 @@ checkValueRange = function(object, values, ages) {
     if (!any(outside)) {
         return(NULL)
     }
-    where = if (length(values) == length(ages)) {
-        sprintf(" at the age(s) %s", paste(unique(ages[outside]), collapse = ", "))
+    if (length(values) == length(ages)) {
+        gettextf("deathProbs has values outside the valid range [%g, %g] at the age(s) %s",
+                 range[1], range[2], paste(unique(ages[outside]), collapse = ", "))
     } else {
-        ""
+        gettextf("deathProbs has values outside the valid range [%g, %g]", range[1], range[2])
     }
-    sprintf("deathProbs has values outside the valid range [%g, %g]%s",
-            range[1], range[2], where)
 }

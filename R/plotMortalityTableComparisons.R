@@ -3,7 +3,8 @@
 #' \code{plotMortalityTableComparisons} prints multiple life tables (objects of child classes of \code{mortalityTable}) in one plot and scales each by the given reference table, so that the relative mortality can be easily seen. A legend is added showing the names of the tables.
 #'
 #' @inheritParams plotMortalityTables
-#' @param ylab Y-axis label (default: "Sterbewahrscheinlichkeit q_x relativ zu" followed by the name of the reference table)
+#' @param ylab Y-axis label (default: "Death probability q_x relative to"
+#'        followed by the name of the reference table; \code{NULL} to hide)
 #' @param reference The reference table that determines the 100\% values. If
 #'        not given, the first table of \code{data} is used as reference table.
 #'        If \code{data} is a data frame (e.g. from \code{\link{makeQxDataFrame}}
@@ -36,7 +37,7 @@ plotMortalityTableComparisons = function(
     xlab = NULL, ylab = NULL,
     title = "",
     legend.position = c(0.9,0.1), legend.justification = c(1, 0),
-    legend.title = "Sterbetafel",
+    legend.title,
     legend.key.width = unit(25, "mm"),
     reference = NULL)
 {
@@ -54,15 +55,19 @@ plotMortalityTableComparisons = function(
     }
     # Ages without a value (e.g. outside a table's age range) would widen the age axis
     data = data[!is.na(data$y), ]
-    if (missing(xlab)) xlab = "Alter";
+    # Default labels in the output language (option MortalityTables.lang).
+    # Plotmath (q_x) cannot be part of a translated text, so the texts before
+    # and after it are translated separately.
+    if (missing(legend.title)) legend.title = withOutputLanguage(gettext("Mortality table"))
+    if (missing(xlab)) xlab = withOutputLanguage(gettext("Age"))
     if (missing(ylab)) {
-        if (is.null(reference)) {
-            ylab = expression(paste("Sterbewahrscheinlichkeit ", q[x], " (relativ)"))
-        } else {
-            ylab = substitute(paste("Sterbewahrscheinlichkeit  ", q[x],
-                                    " relativ zu ", refname),
-                              env=list(refname=reference@name));
-        }
+        ylab = withOutputLanguage(
+            if (is.null(reference)) {
+                bquote(.(gettext("Death probability")) ~ q[x] ~ .(gettext("(relative)")))
+            } else {
+                bquote(.(gettext("Death probability")) ~ q[x] ~
+                           .(gettextf("relative to %s", tableLabel(reference))))
+            })
     }
 
     pl = ggplot(data, aes(x = x, y = y, color = group))
